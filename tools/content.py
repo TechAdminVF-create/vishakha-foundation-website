@@ -318,10 +318,8 @@ SESSIONS = [  # title, duration, description, checklist, featured
 SERVICES_WHY = ("Over the years, our organization has built a proven track record of delivering impactful programs that support both academic and emotional development in students. We have successfully partnered with central government schools, including Jawahar Navodaya Vidyalayas, to implement structured counseling initiatives, career guidance sessions, and teacher training programs. Our work reflects a strong commitment to creating meaningful change, with measurable improvements in student engagement, resilience, and overall well-being. By combining research-based strategies with practical implementation, we have earned the trust of schools, educators, and stakeholders alike, establishing ourselves as a reliable partner in nurturing future-ready learners.")
 
 # ---------------------------------------------------------------- Team
-TEAM_INTRO = ("Our core team consists of skilled professionals with expertise in counseling, training, and career guidance. "
-              "Each member brings unique strengths that contribute to building impactful programs for students and institutions. "
-              "We emphasize collaboration, innovation, and empathy to ensure meaningful outcomes. With experience in mental health, "
-              "education, and development, our team remains dedicated to fostering growth and resilience.")
+TEAM_INTRO = ("Psychologists, counsellors and trainers with expertise in counselling, career guidance and well-being. "
+              "Search by name or choose an area of expertise to find the right person for you.")
 
 PLACEHOLDER_SUMMARY = "A one-line introduction to this expert will appear here."
 PLACEHOLDER_ABOUT = [

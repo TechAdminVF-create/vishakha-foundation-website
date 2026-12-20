@@ -264,6 +264,8 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .page-hero .glow { left: 24%; bottom: -120px; }
 .page-hero .glow.g2 { left: auto; right: -40px; top: 40px; }
 .page-hero.compact { padding-bottom: 96px; }
+.page-hero.tight { padding: calc(var(--header-h) + 22px) 0 72px; }
+.page-hero.tight p { max-width: 640px; margin-top: 18px; font-size: 18px; }
 
 /* ---------- Video ---------- */
 .video-section { padding: 110px 0 120px; }
@@ -1095,6 +1097,8 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .cta { padding: 64px 0 52px; }
   .hero { border-bottom-right-radius: 110px; }
   .page-hero, .profile-hero { border-bottom-right-radius: 110px; }
+  .page-hero.tight { padding-bottom: 56px; }
+  .page-hero.tight p { font-size: 16.5px; }
   .cta { border-top-left-radius: 110px; }
   .proposal { border-top-right-radius: 110px; padding: 100px 0; }
   .founders, .cofounders, .glance, .story, .beliefs, .program, .contact-grid, .choice-grid, .profile-body { grid-template-columns: 1fr; }

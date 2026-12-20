@@ -206,7 +206,7 @@ def page_hero(title, text=None, eyebrow=SITE["name"], cls=""):
     return f"""
 <section class="page-hero teal-surface {cls}">
   <span class="glow"></span><span class="glow g2"></span>
-  <div class="container"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1>{p}</div>
+  <div class="container">{f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ""}<h1>{title}</h1>{p}</div>
 </section>"""
 
 
@@ -976,7 +976,7 @@ def build_team():
     cards = "".join(expert_card(e, i) for i, e in enumerate(EXPERTS))
     counts = {k: sum(k in tags_for(e) for e in EXPERTS) for k, _, _ in EXPERTISE_AREAS}
     options = "".join(f'<option value="{k}">{label} ({counts[k]})</option>' for k, label, _ in EXPERTISE_AREAS if counts[k])
-    body = f"""{page_hero("Our Experts", TEAM_INTRO)}
+    body = f"""{page_hero("Our Experts", TEAM_INTRO, eyebrow=None, cls="tight")}
 <section class="section section-page">
   <div class="container">
     <div class="toolbar">
