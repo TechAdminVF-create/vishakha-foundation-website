@@ -196,14 +196,14 @@ def hero_title_html():
 def build_home():
     hero_title = hero_title_html()
     why = "".join(f'<li class="feature-card"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{esc(d)}</p></li>' for i, t, d in HOME_WHY)
-    top = max(v for _, v, _ in STATS)
+    top = max(v for _, v, _, sfx in STATS if sfx == "+")
     stats = "".join(f"""
-      <li class="stat" data-stat data-value="{v}" data-ratio="{v / top:.3f}">
+      <li class="stat" data-stat data-value="{v}" data-suffix="{sfx}" data-ratio="{(v / 100 if sfx == '%' else v / top):.3f}">
         <div class="stat-ring">
           <svg class="ring" viewBox="0 0 146 146" aria-hidden="true"><circle class="track" cx="73" cy="73" r="64" fill="none" stroke-width="10"/>
           <circle class="progress" cx="73" cy="73" r="64" fill="none" stroke-width="10" stroke-dasharray="402" stroke-dashoffset="402"/></svg>
-          <span class="stat-num">{v:,}+</span><span class="stat-badge">{ic(i)}</span>
-        </div><p>{label}</p></li>""" for i, v, label in STATS)
+          <span class="stat-num">{v:,}{sfx}</span><span class="stat-badge">{ic(i)}</span>
+        </div><p>{label}</p></li>""" for i, v, label, sfx in STATS)
     founders = [e for e in EXPERTS if e.get("founder")]
     fcards = "".join(f"""
       <li class="cofounder-card">
@@ -306,6 +306,7 @@ def build_home():
 <section class="section section-soft">
   <div class="container">{section_head(None, "Why Choose Us?")}
     <ul class="grid-4 reveal">{why}</ul>
+    <div class="center-cta"><a class="btn btn-teal btn-lg" href="/book">Book a Session {ic("arrow-right")}</a></div>
   </div>
 </section>
 {values_grid()}

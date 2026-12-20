@@ -77,7 +77,7 @@
     function tick(t) {
       if (!start) start = t;
       var p = Math.min(1, (t - start) / dur), eased = 1 - Math.pow(1 - p, 3);
-      num.textContent = Math.round(target * eased).toLocaleString("en-IN") + "+";
+      num.textContent = Math.round(target * eased).toLocaleString("en-IN") + (el.getAttribute("data-suffix") || "+");
       if (p < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);

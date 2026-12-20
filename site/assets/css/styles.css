@@ -270,8 +270,8 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .feature-card p { font-size: 15px; line-height: 1.55; color: #466661; }
 
 /* ---------- Core values (flip cards) ---------- */
-.values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 960px; margin: 0 auto; }
-.value-card { display: block; perspective: 1000px; height: 256px; background: none; border: 0; padding: 0; width: 100%; text-align: center; }
+.values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; max-width: 1060px; margin: 0 auto; }
+.value-card { display: block; perspective: 1000px; height: 276px; background: none; border: 0; padding: 0; width: 100%; text-align: center; }
 .value-inner { display: block; position: relative; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; }
 .value-card[aria-pressed="true"] .value-inner { transform: rotateY(180deg); }
 .value-face { position: absolute; inset: 0; border-radius: var(--radius); backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -284,7 +284,8 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .value-title { font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
 .value-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #4f6664; margin-top: 18px; }
 .value-back .value-title { color: var(--lime); font-size: 12.5px; margin-bottom: 10px; }
-.value-back p { font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .95); }
+.value-back { padding: 20px 18px; }
+.value-back p { font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .95); }
 
 /* ---------- Counters ---------- */
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; text-align: center; }

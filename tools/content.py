@@ -43,23 +43,23 @@ WHY_US = [
      "We work with schools, teachers and parents together, so the change lasts beyond the session."),
 ]
 
-VALUES = [
+VALUES = [  # icon, title, text (used on Home and About)
     ("shield-check", "Integrity",
-     "We ensure transparency and honesty in every program we deliver. Our commitment is to uphold the highest standards of professional practice."),
-    ("sprout", "Holistic Growth",
-     "We nurture emotional, social, and intellectual development equally. Our goal is to prepare future-ready individuals who thrive in every aspect of life."),
-    ("lightbulb", "Innovation",
-     "We integrate art, technology, and experiential methods into education. Our aim is to make learning engaging, relevant, and future-focused."),
+     "We believe in honesty, transparency, confidentiality, and ethical professional practice. We build trust through responsible and respectful services."),
+    ("heart-handshake", "Compassion",
+     "We listen without judgement and approach every individual with empathy, care, and understanding. Every person deserves to feel heard, valued, and supported."),
+    ("lightbulb", "Self-discovery",
+     "We help individuals understand themselves, recognise their strengths, explore their potential, and make meaningful choices with greater clarity and confidence."),
     ("sunrise", "Hope",
-     "We inspire optimism and resilience. It is the light that encourages individuals to believe in better tomorrows."),
+     "We believe that awareness, connection, and timely support can create a pathway through difficult times. We strive to nurture hope, resilience, and the belief that better possibilities are always worth working toward."),
 ]
 
-STATS = [  # icon, value, label
-    ("messages", 5000, "Individual counselling sessions"),
-    ("clipboard-check", 3000, "Psychometric assessments conducted"),
-    ("presentation", 700, "Webinars and seminars conducted"),
-    ("graduation-cap", 500, "Teacher training workshops"),
-    ("users", 250, "Parent workshops and sessions"),
+STATS = [  # icon, value, label, suffix. "+" counts fill their ring relative to the largest count; "%" fills to that percent.
+    ("messages", 5000, "Individual counselling sessions", "+"),
+    ("clipboard-check", 3000, "Psychometric assessments conducted", "+"),
+    ("presentation", 700, "Webinars and seminars conducted", "+"),
+    ("users", 500, "Parent-teacher workshops", "+"),
+    ("star", 85, "of users find our services useful", "%"),
 ]
 
 HOME_TEAM = ["sargam-mittal", "walter-peter", "preeti-mehrotra"]
