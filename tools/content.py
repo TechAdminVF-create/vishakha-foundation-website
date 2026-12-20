@@ -62,7 +62,14 @@ STATS = [  # icon, value, label, suffix. "+" counts fill their ring relative to 
     ("star", 85, "of users find our services useful", "%"),
 ]
 
-HOME_TEAM = ["sargam-mittal", "walter-peter", "preeti-mehrotra"]
+# Home: "Our Distinguished Advisors". (name, designation, photo); photo None shows a placeholder until it arrives.
+ADVISORS = [
+    ("Preeti Mehrotra", "Career & Soft Skills Strategist", "/assets/images/team/preeti-mehrotra.jpg"),
+    ("Dr. Thirumangal", "De-Addiction Expert", "/assets/images/team/dr-thirumangal.jpg"),
+    ("Dr. Sumit", "Designation to be added", None),
+    ("Dr. Kamkant", "Designation to be added", None),
+    ("Name 4", "Designation to be added", None),
+]
 
 AFFILIATIONS = [  # file, alt, short label (About page)
     ("iaap.png", "Indian Association of Applied Psychology", "IAAP"),

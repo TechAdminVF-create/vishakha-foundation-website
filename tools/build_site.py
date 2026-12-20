@@ -260,8 +260,10 @@ def build_home():
     </div>
   </div>
 </div>""" for e in founders)
-    team = "".join(f'<li><div class="blob-photo"><img src="{photo(E[s])}" alt="{E[s]["name"]}, {E[s]["role"]}" loading="lazy"></div>'
-                   f'<p class="name">{E[s]["name"]}</p><p class="role">{E[s]["role"]}</p></li>' for s in HOME_TEAM)
+    team = "".join(
+        (f'<li><div class="blob-photo"><img src="{pic}" alt="{esc(n)}, {esc(r)}" loading="lazy"></div>' if pic else
+         f'<li><div class="blob-photo placeholder" aria-hidden="true">{ic("user")}</div>')
+        + f'<p class="name">{esc(n)}</p><p class="role">{esc(r)}</p></li>' for n, r, pic in ADVISORS)
     logos = "".join(f'<li class="logo-card"><img src="/assets/images/affiliations/{f}" alt="{a}"></li>' for f, a, _ in AFFILIATIONS)
     logos_dup = logos.replace('<li class="logo-card">', '<li class="logo-card" aria-hidden="true">').replace(' alt="', ' alt="" data-alt="')
     quotes = "".join(f"""
@@ -317,9 +319,9 @@ def build_home():
 </section>
 
 <section class="section section-soft">
-  <div class="container">{section_head("Meet The Experts", "Our Team")}
-    <ul class="team-row reveal">{team}</ul>
-    <div class="center-cta"><a class="btn btn-teal btn-lg" href="/team">View All {ic("arrow-right")}</a></div>
+  <div class="container">{section_head("Guiding Our Work", "Our Distinguished Advisors")}
+    <ul class="advisors reveal">{team}</ul>
+    <div class="center-cta"><a class="btn btn-teal btn-lg" href="/team">Meet Our Experts {ic("arrow-right")}</a></div>
   </div>
 </section>
 {modals}{proposal_modal}
@@ -330,7 +332,7 @@ def build_home():
 </section>
 
 <section class="section">
-  <div class="container">{section_head("Kind Words", "You'll Love Working With Us", "Just ask the schools and institutions we've partnered with.")}
+  <div class="container">{section_head("In Their Words", "You Will Love Being With Us")}
     <div class="quotes reveal">{quotes}</div>
   </div>
 </section>
