@@ -253,11 +253,38 @@ GLANCE = {
 }
 
 # ---------------------------------------------------------------- About
-ABOUT = {
-    "headline": "Vishakha Foundation (Shaping Young Minds Together) is a firm that assist you in determining your life's purpose, your potential and the areas in which you may excel.",
-    "body": "Our company collaborates with central government schools, including Jawahar Navodaya Vidyalayas, to promote holistic student development. We focus on academics along with mental health, resilience, and emotional well-being. Our programs integrate skill-building, personality growth, and psychological support, preparing students for both academic success and life challenges. By working with schools, teachers, and parents, we deliver sustainable solutions that nurture confidence, reduce stress, and foster positive coping skills. In alignment with NEP 2020, we emphasize experiential learning, life skills, and inclusive practices to build future-ready individuals empowered to lead with clarity, balance, and purpose.",
-    "vision": "To provide mental health resources, career guidance, and emotional support that empower students, staff, and faculty to thrive. We aim to build resilience, self-awareness, and confidence that help individuals navigate life's challenges. Our focus is on creating a safe and inclusive environment where growth, learning, and well-being go hand in hand.",
-    "mission": "To transform educational institutions into nurturing spaces that value holistic well-being alongside academic excellence. We aim to build environments where mental health is supported, emotional strength is cultivated, and every individual's potential is celebrated. By fostering empathy and inclusivity, we prepare students to lead purposeful, resilient, and fulfilling lives. Ultimately, we aspire to shape not only successful learners but also compassionate global citizens.",
+ABOUT = {  # About page, from slides 20-23 of the website deck
+    "title": ("Healthier minds, stronger people,", "kinder communities"),  # second part is set in italic lime
+    "intro": "Your Therapist, by Vishakha Foundation, works towards human development and a better quality of life across the lifespan. "
+             "We support individuals, students, schools, corporates, educators and communities through counselling, psychological support, "
+             "career guidance, workshops and wellness programmes.",
+    "story": ["Your Therapist grew from a deeply personal experience. The loss of someone very close to us to suicide showed us how much "
+              "timely support, understanding, awareness and a safe space to seek help can matter.",
+              "That experience inspired a commitment to build a place where people are heard without judgement, supported with compassion "
+              "and guided towards healthier ways of coping with life’s challenges."],
+    # Shown under the story: the story mentions suicide, so the page points to help straight away.
+    "support": 'If you are going through a difficult time, you don’t have to wait for a session. Call Tele-MANAS on '
+               '<a href="tel:14416">14416</a> (free, 24x7), or <a href="tel:112">112</a> in an emergency.',
+    "beliefs": [  # (icon, short title, text from the deck)
+        ("sprout", "More than solving problems",
+         "Mental wellness is not only about addressing difficulties. It is also about prevention, awareness, growth, resilience and "
+         "discovering one’s potential."),
+        ("heart-handshake", "Evidence-informed and human-centred",
+         "Through evidence-informed and human-centred approaches, we nurture healthier minds, stronger individuals, meaningful careers "
+         "and more compassionate communities."),
+        ("users", "Wherever people learn, work and live",
+         "Our programmes reach beyond education into corporate wellness, staff development, community well-being and individual support, "
+         "creating healthier and more supportive environments. We also collaborate with schools, including central government schools, "
+         "on counselling, skill-building, teacher training and experiential learning."),
+    ],
+    "vision": ["We envision a world where everyone understands themselves, lives happily and finds purpose in life, and where talking about "
+               "mental health is as natural as talking about physical health. Mental health concerns are rising, and no one should have to "
+               "face them alone or in silence. We see a future free of stigma, where well-being is valued in every part of life."],
+    "mission": ["Our mission is to break the stigma through open conversation, awareness and education, and to make caring, professional "
+                "support easy to reach for people of every age and profession. We help people understand their own thoughts, emotions and "
+                "strengths, and build the resilience, self-awareness and confidence to face life’s challenges.",
+                "By bringing well-being into homes, workplaces, institutions and communities, we guide each person towards direction, "
+                "purpose and a fulfilling life."],
 }
 
 # ---------------------------------------------------------------- Services

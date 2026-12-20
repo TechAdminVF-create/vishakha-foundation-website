@@ -498,13 +498,34 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); padding: 22px 0 26px; font-size: 12.5px; color: rgba(255, 255, 255, .75); }
 
 /* ---------- About ---------- */
-.about-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 46px; align-items: center; }
-.about-photo { position: relative; }
-.about-photo::before { content: ""; position: absolute; left: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(152, 215, 98, .35), rgba(152, 215, 98, 0) 68%); z-index: -1; }
-.about-photo img { width: 100%; aspect-ratio: 523 / 560; object-fit: cover; border-radius: 10px 110px 10px 10px; }
-.about-intro h2 { font-size: clamp(26px, 2.8vw, 38px); line-height: 1.06; margin-bottom: 26px; letter-spacing: -0.015em; }
-.about-intro p:not(.eyebrow) { font-size: 17px; line-height: 1.6; }
+/* About: hero with serif headline, the story, what we believe */
+.about-hero .eyebrow { color: var(--eyebrow-on-dark); margin-bottom: 14px; }
+.about-hero .org-hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 48px; }
+.org-hero.about-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 3.9vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.about-hero h1 em { font-style: italic; color: #bdec94; }
+.org-hero.about-hero .org-intro { max-width: 540px; margin-top: 22px; font-size: 17.5px; }
+.about-hero-media { position: relative; padding-bottom: 34px; }
+.about-badge { position: absolute; left: -26px; bottom: 0; max-width: 220px; padding: 14px 20px; border-radius: 18px; background: #fff; color: var(--text);
+  font-size: 13.5px; line-height: 1.4; box-shadow: 0 18px 40px rgba(0, 0, 0, .22); }
+.about-badge b { display: block; margin-bottom: 2px; font-size: 26px; line-height: 1.1; color: var(--teal); }
+.story { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 56px; align-items: start; max-width: 1060px; margin: 0 auto; }
+.story-head h2 { font-size: clamp(30px, 3.4vw, 44px); }
+.story-head .bar { margin: 18px 0 0; }
+.story-body { padding-left: 32px; border-left: 4px solid var(--lime-600); }
+.story-body > p:not(.story-support) { font-family: var(--font-display); font-size: clamp(19px, 1.7vw, 22.5px); line-height: 1.6; color: var(--ink); }
+.story-body > p + p { margin-top: 20px; }
+.story-body > p.story-support { margin-top: 30px; display: flex; gap: 12px; padding: 14px 18px; border-radius: 14px; background: var(--bg-soft);
+  border: 1px solid var(--border); font-size: 14.5px; line-height: 1.55; color: var(--text); }
+.story-support .icon { flex: none; margin-top: 3px; font-size: 18px; color: var(--teal); }
+.story-support a { color: var(--teal); font-weight: 700; text-decoration: underline; }
+.beliefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 1060px; margin: 0 auto; }
+.belief-card { display: flex; align-items: flex-start; gap: 20px; padding: 30px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.belief-card .icon-tile { flex: none; margin: 0; }
+.belief-card h3 { margin-bottom: 8px; font-size: 19px; line-height: 1.3; }
+.belief-card p { font-size: 16px; line-height: 1.65; color: #3d5654; }
+.belief-card.wide { grid-column: 1 / -1; background: var(--teal); border-color: var(--teal); }
+.belief-card.wide h3 { color: #fff; }
+.belief-card.wide p { color: rgba(255, 255, 255, .88); }
 .vm-list { display: grid; gap: 36px; max-width: 836px; margin: 0 auto; }
 .vm-row { display: flex; align-items: center; }
 .vm-blob { flex: none; width: 146px; height: 184px; background: var(--lime); color: #064b4a; display: grid; place-items: center;
@@ -513,7 +534,8 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .vm-blob .icon { font-size: 34px; }
 .vm-text { flex: 1; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .16); border-radius: 26px; padding: 34px 40px 34px 76px; }
 .vm-text h3 { color: var(--lime); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
-.vm-text p { color: rgba(255, 255, 255, .95); font-size: 15px; line-height: 1.6; }
+.vm-text p { color: rgba(255, 255, 255, .95); font-size: 16px; line-height: 1.65; }
+.vm-text p + p { margin-top: 12px; }
 
 /* ---------- Services ---------- */
 .programs { display: grid; gap: 90px; }
@@ -1064,7 +1086,7 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .page-hero, .profile-hero { border-bottom-right-radius: 110px; }
   .cta { border-top-left-radius: 110px; }
   .proposal { border-top-right-radius: 110px; padding: 100px 0; }
-  .founders, .cofounders, .glance, .about-intro, .program, .contact-grid, .choice-grid, .profile-body { grid-template-columns: 1fr; }
+  .founders, .cofounders, .glance, .story, .beliefs, .program, .contact-grid, .choice-grid, .profile-body { grid-template-columns: 1fr; }
   .program:nth-child(even) .program-media { order: 0; }
   .program { gap: 32px; text-align: center; }
   .program p { margin: 0 auto; }
@@ -1098,6 +1120,10 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .org-hero { padding-bottom: 80px; border-bottom-right-radius: 110px; }
   .org-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .org-photos { max-width: 560px; }
+  .about-hero .org-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-hero-media { max-width: 560px; }
+  .story { gap: 24px; }
+  .about-badge { left: 14px; }
   .svc-grid, .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proposal-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .article-hero { border-bottom-right-radius: 110px; }
@@ -1166,6 +1192,8 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .org-tabs { display: flex; width: 100%; }
   .org-tabs a { flex: 1; padding: 7px 6px; text-align: center; }
   .org-photos { padding: 0 0 40px 28px; }
+  .story-body { padding-left: 20px; }
+  .belief-card { flex-direction: column; gap: 16px; padding: 26px 22px; }
   .svc-grid, .post-grid { grid-template-columns: minmax(0, 1fr); }
   .also { justify-content: flex-start; }
   .also ul { justify-content: flex-start; }

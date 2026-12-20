@@ -381,30 +381,58 @@ def build_home():
 
 
 def build_about():
-    logos = "".join(f'<li><div class="logo-card"><img src="/assets/images/affiliations/{f}" alt="{a}"></div><span>{s}</span></li>' for f, a, s in AFFILIATIONS)
-    body = f"""{page_hero("About Us", cls="compact")}
-<section class="section">
-  <div class="container about-intro">
-    <div class="about-photo reveal"><img src="/assets/images/about/about-classroom.jpg" alt="Students and facilitators in a Vishakha Foundation session"></div>
-    <div class="reveal"><p class="eyebrow">About Us</p><h2>{ABOUT['headline']}</h2><p>{ABOUT['body']}</p></div>
+    t1, t2 = ABOUT["title"]
+    paras = lambda ps: "".join(f"<p>{x}</p>" for x in ps)  # noqa: E731
+    beliefs = "".join(f"""
+      <li class="belief-card{' wide' if n == 2 else ''}"><span class="icon-tile">{ic(i)}</span><div><h3>{h}</h3><p>{d}</p></div></li>"""
+                      for n, (i, h, d) in enumerate(ABOUT["beliefs"]))
+    _, sessions, label, sfx = STATS[0]
+    body = f"""
+<section class="org-hero about-hero teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container org-hero-grid">
+    <div class="org-hero-text">
+      <p class="eyebrow">About Us</p>
+      <h1>{t1} <em>{t2}</em></h1>
+      <p class="org-intro">{ABOUT['intro']}</p>
+      <div class="org-actions"><a class="btn btn-lime" href="/book">Book a Session {ic("arrow-right")}</a>
+        <a class="btn btn-outline-light" href="/services">Explore our services</a></div>
+    </div>
+    <div class="about-hero-media">
+      <div class="org-photo main"><img src="/assets/images/about/about-classroom.jpg" alt="Students in a classroom holding up Vishakha Foundation leaflets"></div>
+      <p class="about-badge"><b>{sessions:,}{sfx}</b>{label}</p>
+    </div>
   </div>
 </section>
+
+<section class="section">
+  <div class="container story">
+    <div class="story-head reveal"><p class="eyebrow">Our Story</p><h2>Why we began</h2><span class="bar"></span></div>
+    <div class="story-body reveal">{paras(ABOUT['story'])}
+      <p class="story-support">{ic("heart-handshake")}<span>{ABOUT['support']}</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">{section_head("Our Approach", "What we believe")}
+    <ul class="beliefs reveal">{beliefs}</ul>
+  </div>
+</section>
+
 <section class="section teal-surface dark">
   <span class="glow" style="left:-80px;top:40%"></span>
   <div class="container" style="position:relative">{section_head("Where We're Headed", "Our Vision &amp; Mission")}
     <ul class="vm-list reveal">
-      <li class="vm-row"><span class="vm-blob">{ic("eye")}</span><div class="vm-text"><h3>Vision</h3><p>{ABOUT['vision']}</p></div></li>
-      <li class="vm-row"><span class="vm-blob b2">{ic("target")}</span><div class="vm-text"><h3>Mission</h3><p>{ABOUT['mission']}</p></div></li>
+      <li class="vm-row"><span class="vm-blob">{ic("eye")}</span><div class="vm-text"><h3>Vision</h3>{paras(ABOUT['vision'])}</div></li>
+      <li class="vm-row"><span class="vm-blob b2">{ic("target")}</span><div class="vm-text"><h3>Mission</h3>{paras(ABOUT['mission'])}</div></li>
     </ul>
   </div>
 </section>
-{values_grid()}
-<section class="section">
-  <div class="container">{section_head("Recognised &amp; Certified", "Our Affiliations &amp; Certifications", "Recognised and certified by the bodies that set the standard for our field.")}
-    <ul class="logo-grid reveal">{logos}</ul>
-  </div>
-</section>"""
-    page("about/index.html", "About Us — Vishakha Foundation", body, active="/about")
+{cta_band()}"""
+    fonts = "".join(f'\n<link rel="preload" href="/assets/fonts/{f}" as="font" type="font/woff" crossorigin>'
+                    for f in ("Lora-Variable.woff", "Lora-Italic-Variable.woff"))
+    page("about/index.html", "About Us — Vishakha Foundation", body, active="/about", extra_head=fonts)
 
 
 def build_services():
