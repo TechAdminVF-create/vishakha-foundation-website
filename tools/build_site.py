@@ -30,10 +30,6 @@ def avatar(e, cls="avatar"):
     return f'<span class="{cls}">{inner}</span>'
 
 
-def stars():
-    return ('<div class="stars"><span class="row">' + ic("star") * 5 + '</span><span>Ratings coming soon</span></div>')
-
-
 # ------------------------------------------------------------------ layout
 def header(active):
     ind_t, ind_d, ind_cta = SERVICES_MENU["individuals"]
@@ -970,7 +966,7 @@ def expert_card(e, order):
     search = " ".join([e["name"], e["role"]] + e.get("expertise", [])).lower()
     return f"""
       <li class="expert-card" data-name="{esc(e['name'])}" data-search="{esc(search)}" data-tags="{' '.join(tags_for(e))}" data-order="{order}"><article style="display:contents">
-        <div class="expert-main"><div class="expert-top">{avatar(e)}<div><h3>{e['name']}</h3><p class="role">{e['role']}</p>{stars()}</div></div>
+        <div class="expert-main"><div class="expert-top">{avatar(e)}<div><h3>{e['name']}</h3><p class="role">{e['role']}</p></div></div>
           <p class="expert-sum">{esc(summary)}</p><ul class="expert-facts">{lis}</ul></div>
         <div class="expert-actions"><a href="/team/{e['slug']}">View Profile</a><a href="/book?expert={e['slug']}">Book a Session</a></div>
       </article></li>"""
@@ -1030,7 +1026,7 @@ def build_profiles():
 <div class="container profile-wrap">
   <div class="profile-card">
     {avatar(e)}
-    <div><h1>{e['name']}</h1><p class="role">{e['role']}</p>{stars()}
+    <div><h1>{e['name']}</h1><p class="role">{e['role']}</p>
       <p class="summary">{esc(summary)}</p>
       <div class="profile-actions"><a class="btn btn-teal" href="/book?expert={e['slug']}">{ic("calendar")}Book a Session</a></div></div>
     <dl class="facts">{dl}</dl>

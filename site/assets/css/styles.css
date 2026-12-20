@@ -688,9 +688,6 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .avatar .icon { font-size: 40%; width: 40%; height: 40%; }
 .expert-top h3 { font-size: 18px; }
 .expert-top .role { font-size: 14px; color: #3d5654; line-height: 1.35; margin-top: 2px; }
-.stars { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; line-height: 1.2; color: #4d6361; }
-.stars .row { display: flex; gap: 2px; color: #b8c7c5; }
-.stars .icon { font-size: 13px; }
 .expert-sum { margin-top: 16px; font-size: 13.5px; color: #4f6664; line-height: 1.5; }
 .expert-facts { margin-top: 12px; display: grid; gap: 6px; font-size: 12.5px; color: #4f6664; }
 .expert-facts li { display: flex; align-items: center; gap: 8px; }
@@ -734,8 +731,6 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .profile-card .avatar { width: 176px; height: 176px; border-width: 4px; margin: 0 auto; }
 .profile-card h1 { font-size: clamp(30px, 3.2vw, 40px); }
 .profile-card .role { font-size: 19px; color: #3d5654; margin-top: 4px; }
-.profile-card .stars { font-size: 12px; }
-.profile-card .stars .icon { font-size: 15px; }
 .profile-card .summary { margin-top: 20px; font-size: 14.5px; color: #4f6664; }
 .profile-actions { display: flex; gap: 14px; margin-top: 22px; }
 .profile-actions .btn { padding: 12px 30px; font-size: 16px; font-weight: 700; border-radius: 8px; }
@@ -1168,7 +1163,6 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .profile-card { grid-template-columns: 1fr; text-align: center; padding: 28px 22px; }
   .profile-card .facts { grid-template-columns: 1fr; text-align: left; }
   .profile-actions { justify-content: center; }
-  .profile-card .stars { justify-content: center; }
   .why-pills { grid-template-columns: 1fr; }
   .hero-content { padding-bottom: 110px; }
   .hero-lede { margin-top: 22px; }
