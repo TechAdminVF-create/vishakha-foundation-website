@@ -10,7 +10,12 @@ SITE = {
                    "career guidance, and emotional well-being programs for students, teachers, and parents.",
     "email": "hr@vishakhafoundation.in",
     "phones": [("+91 70166 48075", "+917016648075"), ("+91 88376 84460", "+918837684460")],
-    "website": "www.vishakhafoundation.in",
+    "website": "www.vishakhafoundation.in",   # note: vishakhafoundation.co.in is a different organisation
+    "address": "Ahmedabad, India",
+    # Grievance Officer, shown on Contact, Terms and Privacy. Leave email/phone as None to show "To be added".
+    "grievance": {"name": "Mr Rajiv Verma", "email": None, "phone": None},
+    # Where security researchers send reports (Responsible Disclosure Policy). Swap for e.g. security@... when it exists.
+    "security_email": "hr@vishakhafoundation.in",
     "year": "2026",
     # How the contact and booking forms send:
     #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
@@ -19,6 +24,50 @@ SITE = {
 }
 
 NAV = [("About", "/about"), ("Our Services", "/services"), ("Contact Us", "/contact")]
+
+# ---------------------------------------------------------------- Footer (every page)
+FOOTER = {
+    "about_title": "About Vishakha Foundation",
+    # {sessions}, {assessments}, {webinars} are filled from STATS so the numbers stay in step with the counters.
+    "about": "Vishakha Foundation brings qualified psychologists and counsellors to individuals, schools, colleges and organisations. "
+             "We offer one-to-one counselling by video, phone and chat, psychometric assessments, career guidance, and well-being "
+             "workshops for students, parents, teachers and teams. We have conducted more than {sessions} counselling sessions, "
+             "{assessments} psychometric assessments and {webinars} webinars and seminars, and we partner with schools including "
+             "Jawahar Navodaya Vidyalayas.",
+    # Safety note (HTML). Checked Dec 2026: Tele-MANAS 14416 / 1-800-891-4416 (Govt of India, free, 24x7); 112 national emergency.
+    "disclaimer": 'We are not a medical emergency service or a suicide prevention helpline. If you are thinking about suicide or feel unsafe, '
+                  'please call Tele-MANAS on <a href="tel:14416">14416</a> or <a href="tel:18008914416">1-800-891-4416</a> (free, 24x7) '
+                  'right away, or the emergency number <a href="tel:112">112</a> if you are in immediate danger.',
+    "expert": {"title": "Expert Log In",
+               "text": "For our psychologists and counsellors. Sign in to the Vishakha Foundation expert portal.",
+               "button": "Expert Log In", "href": "/expert-login"},
+    # Same order as YourDOST's footer row: site pages first, then the policies and Contact Us.
+    "links": [("About", "/about"), ("Our Services", "/services"),
+              ("Terms of Service", "/terms"), ("Privacy Policy", "/privacy"),
+              ("Responsible Disclosure Policy", "/responsible-disclosure"), ("Contact Us", "/contact")],
+}
+
+# ---------------------------------------------------------------- Policy pages (linked from the footer)
+# The text of each policy is in tools/legal/<slug>.md. {{tokens}} in it are filled from SITE when the site is built.
+POLICIES = [  # slug, title, icon, one-line summary (used in the "Other policies" cards)
+    ("terms", "Terms of Service", "file-text", "The rules for using our website and services."),
+    ("privacy", "Privacy Policy", "lock-keyhole", "What we collect, why, and the rights you have."),
+    ("responsible-disclosure", "Responsible Disclosure Policy", "shield-alert", "How to report a security issue to us."),
+]
+POLICY_UPDATED = "21 December 2026"
+
+# ---------------------------------------------------------------- Expert Log In (placeholder until the portal is built)
+EXPERT_LOGIN = {
+    "title": "The expert portal is on its way",
+    "text": "We're setting up secure sign-in for our psychologists and counsellors. Until it's ready, please contact the team for anything you need.",
+}
+
+# ---------------------------------------------------------------- Contact page
+CONTACT = {
+    "hero": ("Contact Us", "Questions, bookings or partnerships, we're here to help."),
+    "help_title": "Have a question or need assistance?",
+    "help_text": "Send us a message, call or email, and our team will get back to you as soon as we can.",
+}
 
 # ---------------------------------------------------------------- Home
 HERO = {

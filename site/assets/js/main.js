@@ -109,6 +109,19 @@
     m.addEventListener("click", function (e) { if (e.target === m || e.target.closest(".modal-close")) closeModal(m); });
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") $$(".modal.is-open").forEach(closeModal); });
+  /* Policy pages: highlight the section being read in the "On this page" list. */
+  var tocLinks = $$(".legal-toc a");
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var byId = {};
+    tocLinks.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var tocIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting || !byId[e.target.id]) return;
+        tocLinks.forEach(function (a) { a.classList.toggle("is-active", a === byId[e.target.id]); });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    $$(".legal-doc h2[id]").forEach(function (h) { tocIO.observe(h); });
+  }
 
   /* Custom video player. */
   $$("[data-player]").forEach(function (p) {

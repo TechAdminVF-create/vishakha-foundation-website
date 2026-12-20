@@ -6,6 +6,7 @@ Shared pieces (header, footer, CTA band, icon sprite) live here once, so a
 change to e.g. the navigation is made in one place. Copy lives in content.py.
 """
 import hashlib, html, json, os, pathlib, re
+import markdown
 from content import *  # noqa: F401,F403
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -75,20 +76,39 @@ def cta_band():
 </section>"""
 
 
+# Footer illustration beside "Expert Log In": a lime tile with an expert glyph and a speech bubble.
+EXPERT_ART = """<svg class="expert-art" viewBox="0 0 124 112" aria-hidden="true">
+  <rect x="4" y="24" width="86" height="86" rx="26" fill="#98d762"/>
+  <g fill="none" stroke="#033a3c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="40" cy="57" r="12.5"/><path d="M19 95c2.6-11.5 11-17.5 21-17.5 5.2 0 9.6 1.5 13 4.2"/><path d="m59 90 7 7 14-14"/></g>
+  <path d="M77 3h32a13 13 0 0 1 13 13v11a13 13 0 0 1-13 13H90l-11 10V40h-2a13 13 0 0 1-13-13V16A13 13 0 0 1 77 3z" fill="#fff"/>
+  <circle cx="81" cy="21.5" r="3.6" fill="#065b5e"/><circle cx="93" cy="21.5" r="3.6" fill="#065b5e"/><circle cx="105" cy="21.5" r="3.6" fill="#065b5e"/>
+</svg>"""
+
+
 def footer():
-    phones = "".join(f'<a href="tel:{tel}">{ic("phone")}{label}</a>' for label, tel in SITE["phones"])
-    links = "".join(f'<a href="{href}">{label}</a>' for label, href in NAV)
+    numbers = dict(zip(("sessions", "assessments", "webinars"), (f"{v:,}" for _, v, _, _ in STATS)))
+    sep = '<span aria-hidden="true">|</span>'
+    links = sep.join(f'<a href="{href}">{label}</a>' for label, href in FOOTER["links"])
+    ex = FOOTER["expert"]
+    reach = ([f'<a href="mailto:{SITE["email"]}">{ic("mail")}{SITE["email"]}</a>']
+             + [f'<a href="tel:{tel}">{ic("phone")}{label}</a>' for label, tel in SITE["phones"]]
+             + [f'<span>{ic("map-pin")}{SITE["address"]}</span>'])
     return f"""
 <footer class="site-footer">
-  <div class="container footer-top">
-    <div>
-      <div class="footer-brand"><img src="/assets/images/brand/logo.png" alt="{SITE['name']}" width="46" height="46">{SITE['name']}</div>
-      <p class="footer-tag">{SITE['tagline']}</p>
-      <nav class="footer-links" aria-label="Footer">{links}</nav>
+  <div class="container footer-main">
+    <div class="footer-about">
+      <a class="footer-brand" href="/"><img src="/assets/images/brand/logo.png" alt="" width="56" height="56"><span>{SITE['name']}<small>{SITE['tagline']}</small></span></a>
+      <h2 class="footer-title">{FOOTER['about_title']}</h2>
+      <p>{FOOTER['about'].format(**numbers)}</p>
+      <p class="footer-note">{FOOTER['disclaimer']}</p>
     </div>
-    <div class="footer-contact">
-      <a href="mailto:{SITE['email']}">{ic("mail")}{SITE['email']}</a>
-      {phones}
+    <nav class="footer-legal" aria-label="Policies and contact">{links}</nav>
+    <div class="footer-side">
+      <div class="expert-cta">{EXPERT_ART}<div><h2>{ex['title']}</h2><p>{ex['text']}</p></div></div>
+      <a class="btn btn-lime expert-btn" href="{ex['href']}">{ic("log-in")}{ex['button']}</a>
+      <h3 class="footer-kicker">Reach Us</h3>
+      <div class="footer-reach">{''.join(reach)}</div>
     </div>
   </div>
   <div class="footer-bottom"><div class="container">&copy; {SITE['year']} {SITE['name']}. All rights reserved.</div></div>
@@ -416,10 +436,48 @@ def person_fields():
         <div class="field full"><label for="f-gender">Gender</label><select id="f-gender" name="gender"><option value="" disabled selected>Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>"""
 
 
+def tba(value, render):
+    """Show a value, or a muted 'To be added' while it is still missing in content.py."""
+    return render(value) if value else '<span class="tba">To be added</span>'
+
+
+def info_rows(rows):
+    return '<dl class="info-list">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>"
+
+
+def grievance_rows():
+    g = SITE["grievance"]
+    return [("Grievance Officer", esc(g["name"])),
+            ("Email", tba(g["email"], lambda v: f'<a href="mailto:{v}">{v}</a>')),
+            ("Phone", tba(g["phone"], lambda v: f'<a href="tel:{re.sub(r"[^+0-9]", "", v)}">{v}</a>'))]
+
+
 def build_contact():
     items = "".join(f"<li>{i}</li>" for i in contact_items())
-    body = f"""{page_hero("Get In Touch", "Have a question or want to bring our programs to your school or organisation? Send us a message and we'll get back to you.")}
+    label1, tel1 = SITE["phones"][0]
+    address = info_rows([("Name", SITE["name"]), ("Address", SITE["address"]), ("Website", SITE["website"])])
+    body = f"""{page_hero(*CONTACT["hero"])}
 <section class="section">
+  <div class="container help-grid">
+    <div class="help-panel teal-surface reveal">
+      <span class="glow"></span>
+      <span class="icon-tile">{ic("headset")}</span>
+      <h2>{CONTACT['help_title']}</h2>
+      <p>{CONTACT['help_text']}</p>
+      <div class="help-actions">
+        <a class="btn btn-lime" href="#message">{ic("send")}Send a message</a>
+        <a class="btn btn-outline-light" href="tel:{tel1}">{ic("phone")}Call {label1}</a>
+      </div>
+    </div>
+    <div class="help-cards">
+      <article class="info-card reveal"><span class="icon-tile">{ic("map-pin")}</span>
+        <div><h3>Postal Address</h3>{address}</div></article>
+      <article class="info-card reveal"><span class="icon-tile">{ic("scale")}</span>
+        <div><h3>For any escalations write to</h3>{info_rows(grievance_rows())}</div></article>
+    </div>
+  </div>
+</section>
+<section class="section section-soft" id="message">
   <div class="container contact-grid">
     <div class="contact-info reveal"><h2>Contact Details</h2><p>Reach us directly, or use the form and we'll respond by email.</p>
       <ul class="contact-list">{items}</ul></div>
@@ -437,6 +495,75 @@ def build_contact():
   </div>
 </section>"""
     page("contact/index.html", "Contact Us — Vishakha Foundation", body, active="/contact")
+
+
+# ------------------------------------------------------------------ policy pages
+LEGAL_DIR = pathlib.Path(__file__).parent / "legal"
+
+
+def _slug(value, separator="-"):
+    """Heading ids without the clause number: '3. Not for emergencies' -> 'not-for-emergencies'."""
+    value = re.sub(r"^\d+\.\s*", "", value).lower()
+    return re.sub(r"[^a-z0-9]+", separator, value).strip(separator)
+
+
+def render_policy(slug):
+    """Markdown in tools/legal/<slug>.md -> (intro html, body html, [(id, heading)]) with {{tokens}} filled from SITE."""
+    mail = lambda a: f"[{a}](mailto:{a})"  # noqa: E731
+    tokens = {"website": SITE["website"], "address": SITE["address"], "email": mail(SITE["email"]),
+              "security_email": mail(SITE["security_email"]),
+              "phone1": f"[{SITE['phones'][0][0]}](tel:{SITE['phones'][0][1]})"}
+    text = (LEGAL_DIR / f"{slug}.md").read_text()
+    for k, v in tokens.items():
+        text = text.replace("{{" + k + "}}", v)
+    md = markdown.Markdown(extensions=["toc", "sane_lists"], extension_configs={"toc": {"slugify": _slug}})
+    html_out = md.convert(text)
+    card = info_rows(grievance_rows() + [("Postal address", f"{SITE['name']}, {SITE['address']}")]).replace("info-list", "info-list legal-card")
+    html_out = html_out.replace("<p>{{grievance_block}}</p>", card)
+    left = re.findall(r"\{\{\w+\}\}", html_out)
+    assert not left, f"{slug}: unfilled tokens {left}"
+    intro, _, rest = html_out.partition("<h2")
+    return intro, "<h2" + rest, [(t["id"], t["name"]) for t in md.toc_tokens]
+
+
+def build_policies():
+    for slug, title, _, _ in POLICIES:
+        intro, body_html, toc = render_policy(slug)
+        toc_items = "".join(f'<li><a href="#{i}">{n}</a></li>' for i, n in toc)
+        others = [(f"/{s}", t, i, d) for s, t, i, d in POLICIES if s != slug] + [("/contact", "Contact Us", "headset", "Questions about our policies? We're here to help.")]
+        cards = "".join(f'<a class="policy-link" href="{h}"><span class="pl-icon">{ic(i)}</span><span><strong>{t}</strong><small>{d}</small></span>{ic("arrow-right", "icon go")}</a>'
+                        for h, t, i, d in others)
+        body = f"""{page_hero(title, f"Last updated {POLICY_UPDATED}", eyebrow="Policies", cls="compact legal-hero")}
+<section class="section">
+  <div class="container legal-layout">
+    <nav class="legal-toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>{toc_items}</ol></nav>
+    <article class="legal-doc">
+      <details class="legal-toc-mobile"><summary>On this page {ic("chevron-down")}</summary><ol>{toc_items}</ol></details>
+      <div class="legal-intro">{intro}</div>
+      {body_html}
+      <div class="legal-more"><h2 class="more-title">Other policies and help</h2><div class="policy-links">{cards}</div></div>
+    </article>
+  </div>
+</section>"""
+        page(f"{slug}/index.html", f"{title} — Vishakha Foundation", body)
+
+
+def build_expert_login():
+    body = f"""{page_hero("Expert Log In", "For Vishakha Foundation psychologists and counsellors.", eyebrow="Expert Portal", cls="compact")}
+<section class="section">
+  <div class="container">
+    <div class="portal-card reveal">
+      <span class="icon-tile">{ic("lock-keyhole")}</span>
+      <h2>{EXPERT_LOGIN['title']}</h2>
+      <p>{EXPERT_LOGIN['text']}</p>
+      <div class="portal-actions">
+        <a class="btn btn-teal" href="mailto:{SITE['email']}?subject=Expert%20portal">{ic("mail")}Email the team</a>
+        <a class="btn btn-outline" href="/">Back to home</a>
+      </div>
+    </div>
+  </div>
+</section>"""
+    page("expert-login/index.html", "Expert Log In — Vishakha Foundation", body, extra_head='\n<meta name="robots" content="noindex">')
 
 
 def build_book():
@@ -584,7 +711,8 @@ def build_404():
 
 
 if __name__ == "__main__":
-    for fn in (build_home, build_about, build_services, build_contact, build_book, build_team, build_profiles, build_404):
+    for fn in (build_home, build_about, build_services, build_contact, build_book, build_team, build_profiles,
+               build_policies, build_expert_login, build_404):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
     print("Built", sum(1 for _ in OUT.rglob("*.html")), "pages into", OUT)

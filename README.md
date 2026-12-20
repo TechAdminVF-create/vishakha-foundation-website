@@ -21,6 +21,7 @@ site/                 the website itself (this is what gets deployed)
 tools/
   content.py          every piece of copy (headings, bios, testimonials, experts…) and site settings
   build_site.py       regenerates all HTML pages from content.py
+  legal/*.md          text of the Terms of Service, Privacy Policy and Responsible Disclosure Policy pages
   icons_sprite.svg    Lucide icons used on the site
 SITE-STRUCTURE.md     page-by-page map of the existing site
 ```
@@ -40,6 +41,7 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 - Remove the `X-Robots-Tag: noindex` header block from `vercel.json`. It stops Google indexing this staging copy alongside the live site.
 - Decide how the forms should send (next section).
+- Fill in the Grievance Officer's email and phone (`SITE["grievance"]` in `tools/content.py`), and have a lawyer review the three policies in `tools/legal/`.
 
 ## Forms
 
@@ -62,8 +64,11 @@ cd site && python3 -m http.server 8000
 Change text or settings in `tools/content.py`, or shared layout in `tools/build_site.py`, then run:
 
 ```bash
+pip install markdown          # once; used to turn tools/legal/*.md into the policy pages
 python3 tools/build_site.py
 ```
+
+The policy pages are written in `tools/legal/<page>.md`. Each `## 1. Heading` becomes a section in the "On this page" list. `{{email}}`, `{{website}}`, `{{address}}`, `{{phone1}}`, `{{security_email}}` and `{{grievance_block}}` are filled from `SITE` in `content.py`, so contact details only ever need changing in one place.
 
 This rewrites every `.html` file in `site/`. CSS and JS files are edited directly. Commit and push, and Vercel redeploys.
 
