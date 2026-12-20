@@ -91,9 +91,9 @@ TESTIMONIALS = [  # quote, name, organisation
     ("The workshops were exceptionally insightful. The way psychological concepts were connected with real-life classroom challenges was invaluable for both faculty and students.", "Faculty", "Sri Guru Granth Sahib World University, Punjab"),
 ]
 
-CTA = {
-    "title": "Care For Your People. Transformation For Your Institution.",
-    "text": "Reach out to bring counselling, career guidance, and well-being programs to your school or organisation.",
+CTA = {  # closing band on Home, Services and Team
+    "title": "Support for Every Stage of Life",
+    "text": "Whether you are one person looking for someone to talk to or an institution building a healthier culture, there is a place to start.",
 }
 
 # Home: "Why Choose Us?" cards (the Services page keeps WHY_US above)
