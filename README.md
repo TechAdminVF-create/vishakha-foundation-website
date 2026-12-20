@@ -22,6 +22,7 @@ tools/
   content.py          every piece of copy (headings, bios, testimonials, experts…) and site settings
   build_site.py       regenerates all HTML pages from content.py
   legal/*.md          text of the Terms of Service, Privacy Policy and Responsible Disclosure Policy pages
+  blog/*.md           Blog articles (front matter + Markdown); add a file and rebuild to publish
   icons_sprite.svg    Lucide icons used on the site
 SITE-STRUCTURE.md     page-by-page map of the existing site
 ```
@@ -51,6 +52,12 @@ The contact, booking and proposal ("Request a proposal" on the homepage) forms c
 - `"netlify"`: Netlify Forms. Only use this when hosted on Netlify.
 
 A proper form backend, with submissions stored and notifications sent, is part of the planned dynamic version.
+
+## Accounts (log in with mobile number + OTP)
+
+`/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
+
+To go live, replace the `backend` object at the top of `site/assets/js/auth.js` with calls to a real OTP service and database. The rest of the site only talks to `window.VFAuth`. Sending OTP SMS in India also needs DLT registration (sender ID and message template) with your SMS provider. Update the "Your account" paragraph in `tools/legal/privacy.md` when accounts move to a server.
 
 ## Preview locally
 

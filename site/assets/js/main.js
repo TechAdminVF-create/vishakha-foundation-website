@@ -47,6 +47,26 @@
     }
   }
 
+  /* "Our Services" drop-down. Hover or keyboard focus opens it (CSS); the arrow button opens it on touch
+     screens; Escape or a click elsewhere closes it. */
+  $$(".has-menu").forEach(function (item) {
+    var caret = $(".menu-caret", item), link = $("a", item);
+    function set(open) { item.classList.toggle("is-open", open); caret.setAttribute("aria-expanded", String(open)); }
+    caret.addEventListener("click", function (e) {
+      e.stopPropagation();
+      item.classList.remove("is-dismissed");
+      set(!item.classList.contains("is-open"));
+    });
+    item.addEventListener("mouseenter", function () { item.classList.remove("is-dismissed"); });
+    item.addEventListener("mouseleave", function () { set(false); item.classList.remove("is-dismissed"); });
+    item.addEventListener("focusout", function (e) { if (!item.contains(e.relatedTarget)) { set(false); item.classList.remove("is-dismissed"); } });
+    document.addEventListener("click", function (e) { if (!item.contains(e.target)) set(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !(item.contains(document.activeElement) || item.classList.contains("is-open"))) return;
+      set(false); item.classList.add("is-dismissed"); link.focus();
+    });
+  });
+
   /* Mobile menu. */
   var toggle = $(".nav-toggle"), menu = $(".mobile-menu");
   if (toggle && menu) {
@@ -167,6 +187,7 @@
                "&body=" + encodeURIComponent(lines.join("\n"));
     var box = $(".form-email", form);
     if (box) { var a = $("a", box); if (a) a.href = href; box.classList.add("is-visible"); box.focus(); }
+    form.dispatchEvent(new CustomEvent("vf:emailed", { detail: { href: href } }));
     window.location.href = href;
   }
   $$("form[data-netlify-form]").forEach(function (form) {
@@ -185,6 +206,17 @@
           form.reset();
         })
         .catch(function () { sendByEmail(form, data); });
+    });
+  });
+
+  /* Blog: filter articles by category. */
+  var chips = $$("[data-filter]"), posts = $$("[data-posts] > li");
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var f = chip.getAttribute("data-filter"), shown = 0;
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      posts.forEach(function (p) { var ok = f === "all" || p.getAttribute("data-cat") === f; p.hidden = !ok; if (ok) shown++; });
+      $$("[data-empty]").forEach(function (e) { e.hidden = shown > 0 || e.getAttribute("data-empty") !== f; });
     });
   });
 

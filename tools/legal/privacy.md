@@ -20,6 +20,8 @@ Vishakha Foundation ("we", "us" or "our") is based in {{address}}. We decide how
 
 **How our website forms work.** At present, our contact, booking and proposal forms do not store anything on our website. When you press send, your own email app opens with your message ready, and nothing reaches us until you send that email.
 
+**Your account.** If you log in with your mobile number, we use it with your profile details to show your sessions in My Account. At present, your account is kept only in your own browser on this device, and we receive a booking request only when you send it to us by email.
+
 ## 3. How we use your information
 
 We use your information to:

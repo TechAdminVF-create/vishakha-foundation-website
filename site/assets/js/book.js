@@ -91,7 +91,24 @@
     f.setAttribute("data-mail-subject", "Session request: " + $("[data-summary]").textContent);
     show("details");
   });
-  $("[data-booking-form]").addEventListener("vf:submitted", function () { show("done"); });
+  /* Sent: save the request to My Account (shown as "Awaiting confirmation"), then show the confirmation step.
+     In email mode, also point to the email that just opened, which is how the team receives the request. */
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function finish(mailHref) {
+    var form = $("[data-booking-form]"), note = (form.elements.message || {}).value || "";
+    var saved = window.VFAuth ? window.VFAuth.addBooking({
+      expert: state.expert ? { slug: state.expert.slug, name: state.expert.name } : null,
+      mode: state.mode, date: iso(state.date), time: state.time, note: note
+    }) : Promise.resolve();
+    var mail = $("[data-done-mail]");
+    if (mail) { mail.hidden = !mailHref; if (mailHref) $("[data-mail-link]", mail).href = mailHref; }
+    saved.catch(function () { /* still show the confirmation; the team gets the request by email */ }).then(function () {
+      show("done");
+      var doneCard = $("[data-step=done] .done-card"); if (doneCard) doneCard.focus();
+    });
+  }
+  $("[data-booking-form]").addEventListener("vf:submitted", function () { finish(null); });
+  $("[data-booking-form]").addEventListener("vf:emailed", function (e) { finish(e.detail && e.detail.href); });
 
   /* Back buttons */
   $$("[data-back-to]").forEach(function (b) {

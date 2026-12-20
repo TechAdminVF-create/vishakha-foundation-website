@@ -5,7 +5,7 @@
 Shared pieces (header, footer, CTA band, icon sprite) live here once, so a
 change to e.g. the navigation is made in one place. Copy lives in content.py.
 """
-import hashlib, html, json, os, pathlib, re
+import datetime, hashlib, html, json, os, pathlib, re
 import markdown
 from content import *  # noqa: F401,F403
 
@@ -36,9 +36,36 @@ def stars():
 
 # ------------------------------------------------------------------ layout
 def header(active):
-    links = "".join(
-        f'<li><a href="{href}"{" aria-current=page" if href == active else ""}>{label}</a></li>' for label, href in NAV)
-    mlinks = "".join(f'<a href="{href}">{label}</a>' for label, href in NAV)
+    ind_t, ind_d, ind_cta = SERVICES_MENU["individuals"]
+    all_label, all_href = SERVICES_MENU["all"]
+    org_icon = {"schools": "school", "colleges": "graduation-cap", "corporates": "briefcase"}
+    org_links = "".join(f'<a href="/services/{o["slug"]}">{ic(org_icon[o["slug"]])}<span>{o["title"]}</span>{ic("chevron-right", "icon go")}</a>'
+                        for o in ORG_PAGES)
+    mega = f"""
+        <div class="mega" id="services-menu">
+          <div class="mega-panel">
+            <a class="mega-ind" href="/book"><span class="mega-icon">{ic("user-round")}</span><strong>{ind_t}</strong>
+              <span class="mega-text">{ind_d}</span><span class="mega-cta">{ind_cta}{ic("arrow-right")}</span></a>
+            <div class="mega-orgs"><p class="mega-label">{SERVICES_MENU['orgs_label']}</p><p class="mega-text">{SERVICES_MENU['orgs_text']}</p>
+              <div class="mega-org-links">{org_links}</div></div>
+            <a class="mega-all" href="{all_href}">{all_label}{ic("arrow-right")}</a>
+          </div>
+        </div>"""
+    links, mlinks = "", ""
+    for label, href in NAV:
+        cur = " aria-current=page" if href == active else ""
+        if href == "/services":
+            links += (f'<li class="has-menu"><a href="{href}"{cur}>{label}</a>'
+                      f'<button class="menu-caret" type="button" aria-expanded="false" aria-controls="services-menu" aria-label="Show service options">{ic("chevron-down")}</button>{mega}</li>')
+            m_orgs = "".join(f'<a href="/services/{o["slug"]}">{o["title"]}</a>' for o in ORG_PAGES)
+            mlinks += f"""<details class="m-services"><summary>{label}{ic("chevron-down")}</summary>
+      <div class="m-sub"><a class="m-ind" href="/book">{ind_t}<small>{ind_cta}</small></a>
+        <p class="m-label">{SERVICES_MENU['orgs_label']}</p>{m_orgs}<a href="{all_href}">{all_label}</a></div></details>"""
+        else:
+            links += f'<li><a href="{href}"{cur}>{label}</a></li>'
+            mlinks += f'<a href="{href}">{label}</a>'
+    account = (f'<a class="btn btn-teal btn-sm when-guest" href="/login">{ic("log-in")}Log In / Sign Up</a>'
+               f'<a class="btn btn-teal btn-sm when-authed" href="/account">{ic("circle-user-round")}My Account</a>')
     return f"""
 <header class="site-header" data-header>
   <nav class="container nav" aria-label="Primary">
@@ -46,11 +73,11 @@ def header(active):
     <ul class="nav-links">{links}</ul>
     <div class="nav-actions">
       <a class="btn btn-lime btn-sm" href="/book">Book a Session</a>
-      <a class="btn btn-teal btn-sm" href="/contact">Get In Touch</a>
+      {account}
     </div>
     <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">{ic("menu")}</button>
   </nav>
-  <div class="mobile-menu">{mlinks}<div class="btns"><a class="btn btn-lime" href="/book">Book a Session</a><a class="btn btn-teal" href="/contact">Get In Touch</a></div></div>
+  <div class="mobile-menu">{mlinks}<div class="btns"><a class="btn btn-lime" href="/book">Book a Session</a>{account.replace(" btn-sm", "")}</div></div>
 </header>"""
 
 
@@ -63,15 +90,12 @@ def contact_items(with_site=True):
 
 
 def cta_band():
-    items = contact_items()
     return f"""
 <section class="cta teal-surface">
   <span class="glow"></span><span class="glow g2"></span>
   <div class="container reveal">
     <h2>{CTA['title']}</h2>
     <p>{CTA['text']}</p>
-    <div class="contact-inline">{''.join(items)}</div>
-    <a class="btn btn-lime" href="/contact">Get In Touch {ic("arrow-right")}</a>
   </div>
 </section>"""
 
@@ -98,7 +122,7 @@ def footer():
 <footer class="site-footer">
   <div class="container footer-main">
     <div class="footer-about">
-      <a class="footer-brand" href="/"><img src="/assets/images/brand/logo.png" alt="" width="56" height="56"><span>{SITE['name']}<small>{SITE['tagline']}</small></span></a>
+      <a class="footer-brand" href="/"><img src="/assets/images/brand/logo.png" alt="" width="56" height="56"><span>{SITE['name']}</span></a>
       <h2 class="footer-title">{FOOTER['about_title']}</h2>
       <p>{FOOTER['about'].format(**numbers)}</p>
       <p class="footer-note">{FOOTER['disclaimer']}</p>
@@ -115,14 +139,25 @@ def footer():
 </footer>"""
 
 
-def page(path, title, body, active=None, scripts=(), extra_head=""):
+# Set before the page draws, so the header shows "My Account" or "Log In / Sign Up" without a flicker.
+HEAD_JS = '<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("vf_session"))document.documentElement.classList.add("authed")}catch(e){}</script>'
+# gate="auth": signed-out visitors go to log in first and come back after. gate="guest": signed-in visitors skip the login page.
+GATES = {
+    "auth": '<script>try{if(!localStorage.getItem("vf_session"))location.replace("/login?next="+encodeURIComponent(location.pathname+location.search))}catch(e){}</script>',
+    "guest": '<script>try{if(localStorage.getItem("vf_session")){var n=new URLSearchParams(location.search).get("next")||"";location.replace(/^\\/(?!\\/)/.test(n)?n:"/account")}}catch(e){}</script>',
+}
+
+
+def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, noindex=False):
+    gate_js = GATES.get(gate, "")
+    robots = '\n<meta name="robots" content="noindex">' if noindex else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add("js")</script>
-<title>{esc(title)}</title>
+{gate_js}{HEAD_JS}
+<title>{esc(title)}</title>{robots}
 <meta name="description" content="{esc(SITE['description'])}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(SITE['description'])}">
@@ -141,6 +176,7 @@ def page(path, title, body, active=None, scripts=(), extra_head=""):
 {body}
 </main>
 {footer()}
+<script src="/assets/js/auth.js" defer></script>
 <script src="/assets/js/main.js" defer></script>
 {''.join(f'<script src="{s}" defer></script>' for s in scripts)}
 </body>
@@ -237,9 +273,7 @@ def build_home():
         </div></li>""" for e in founders)
     ind_t, ind_d = GLANCE["individuals"]
     org_t, org_d = GLANCE["organisations"]
-    org_btns = "".join(f'<li><button type="button" data-modal="proposal" data-org-type="{v}">{label}</button></li>' for label, v in GLANCE["org_types"])
-    type_radios = "".join(f'<label class="pill-radio"><input type="radio" name="type" value="{v}"{" required" if n == 0 else ""}><span>{v}</span></label>'
-                          for n, (_, v) in enumerate(GLANCE["org_types"]))
+    org_btns = "".join(f'<li><a href="/services/{o["slug"]}">{o["title"]}</a></li>' for o in ORG_PAGES)
     proposal_modal = f"""
 <div class="modal" id="proposal" role="dialog" aria-modal="true" aria-labelledby="proposal-title">
   <div class="modal-dialog form-dialog">
@@ -248,23 +282,7 @@ def build_home():
       <p class="eyebrow">Schools · Colleges · Corporates</p>
       <h3 id="proposal-title">Request a proposal</h3>
       <p class="form-intro">Tell us about your organisation and what you need, and we'll get back to you with a proposal.</p>
-      <form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form
-            data-mail-to="{SITE['email']}" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
-        <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
-        <fieldset class="org-type"><legend>Organisation type</legend>{type_radios}</fieldset>
-        <div class="form-grid">
-          <div class="field full"><label for="p-org">Organisation name</label><input id="p-org" name="organisation" autocomplete="organization" required></div>
-          <div class="field"><label for="p-name">Your name</label><input id="p-name" name="name" autocomplete="name" required></div>
-          <div class="field"><label for="p-desig">Designation</label><input id="p-desig" name="designation" autocomplete="organization-title" required></div>
-          <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="p-phone">Contact number</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" required></div>
-          <div class="field full"><label for="p-req">Requirement</label><input id="p-req" name="requirement" placeholder="e.g. career guidance for Classes 9–12, teacher training" required></div>
-          <div class="field full"><label for="p-msg">Message</label><textarea id="p-msg" name="message"></textarea></div>
-        </div>
-        <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
-        <p class="form-status" role="status" tabindex="-1">Thank you — your request has been sent. We'll be in touch soon.</p>
-        <p class="form-email" role="status" tabindex="-1">Your email app should open with your proposal request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
-      </form>
+      {proposal_form('p')}
     </div>
   </div>
 </div>"""
@@ -482,7 +500,7 @@ def build_contact():
     <div class="contact-info reveal"><h2>Contact Details</h2><p>Reach us directly, or use the form and we'll respond by email.</p>
       <ul class="contact-list">{items}</ul></div>
     <div class="form-card reveal">
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-mail-to="{SITE['email']}" data-mail-subject="Website enquiry">
+      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Website enquiry">
         <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         <div class="form-grid">{person_fields()}
           <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
@@ -566,6 +584,279 @@ def build_expert_login():
     page("expert-login/index.html", "Expert Log In — Vishakha Foundation", body, extra_head='\n<meta name="robots" content="noindex">')
 
 
+def proposal_form(idp, org=None):
+    """The "Request a proposal" form: in the home page pop-up (type chosen with pills) and on each organisation page (type fixed)."""
+    if org:
+        type_field = f'<input type="hidden" name="type" value="{org["type"]}">'
+        org_label, req_ph = org["org_label"], org["req_placeholder"]
+    else:
+        radios = "".join(f'<label class="pill-radio"><input type="radio" name="type" value="{v}"{" required" if n == 0 else ""}><span>{v}</span></label>'
+                         for n, (_, v) in enumerate(GLANCE["org_types"]))
+        type_field = f'<fieldset class="org-type"><legend>Organisation type</legend>{radios}</fieldset>'
+        org_label, req_ph = "Organisation name", "e.g. career guidance for Classes 9–12, teacher training"
+    return f"""<form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill
+            data-mail-to="{SITE['email']}" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
+        <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+        {type_field}
+        <div class="form-grid">
+          <div class="field full"><label for="{idp}-org">{org_label}</label><input id="{idp}-org" name="organisation" autocomplete="organization" required></div>
+          <div class="field"><label for="{idp}-name">Your name</label><input id="{idp}-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="{idp}-desig">Designation</label><input id="{idp}-desig" name="designation" autocomplete="organization-title" required></div>
+          <div class="field"><label for="{idp}-email">Email</label><input id="{idp}-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="{idp}-phone">Contact number</label><input id="{idp}-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div class="field full"><label for="{idp}-req">Requirement</label><input id="{idp}-req" name="requirement" placeholder="{req_ph}" required></div>
+          <div class="field full"><label for="{idp}-msg">Message <span class="opt">(optional)</span></label><textarea id="{idp}-msg" name="message"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
+        <p class="form-status" role="status" tabindex="-1">Thank you — your request has been sent. We'll be in touch soon.</p>
+        <p class="form-email" role="status" tabindex="-1">Your email app should open with your proposal request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+      </form>"""
+
+
+# ------------------------------------------------------------------ Schools / Colleges / Corporates
+def build_org_pages():
+    tel_label, tel = SITE["phones"][0]
+    for o in ORG_PAGES:
+        noun = {"School": "school", "College": "college"}.get(o["type"], "organisation")
+        tabs = "".join(f'<a href="/services/{x["slug"]}"{" aria-current=page" if x is o else ""}>{x["title"]}</a>' for x in ORG_PAGES)
+        (main_src, main_alt), (small_src, small_alt) = o["photos"]
+        cards = "".join(f"""
+      <li class="svc-card{' featured' if feat else ''}">{'<span class="badge">Featured</span>' if feat else ''}
+        <span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>""" for i, t, d, feat in o["services"])
+        also = "".join(f"<li>{a}</li>" for a in o["also"])
+        steps = "".join(f'<li><span class="step-num">{n}</span><div><h3>{t}</h3><p>{d.format(org=noun)}</p></div></li>'
+                        for n, (t, d) in enumerate(PROPOSAL_STEPS, 1))
+        body = f"""
+<section class="org-hero teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container org-hero-grid">
+    <div class="org-hero-text">
+      <nav class="org-tabs" aria-label="Organisation types">{tabs}</nav>
+      <h1>{o['title']}</h1>
+      <p class="org-audience">{o['audience']}</p>
+      <p class="org-intro">{o['intro']}</p>
+      <div class="org-actions"><a class="btn btn-lime" href="#proposal">Request a proposal {ic("arrow-right")}</a>
+        <a class="btn btn-outline-light" href="tel:{tel}">{ic("phone")}Call {tel_label}</a></div>
+    </div>
+    <div class="org-photos">
+      <div class="org-photo main"><img src="{main_src}" alt="{main_alt}"></div>
+      <div class="org-photo small"><img src="{small_src}" alt="{small_alt}"></div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">{section_head("What We Provide", o['heading'])}
+    <ul class="svc-grid reveal">{cards}</ul>
+    <div class="also reveal"><span class="also-label">{ic("sparkles")}Also available</span><ul>{also}</ul></div>
+  </div>
+</section>
+<section class="section section-soft" id="proposal">
+  <div class="container proposal-grid">
+    <div class="proposal-side reveal">
+      <p class="eyebrow">Request a Proposal</p>
+      <h2>Let's plan support for your {noun}</h2>
+      <p>Tell us about your {noun} and what you need, and we'll get back to you with a proposal.</p>
+      <ol class="steps">{steps}</ol>
+      <p class="proposal-contact">Prefer to talk? Call <a href="tel:{tel}">{tel_label}</a> or email <a href="mailto:{SITE['email']}">{SITE['email']}</a>.</p>
+    </div>
+    <div class="form-card reveal">{proposal_form("op", o)}</div>
+  </div>
+</section>"""
+        page(f"services/{o['slug']}/index.html", f"{o['title']} — Vishakha Foundation", body, active="/services")
+
+
+# ------------------------------------------------------------------ log in / sign up and My Account
+def profile_fields(idp):
+    return f"""
+          <div class="field full"><label for="{idp}-name">Full name</label><input id="{idp}-name" name="name" autocomplete="name" required></div>
+          <div class="field full"><label for="{idp}-email">Email <span class="opt">(optional)</span></label><input id="{idp}-email" name="email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="{idp}-age">Age</label><input id="{idp}-age" name="age" type="number" inputmode="numeric" min="5" max="110" required></div>
+          <div class="field"><label for="{idp}-gender">Gender <span class="opt">(optional)</span></label><select id="{idp}-gender" name="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+          <div class="field full"><label for="{idp}-occ">Occupation <span class="opt">(optional)</span></label><input id="{idp}-occ" name="occupation" placeholder="e.g. Student, Teacher, Engineer"></div>"""
+
+
+def build_login():
+    points = "".join(f'<li><span class="pt-icon">{ic(i)}</span><span><strong>{t}</strong>{d}</span></li>' for i, t, d in LOGIN["points"])
+    boxes = "".join(f'<input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="{"one-time-code" if n == 0 else "off"}" aria-label="Digit {n + 1} of 6">'
+                    for n in range(6))
+    body = f"""
+<section class="auth-page teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container auth-grid">
+    <div class="auth-intro">
+      <p class="eyebrow">Your Account</p>
+      <h1>{LOGIN['title']}</h1>
+      <p class="auth-lead">{LOGIN['lead']}</p>
+      <ul class="auth-points">{points}</ul>
+    </div>
+    <div class="auth-card" data-auth-card>
+      <p class="preview-note">{ic("info")}<span>{LOGIN['preview']}</span></p>
+      <form class="auth-step" data-step="phone" novalidate>
+        <h2>Welcome</h2>
+        <p class="auth-sub">Enter your mobile number to log in, or to create an account if you're new.</p>
+        <label class="auth-label" for="auth-phone">Mobile number</label>
+        <div class="phone-field"><span class="cc">+91</span><input id="auth-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" required></div>
+        <p class="field-error" data-error role="alert"></p>
+        <button class="btn btn-teal btn-block" type="submit">Get OTP {ic("arrow-right")}</button>
+        <p class="auth-fine">By continuing, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      </form>
+      <form class="auth-step" data-step="otp" novalidate hidden>
+        <button class="back-btn" type="button" data-change>{ic("arrow-left")}Change number</button>
+        <h2>Enter the code</h2>
+        <p class="auth-sub">We've sent a 6-digit code to <strong data-phone-label></strong>.</p>
+        <div class="otp-boxes" role="group" aria-label="6-digit code">{boxes}</div>
+        <p class="preview-code" data-preview-code hidden></p>
+        <p class="field-error" data-error role="alert"></p>
+        <button class="btn btn-teal btn-block" type="submit">Verify and continue</button>
+        <p class="auth-resend"><span data-timer></span><button class="link-btn" type="button" data-resend hidden>Resend code</button></p>
+      </form>
+      <form class="auth-step" data-step="profile" novalidate hidden>
+        <h2>Tell us about yourself</h2>
+        <p class="auth-sub">This helps your expert prepare for your first session. You can change it later.</p>
+        <div class="form-grid">{profile_fields("pf")}
+        </div>
+        <p class="minor-note" data-minor hidden>{ic("info")}<span>As you're under 18, we'll need consent from a parent or guardian before your first session. We'll contact you about this.</span></p>
+        <label class="check"><input type="checkbox" name="consent" required><span>I agree to the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>.</span></label>
+        <p class="field-error" data-error role="alert"></p>
+        <button class="btn btn-teal btn-block" type="submit">Create my account</button>
+      </form>
+    </div>
+  </div>
+</section>"""
+    page("login/index.html", "Log In or Sign Up — Vishakha Foundation", body, scripts=["/assets/js/login.js"], gate="guest", noindex=True)
+
+
+def build_account():
+    data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e)) for e in EXPERTS]
+    tel_label, tel = SITE["phones"][0]
+    body = f"""
+<section class="account-hero teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container account-head">
+    <div class="account-id"><span class="initials" data-initials aria-hidden="true"></span>
+      <div><p class="eyebrow">My Account</p><h1 data-hello>Hello</h1><p class="account-phone" data-phone></p></div></div>
+    <div class="account-actions"><a class="btn btn-lime" href="/book">{ic("calendar-check")}Book a session</a>
+      <button class="btn btn-outline-light" type="button" data-logout>{ic("log-out")}Log out</button></div>
+  </div>
+</section>
+<section class="section account-body">
+  <div class="container">
+    <div class="preview-banner" data-preview-banner>{ic("info")}<p>{ACCOUNT['preview']}</p><button class="link-btn" type="button" data-sample></button></div>
+    <ul class="account-stats">
+      <li><span class="stat-icon">{ic("calendar")}</span><span><b data-count="all">0</b>Booked sessions</span></li>
+      <li><span class="stat-icon">{ic("calendar-check")}</span><span><b data-count="upcoming">0</b>Upcoming</span></li>
+      <li><span class="stat-icon">{ic("history")}</span><span><b data-count="past">0</b>Past</span></li>
+    </ul>
+    <div class="account-grid">
+      <div class="sessions-card">
+        <div class="tabs" role="tablist" aria-label="Sessions">
+          <button type="button" role="tab" id="tab-upcoming" aria-controls="panel-upcoming" aria-selected="true" data-tab="upcoming">Upcoming <span data-count="upcoming">0</span></button>
+          <button type="button" role="tab" id="tab-past" aria-controls="panel-past" aria-selected="false" tabindex="-1" data-tab="past">Past <span data-count="past">0</span></button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-upcoming" aria-labelledby="tab-upcoming" data-panel="upcoming"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-past" aria-labelledby="tab-past" data-panel="past" hidden></div>
+      </div>
+      <aside class="profile-panel">
+        <div class="profile-head"><h2>Profile</h2><button class="link-btn" type="button" data-edit>{ic("pencil")}Edit</button></div>
+        <dl class="info-list" data-profile-view></dl>
+        <form class="profile-form" data-profile-form novalidate hidden>
+          <div class="form-grid">{profile_fields("ap")}
+          </div>
+          <p class="field-error" data-error role="alert"></p>
+          <div class="form-row-actions"><button class="btn btn-teal btn-sm" type="submit">Save changes</button><button class="btn btn-outline btn-sm" type="button" data-cancel>Cancel</button></div>
+        </form>
+        <div class="help-box"><h3>Need to reschedule or cancel?</h3>
+          <p>Call <a href="tel:{tel}">{tel_label}</a> or email <a href="mailto:{SITE['email']}" data-help-email>{SITE['email']}</a>. To change your mobile number, please contact us.</p></div>
+      </aside>
+    </div>
+  </div>
+</section>"""
+    head = f"\n<script>window.VF_EXPERTS = {json.dumps(data)};</script>"
+    page("account/index.html", "My Account — Vishakha Foundation", body, scripts=["/assets/js/account.js"], extra_head=head, gate="auth", noindex=True)
+
+
+# ------------------------------------------------------------------ Blog
+BLOG_DIR = pathlib.Path(__file__).parent / "blog"
+CATS = {k: (label, icon) for k, label, icon in BLOG["categories"]}
+
+
+def read_posts():
+    """tools/blog/<slug>.md: front matter (title, category, author, date, icon, summary) then Markdown."""
+    posts = []
+    for f in sorted(BLOG_DIR.glob("*.md")):
+        _, front, body = f.read_text().split("---", 2)
+        meta = dict(line.split(": ", 1) for line in front.strip().splitlines())
+        assert meta["category"] in CATS, f"{f.name}: unknown category {meta['category']}"
+        a = meta.get("author", "team")
+        if a == "team":
+            name, role = BLOG["team_author"]
+            av = '<span class="by-avatar logo"><img src="/assets/images/brand/logo.png" alt=""></span>'
+        else:
+            e = E[a]
+            name, role = e["name"], e["role"]
+            img = f'<img src="{photo(e)}" alt="">' if photo(e) else ic("user")
+            av = f'<span class="by-avatar">{img}</span>'
+        day = datetime.date.fromisoformat(meta["date"])
+        posts.append(dict(meta, slug=f.stem, author_name=name, author_role=role, avatar=av,
+                          date_label=f"{day.day} {day:%b %Y}", read=max(1, round(len(re.findall(r"\w+", body)) / 200)),
+                          html=markdown.markdown(body, extensions=["sane_lists"])))
+    return sorted(posts, key=lambda x: x["date"], reverse=True)
+
+
+def post_card(x):
+    label, icon = CATS[x["category"]]
+    return f"""
+      <li class="post-card" data-cat="{x['category']}"><a href="/blog/{x['slug']}">
+        <span class="post-cover cover-{x['category']}"><span class="cover-icon">{ic(x.get('icon') or icon)}</span></span>
+        <span class="post-body"><span class="post-cat">{label}</span><h3>{esc(x['title'])}</h3><span class="post-sum">{esc(x['summary'])}</span>
+          <span class="post-meta">{x['author_name']} · {x['read']} min read</span></span></a></li>"""
+
+
+def build_blog():
+    posts = read_posts()
+    chips = '<button class="cat-chip" type="button" aria-pressed="true" data-filter="all">All</button>' + "".join(
+        f'<button class="cat-chip" type="button" aria-pressed="false" data-filter="{k}">{ic(i)}{label}</button>' for k, label, i in BLOG["categories"])
+    empties = "".join(f'<p class="blog-empty" data-empty="{k}" hidden>{BLOG["empty"].get(k, "No articles in this category yet.")}</p>'
+                      for k, _, _ in BLOG["categories"])
+    body = f"""{page_hero(BLOG['title'], BLOG['lead'], eyebrow="Blog", cls="compact")}
+<section class="section section-page">
+  <div class="container">
+    <div class="cat-chips" role="group" aria-label="Filter articles">{chips}</div>
+    <ul class="post-grid" data-posts>{''.join(post_card(x) for x in posts)}</ul>
+    {empties}
+  </div>
+</section>"""
+    page("blog/index.html", "Blog — Vishakha Foundation", body, active="/blog")
+    for x in posts:
+        label, _ = CATS[x["category"]]
+        more = [y for y in posts if y is not x][:3]
+        more_html = f"""
+<section class="section section-soft">
+  <div class="container">{section_head(None, "More from the blog")}
+    <ul class="post-grid">{''.join(post_card(y) for y in more)}</ul>
+  </div>
+</section>""" if more else ""
+        body = f"""
+<section class="article-hero teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container article-head">
+    <p class="crumbs"><a href="/blog">{ic("arrow-left")}Blog</a><span class="post-cat on-dark">{label}</span></p>
+    <h1>{esc(x['title'])}</h1>
+    <p class="article-sum">{esc(x['summary'])}</p>
+    <div class="byline">{x['avatar']}<span><strong>{x['author_name']}</strong><small>{x['date_label']} · {x['read']} min read</small></span></div>
+  </div>
+</section>
+<section class="section">
+  <div class="container article-wrap">
+    <article class="prose">{x['html']}</article>
+    <aside class="article-cta"><div><h2>Want to talk to someone?</h2><p>Book a confidential session with one of our psychologists, by video, phone or chat.</p></div>
+      <a class="btn btn-teal" href="/book">Book a session {ic("arrow-right")}</a></aside>
+    <div class="author-box">{x['avatar']}<div><p class="eyebrow">Written by</p><h2>{x['author_name']}</h2><p>{x['author_role']}</p></div></div>
+  </div>
+</section>{more_html}"""
+        page(f"blog/{x['slug']}/index.html", f"{x['title']} — Vishakha Foundation", body, active="/blog")
+
+
 def build_book():
     data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e)) for e in EXPERTS]
     modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
@@ -607,26 +898,27 @@ def build_book():
       <button class="back-btn" type="button" data-back-to="mode">{ic("arrow-left")}Back</button>
       <div class="details-card">
         <h2>Almost there</h2><p class="summary" data-summary></p>
-        <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-booking-form data-mail-to="{SITE['email']}" data-mail-subject="Session request">
+        <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-booking-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Session request">
           <input type="hidden" name="form-name" value="booking"><p hidden><label>Leave empty <input name="bot-field"></label></p>
           <input type="hidden" name="expert"><input type="hidden" name="mode"><input type="hidden" name="date"><input type="hidden" name="time">
           <div class="form-grid">{person_fields()}
             <div class="field full"><label for="f-note">Anything you'd like your expert to know? (optional)</label><textarea id="f-note" name="message"></textarea></div>
           </div>
           <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Request this session</button></div>
-          <p class="form-email" role="status" tabindex="-1">Your email app should open with your session request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
         </form>
       </div>
     </div>
     <div class="book-step" data-step="done" hidden>
-      <div class="details-card done-card"><span class="circle">{ic("check")}</span><h2>Request received</h2>
-        <p>Thank you. We'll confirm your session time by call or email.</p>
-        <p><a class="btn btn-teal" href="/">Back to home</a></p></div>
+      <div class="details-card done-card" tabindex="-1"><span class="circle">{ic("check")}</span><h2>Request saved</h2>
+        <p>We've added it to My Account as <strong>Awaiting confirmation</strong>. Our team will confirm the time by phone or email.</p>
+        <p class="done-mail" data-done-mail hidden>Your email app should have opened with the request to <strong>{SITE['email']}</strong>.
+          Please press send so our team receives it. If it didn't open, <a data-mail-link href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        <div class="done-actions"><a class="btn btn-teal" href="/account">{ic("circle-user-round")}View My Account</a><a class="btn btn-outline" href="/">Back to home</a></div></div>
     </div>
   </div>
 </section>"""
     head = f"\n<script>window.VF_EXPERTS = {json.dumps(data)};</script>"
-    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head)
+    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True)
 
 
 def expert_card(e, order):
@@ -711,8 +1003,8 @@ def build_404():
 
 
 if __name__ == "__main__":
-    for fn in (build_home, build_about, build_services, build_contact, build_book, build_team, build_profiles,
-               build_policies, build_expert_login, build_404):
+    for fn in (build_home, build_about, build_services, build_org_pages, build_contact, build_book, build_login, build_account,
+               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_404):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
     print("Built", sum(1 for _ in OUT.rglob("*.html")), "pages into", OUT)

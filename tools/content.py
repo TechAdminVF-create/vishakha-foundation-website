@@ -23,7 +23,15 @@ SITE = {
     "forms": "email",
 }
 
-NAV = [("About", "/about"), ("Our Services", "/services"), ("Contact Us", "/contact")]
+NAV = [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog")]
+
+# Drop-down under "Our Services" in the header (hover on desktop, tap the arrow on touch screens).
+SERVICES_MENU = {
+    "individuals": ("Individuals", "One-to-one sessions with our psychologists by video, phone or chat.", "Book a session"),
+    "orgs_label": "Organisations",
+    "orgs_text": "Programmes for the people you look after.",
+    "all": ("All services", "/services"),
+}
 
 # ---------------------------------------------------------------- Footer (every page)
 FOOTER = {
@@ -42,7 +50,7 @@ FOOTER = {
                "text": "For our psychologists and counsellors. Sign in to the Vishakha Foundation expert portal.",
                "button": "Expert Log In", "href": "/expert-login"},
     # Same order as YourDOST's footer row: site pages first, then the policies and Contact Us.
-    "links": [("About", "/about"), ("Our Services", "/services"),
+    "links": [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog"),
               ("Terms of Service", "/terms"), ("Privacy Policy", "/privacy"),
               ("Responsible Disclosure Policy", "/responsible-disclosure"), ("Contact Us", "/contact")],
 }
@@ -67,6 +75,84 @@ CONTACT = {
     "hero": ("Contact Us", "Questions, bookings or partnerships, we're here to help."),
     "help_title": "Have a question or need assistance?",
     "help_text": "Send us a message, call or email, and our team will get back to you as soon as we can.",
+}
+
+# ---------------------------------------------------------------- Schools / Colleges / Corporates pages
+# One entry per page at /services/<slug>. Service tuples: (icon, title, line, featured). The featured card is
+# the one highlighted on the slides. Photos come from the Our Programs section and the About page.
+ORG_PAGES = [
+    dict(slug="schools", title="Schools", type="School", audience="For principals, trustees, teachers and parents",
+         intro="Counselling, career guidance, training and well-being programmes that support students, teachers and families together.",
+         heading="What we provide for schools",
+         photos=[("/assets/images/about/about-classroom.jpg", "Students in a classroom holding up Vishakha Foundation leaflets"),
+                 ("/assets/images/services/spiritual-well-being.jpg", "Students practising a guided relaxation exercise in class")],
+         services=[("graduation-cap", "Student counselling", "Emotional and academic support", False),
+                   ("briefcase", "Career guidance", "Psychometrics and stream choice", False),
+                   ("presentation", "Teacher training", "Classroom management and emotional intelligence", True),
+                   ("users", "Parent workshops", "Bring families into the picture", False),
+                   ("heart-pulse", "Well-being programmes", "Life skills and resilience", False),
+                   ("clipboard-check", "Quality assessment", "Aligned with NEP 2020", False)],
+         also=["Awareness events", "Crisis protocol", "Management reports"],
+         org_label="School name", req_placeholder="e.g. career guidance for Classes 9–12, teacher training"),
+    dict(slug="colleges", title="Colleges", type="College", audience="For deans, counselling cells, placement offices and faculty",
+         intro="Counselling, student programmes and training that help your campus look after its students and staff.",
+         heading="What we provide for colleges",
+         photos=[("/assets/images/services/psychometric-assessment.jpg", "Students completing an assessment while a facilitator walks the room"),
+                 ("/assets/images/services/academic-reinforcement.jpg", "A facilitator speaking to a hall of teachers and staff")],
+         services=[("messages", "Counselling centre support", "On campus or online", True),
+                   ("heart-pulse", "Student programmes", "Stress, exams and relationships", False),
+                   ("chart-line", "Career and placement strategies", "Testing, counselling and interviews", False),
+                   ("presentation", "Faculty and staff training", "Spotting distress and handling difficult talks", False),
+                   ("handshake", "Peer-mentor training", "Students supporting students", False),
+                   ("clipboard-check", "Reports for management", "Anonymised well-being insights", False)],
+         also=["Awareness drives", "Orientation for first-year students", "Crisis protocol"],
+         org_label="College name", req_placeholder="e.g. counselling centre support, faculty training"),
+    dict(slug="corporates", title="Corporates", type="Corporate", audience="For HR heads, leaders and well-being teams",
+         intro="Confidential support, training and assessments that help your people stay well and do their best work.",
+         heading="What we provide for organisations",
+         photos=[("/assets/images/hero/hero-workshop.jpg", "A facilitator presenting to a small group in a workshop room"),
+                 ("/assets/images/services/personality-development.jpg", "Participants raising their hands during a workshop")],
+         services=[("hand-heart", "EAP (Employee Assistance Programme)", "Confidential support for staff", True),
+                   ("megaphone", "Workshops and webinars", "Stress, burnout and work-life balance", False),
+                   ("users", "Leadership training", "Empathy, feedback and conflict", False),
+                   ("clipboard-check", "Psychometric assessments", "Hiring, role fit and development", False),
+                   ("briefcase-medical", "Mental health first aid", "In-house first responders", False),
+                   ("chart-line", "Reports for HR", "Anonymised well-being insights", False)],
+         also=["Emotional intelligence training", "Career transition support", "Critical-incident support"],
+         org_label="Company name", req_placeholder="e.g. EAP for 200 employees, stress workshops"),
+]
+PROPOSAL_STEPS = [  # {org} is replaced with "school", "college" or "organisation"
+    ("Share your needs", "Tell us about your {org} and what you're looking for."),
+    ("Get a proposal", "We suggest a programme, timeline and cost that fit."),
+    ("We deliver", "Our psychologists and trainers run the programme with you and keep you updated."),
+]
+
+# ---------------------------------------------------------------- Log in / sign up and My Account
+# Sign-in is a front-end preview for now: no SMS is sent, the code is shown on screen, and accounts and
+# bookings are kept in the visitor's own browser. assets/js/auth.js holds the one place to connect a real
+# OTP service and database later.
+LOGIN = {
+    "title": "Log in or sign up",
+    "lead": "One account to book sessions and keep track of them.",
+    "points": [("calendar-check", "Book in a few taps", "Pick an expert, a mode and a time that suits you."),
+               ("history", "All your sessions in one place", "See upcoming and past sessions, and the status of each request."),
+               ("lock-keyhole", "Private and confidential", "Your sessions are confidential and your details are protected.")],
+    "preview": "Preview: sign-in isn't connected to SMS yet, so your code appears on screen. Your details are saved in this browser only.",
+}
+ACCOUNT = {
+    "preview": "Preview: accounts aren't connected to our booking system yet. What you see here is saved in this browser only, "
+               "and our team still confirms each session by phone or email.",
+}
+
+# ---------------------------------------------------------------- Blog
+# Articles live in tools/blog/<slug>.md (front matter + Markdown). Until the expert portal can publish them,
+# add a file there and rebuild. author: "team" or an expert's slug from EXPERTS.
+BLOG = {
+    "title": "Stories, Tips & Guidance",
+    "lead": "Write-ups from our psychologists and counsellors on mental health, studies, parenting and work.",
+    "categories": [("tips", "Mental health tips", "lightbulb"), ("guidance", "Guidance", "heart-handshake"), ("stories", "Stories", "quote")],
+    "empty": {"stories": "Stories from our experts are coming soon."},
+    "team_author": ("Vishakha Foundation Team", "Psychologists and counsellors at Vishakha Foundation"),
 }
 
 # ---------------------------------------------------------------- Home
