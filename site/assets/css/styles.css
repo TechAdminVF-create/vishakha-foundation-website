@@ -816,6 +816,33 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .slot-note { margin-top: 18px; font-size: 12.5px; color: #4f6664; }
 .step-actions { text-align: center; margin-top: 36px; }
 .step-actions .btn { padding: 14px 48px; font-size: 17px; font-weight: 700; }
+/* Booking: concerns -> suggested experts */
+a.choice { color: inherit; }
+.match-box h2 { font-size: 28px; }
+.match-fields { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.match-submit { margin-top: 22px; }
+.match-results { margin-top: 30px; }
+.match-title { font-size: 20px; text-align: center; }
+.match-title:focus { outline: none; }
+.match-note { margin-top: 6px; text-align: center; font-size: 14px; color: var(--muted); }
+.match-list { margin-top: 18px; display: grid; gap: 12px; }
+.match-item { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 18px 20px;
+  background: #fff; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-sm); }
+.match-item .avatar { width: 72px; height: 72px; border-width: 3px; }
+.mi-body strong { display: block; font-size: 17px; color: var(--ink); }
+.mi-body small { display: block; font-size: 13.5px; color: var(--muted); }
+.mi-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.mi-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--lime-100);
+  border: 1px solid var(--lime-300); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.mi-tag .icon { font-size: 13px; color: #2f6b12; }
+.mi-facts { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text); }
+.mi-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.mi-facts .icon { color: var(--eyebrow); }
+.mi-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mi-actions .btn { min-width: 112px; }
+.mi-actions a { font-size: 13px; font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.link-btn.match-more { display: flex; width: fit-content; margin: 16px auto 0; }
+.match-fallback { margin-top: 26px; text-align: center; font-size: 14.5px; color: var(--text); }
 .details-card { background: var(--bg-soft); border-radius: 22px; padding: 38px 38px 40px; box-shadow: var(--shadow-sm); }
 .details-card h2 { font-size: 30px; }
 .details-card .summary { margin: 10px 0 30px; font-size: 15.5px; color: #3d5654; }
@@ -1145,6 +1172,7 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .modal-media { max-height: 320px; }
   .similar { position: static; }
   .mode-head { grid-template-columns: 1fr; text-align: center; }
+  .match-fields { grid-template-columns: minmax(0, 1fr); }
   .dates { justify-content: center; }
   .toolbar { flex-direction: column; align-items: stretch; }
   .sort { flex-wrap: wrap; }
@@ -1187,6 +1215,10 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .legal-doc h2 { margin-top: 36px; font-size: 20px; }
   .legal-intro p { font-size: 16.5px; }
   .portal-card { padding: 36px 22px 32px; }
+  .match-item { grid-template-columns: 56px minmax(0, 1fr); gap: 12px 14px; padding: 16px; }
+  .match-item .avatar { width: 56px; height: 56px; }
+  .mi-actions { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; }
+  .match-box h2 { font-size: 24px; }
   .auth-card { padding: 26px 20px 24px; border-radius: 22px; }
   .otp-boxes { gap: 6px; }
   .otp-box { height: 50px; font-size: 21px; }

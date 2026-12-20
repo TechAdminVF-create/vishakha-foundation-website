@@ -882,7 +882,15 @@ def build_blog():
 
 
 def build_book():
-    data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e)) for e in EXPERTS]
+    def strength(e, words):  # how many of the expert's expertise lines (or role) mention an area
+        return sum(any(w in line.lower() for w in words) for line in e.get("expertise", []) + [e["role"]])
+    data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e), years=e.get("years"),
+                 languages=e.get("languages") or [], tags={k: strength(e, words) for k, _, words in EXPERTISE_AREAS if strength(e, words)})
+            for e in EXPERTS]
+    areas = [(k, label) for k, label, _ in EXPERTISE_AREAS if any(k in d["tags"] for d in data)]
+    concern_opts = "".join(f'<option value="{k}">{label}</option>' for k, label in areas)
+    langs = sorted({l for e in EXPERTS for l in (e.get("languages") or [])}, key=lambda l: (l not in ("English", "Hindi"), l))
+    lang_opts = "".join(f"<option>{l}</option>" for l in langs)
     modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
              ("phone", "Phone Call", "Choose this if your internet is not great. Your expert talks with you one-on-one over a phone line. Confidentiality is guaranteed."),
              ("chat", "Chat Session", "Prefer to write it out? Chat privately with your expert at a scheduled time. Confidentiality is guaranteed.")]
@@ -901,15 +909,36 @@ def build_book():
     <div class="book-step" data-step="choose">
       <div class="choice-grid">
         <button class="choice" type="button" data-go="auto"><span class="circle">{ic("heart-handshake")}</span><span class="title">Let us select the right expert</span>
-          <span class="text">Just choose your preferred time and mode, and we will assign our best available expert to you.</span><span class="go">CONTINUE</span></button>
-        <button class="choice" type="button" data-go="experts"><span class="circle">{ic("user-search")}</span><span class="title">Select your expert</span>
-          <span class="text">Choose the expert you would like to speak with and we will book the appointment for you.</span><span class="go">CONTINUE</span></button>
+          <span class="text">Tell us what you'd like help with, and we'll suggest experts who work with it. You choose who to talk to.</span><span class="go">CONTINUE</span></button>
+        <a class="choice" href="/team"><span class="circle">{ic("user-search")}</span><span class="title">Select your expert</span>
+          <span class="text">Browse all our experts, read their profiles and choose the one you'd like to speak with.</span><span class="go">CONTINUE</span></a>
       </div>
     </div>
-    <div class="book-step" data-step="experts" hidden>
+    <div class="book-step" data-step="match" hidden>
       <button class="back-btn" type="button" data-back-to="choose">{ic("arrow-left")}Back</button>
-      <h2 class="step-title">Choose your expert</h2>
-      <ul class="pick-grid" data-pick-grid></ul>
+      <div class="details-card match-box">
+        <h2>What would you like help with?</h2>
+        <p class="summary">Choose your main concern, and we'll suggest experts who work with it.</p>
+        <form class="match-form" data-match-form novalidate>
+          <div class="match-fields">
+            <div class="field"><label for="m-main">Main concern</label>
+              <select id="m-main" name="main" required><option value="" selected disabled>Select a concern</option>{concern_opts}</select></div>
+            <div class="field"><label for="m-also">Anything else? <span class="opt">(optional)</span></label>
+              <select id="m-also" name="also"><option value="">Nothing else</option>{concern_opts}</select></div>
+            <div class="field"><label for="m-lang">Preferred language <span class="opt">(optional)</span></label>
+              <select id="m-lang" name="lang"><option value="">Any language</option>{lang_opts}</select></div>
+          </div>
+          <p class="field-error" data-error role="alert"></p>
+          <div class="match-submit"><button class="btn btn-teal" type="submit">Show matching experts {ic("arrow-right")}</button></div>
+        </form>
+      </div>
+      <div class="match-results" data-match-results hidden>
+        <h3 class="match-title" data-results-title tabindex="-1"></h3>
+        <p class="match-note" data-results-note hidden></p>
+        <ul class="match-list" data-match-list></ul>
+        <button class="link-btn match-more" type="button" data-more hidden></button>
+      </div>
+      <p class="match-fallback">Not sure? <button class="link-btn" type="button" data-auto>Let us assign the best available expert</button></p>
     </div>
     <div class="book-step" data-step="mode" hidden>
       <button class="back-btn" type="button" data-back-to="auto">{ic("arrow-left")}Back</button>
@@ -941,7 +970,7 @@ def build_book():
     </div>
   </div>
 </section>"""
-    head = f"\n<script>window.VF_EXPERTS = {json.dumps(data)};</script>"
+    head = f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};</script>"
     page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True)
 
 

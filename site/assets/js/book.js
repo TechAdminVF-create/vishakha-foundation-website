@@ -1,37 +1,85 @@
 /* Vishakha Foundation — "Book a Session" multi-step flow.
-   Steps: choose → (experts) → mode/date/time → details → done.
-   URL shortcuts: /book?expert=<slug> and /book?match=auto (both open the mode step). */
+   Steps: choose → match (concerns → suggested experts) → mode/date/time → details → done.
+   "Select your expert" goes to /team, whose cards come back here as /book?expert=<slug>.
+   URL shortcuts: /book?expert=<slug> (opens the mode step) and /book?match=auto (opens the match step). */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var experts = window.VF_EXPERTS || [];
-  var state = { expert: null, cameFromList: false, mode: null, date: null, time: null };
+  var experts = window.VF_EXPERTS || [], AREAS = window.VF_AREAS || {};
+  var state = { expert: null, cameFrom: "choose", mode: null, date: null, time: null };
   var MODES = { video: "Video Call", phone: "Phone Call", chat: "Chat Session" };
 
   function show(step) {
     $$(".book-step").forEach(function (s) { s.hidden = s.getAttribute("data-step") !== step; });
     var top = $(".book-wrap"); if (top && window.scrollY > top.offsetTop) window.scrollTo({ top: top.offsetTop - 120, behavior: "smooth" });
   }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function icon(n) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
   function avatar(e) {
-    return e.photo ? '<span class="avatar"><img src="' + e.photo + '" alt="' + e.name + ", " + e.role + '"></span>'
-                   : '<span class="avatar"><svg class="icon"><use href="#i-user"/></svg></span>';
+    return e.photo ? '<span class="avatar"><img src="' + e.photo + '" alt="' + esc(e.name + ", " + e.role) + '"></span>'
+                   : '<span class="avatar">' + icon("user") + "</span>";
   }
-
-  /* Step: choose */
-  $("[data-go=auto]").addEventListener("click", function () { state.expert = null; state.cameFromList = false; openMode(); });
-  $("[data-go=experts]").addEventListener("click", function () { show("experts"); });
-
-  /* Step: experts grid */
-  var grid = $("[data-pick-grid]");
-  grid.innerHTML = experts.map(function (e) {
-    return '<li><button type="button" class="pick" data-slug="' + e.slug + '" aria-label="' + e.name + ", " + e.role + '">' + avatar(e) +
-      '<span><strong>' + e.name + '</strong><small>' + e.role + '</small></span></button></li>';
-  }).join("");
-  $$(".pick", grid).forEach(function (b) {
-    b.addEventListener("click", function () { state.expert = find(b.getAttribute("data-slug")); state.cameFromList = true; openMode(); });
-  });
   function find(slug) { return experts.filter(function (e) { return e.slug === slug; })[0] || null; }
+
+  /* Step: choose. "Select your expert" is a plain link to /team. */
+  $("[data-go=auto]").addEventListener("click", function () { show("match"); var s = $("#m-main"); if (s) s.focus(); });
+
+  /* Step: match. Rank experts by the concerns chosen (and language), show the best few, let the visitor pick. */
+  var form = $("[data-match-form]"), results = $("[data-match-results]"), list = $("[data-match-list]"), more = $("[data-more]");
+  var SHOW = 3, ranked = [], expanded = false;
+  function rank() {
+    var main = form.elements.main.value, also = form.elements.also.value, lang = form.elements.lang.value;
+    return experts.map(function (e, order) {
+      var tags = e.tags || {}, score = 0;
+      if (tags[main]) score += 10 + Math.min(tags[main], 3);
+      if (also && also !== main && tags[also]) score += 4;
+      var speaks = !!lang && e.languages.indexOf(lang) > -1;
+      if (speaks && score) score += 3;
+      return { e: e, score: score, order: order, speaks: speaks };
+    }).filter(function (r) { return r.score > 0; })
+      .sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+  }
+  function item(r) {
+    var e = r.e, main = form.elements.main.value, also = form.elements.also.value;
+    var tags = [main, also].filter(function (k, i, a) { return k && a.indexOf(k) === i && e.tags[k]; })
+      .map(function (k) { return '<span class="mi-tag">' + icon("check") + esc(AREAS[k]) + "</span>"; }).join("");
+    var facts = [e.years ? icon("briefcase") + esc(e.years) : "", e.languages.length ? icon("languages") + esc(e.languages.join(", ")) : ""]
+      .filter(Boolean).map(function (f) { return "<span>" + f + "</span>"; }).join("");
+    return '<li class="match-item">' + avatar(e) +
+      '<div class="mi-body"><strong>' + esc(e.name) + "</strong><small>" + esc(e.role) + "</small>" +
+      '<div class="mi-tags">' + tags + "</div>" + (facts ? '<p class="mi-facts">' + facts + "</p>" : "") + "</div>" +
+      '<div class="mi-actions"><button class="btn btn-teal btn-sm" type="button" data-choose="' + e.slug + '">Select</button>' +
+      '<a href="/team/' + e.slug + '" target="_blank" rel="noopener">View profile</a></div></li>';
+  }
+  function render() {
+    var shown = expanded ? ranked : ranked.slice(0, SHOW);
+    list.innerHTML = shown.map(item).join("");
+    var rest = ranked.length - shown.length;
+    more.hidden = rest <= 0;
+    more.textContent = "Show " + rest + " more matching expert" + (rest === 1 ? "" : "s");
+    $$("[data-choose]", list).forEach(function (b) {
+      b.addEventListener("click", function () { state.expert = find(b.getAttribute("data-choose")); state.cameFrom = "match"; openMode(); });
+    });
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("[data-error]", form), main = form.elements.main.value, lang = form.elements.lang.value;
+    if (!main) { err.textContent = "Please choose your main concern."; form.elements.main.focus(); return; }
+    err.textContent = "";
+    ranked = rank(); expanded = false;
+    var title = $("[data-results-title]"), note = $("[data-results-note]");
+    title.textContent = ranked.length ? "Experts who can help with " + AREAS[main].toLowerCase() : "No matching experts yet";
+    var anySpeaks = ranked.some(function (r) { return r.speaks; });
+    note.hidden = !(lang && ranked.length && !anySpeaks);
+    note.textContent = "None of these experts have listed " + lang + " yet, so here are the closest matches.";
+    render();
+    results.hidden = false;
+    title.focus({ preventScroll: true });
+    results.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  more.addEventListener("click", function () { expanded = true; render(); });
+  $("[data-auto]").addEventListener("click", function () { state.expert = null; state.cameFrom = "match"; openMode(); });
 
   /* Step: mode + date + time */
   function openMode() {
@@ -114,14 +162,14 @@
   $$("[data-back-to]").forEach(function (b) {
     b.addEventListener("click", function () {
       var to = b.getAttribute("data-back-to");
-      if (to === "auto") to = state.cameFromList ? "experts" : "choose";
+      if (to === "auto") to = state.cameFrom || "choose";
       show(to);
     });
   });
 
   /* Deep links */
   var params = new URLSearchParams(location.search);
-  if (params.get("expert")) { state.expert = find(params.get("expert")); openMode(); }
-  else if (params.get("match") === "auto") { openMode(); }
+  if (params.get("expert") && find(params.get("expert"))) { state.expert = find(params.get("expert")); state.cameFrom = "choose"; openMode(); }
+  else if (params.get("match") === "auto") { show("match"); }
   else show("choose");
 })();
