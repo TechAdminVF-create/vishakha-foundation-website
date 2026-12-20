@@ -209,7 +209,7 @@ def build_home():
       <li class="cofounder-card">
         <span class="founder-photo"><img src="{photo(e)}" alt="{e['name']}, {e['role']}"></span>
         <h3>{e['name']}</h3><p class="role">{e['role']}</p>
-        <ul class="chips">{''.join(f'<li class="chip">{c}</li>' for c in e['chips'])}</ul>
+        <ul class="chips">{''.join(f'<li class="chip">{c}</li>' for c in e.get('card_chips', e['chips']))}</ul>
         <p class="blurb">{esc(e['blurb'])}</p>
         <div class="cofounder-actions">
           <button class="story-btn" type="button" data-modal="story-{e['slug']}">{ic("wand-sparkles")}Read full story</button>

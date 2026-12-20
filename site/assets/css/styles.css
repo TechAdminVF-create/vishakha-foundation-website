@@ -325,22 +325,24 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .center-cta { text-align: center; margin-top: 50px; }
 
 /* ---------- Co-founders (home) ---------- */
-.cofounders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; max-width: 1040px; margin: 0 auto; }
+.cofounders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; max-width: 880px; margin: 0 auto; }
 .cofounder-card {
   position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
-  border-radius: var(--radius-lg); padding: 36px 34px 34px; background: #fff;
-  border: 3px solid transparent; background-clip: padding-box; box-shadow: 0 20px 50px rgba(152, 215, 98, .22);
+  border-radius: 26px; padding: 28px 22px 26px; background: #fff;
+  border: 3px solid transparent; background-clip: padding-box; box-shadow: 0 16px 40px rgba(152, 215, 98, .2);
 }
 .cofounder-card::before { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: inherit;
   background: linear-gradient(135deg, var(--teal) 0%, var(--lime) 45%, #b9e48f 70%, var(--teal) 130%); }
-.cofounder-card .founder-photo { width: 184px; height: 184px; margin-bottom: 22px; }
-.cofounder-card h3 { font-size: 24px; }
-.cofounder-card .role { margin-top: 6px; font-size: 13.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--eyebrow); }
-.cofounder-card .chips { justify-content: center; margin: 16px 0 18px; }
-.cofounder-card .blurb { font-size: 15.5px; line-height: 1.65; max-width: 450px; text-wrap: pretty; }
-.cofounder-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: auto; padding-top: 26px; }
-.cofounder-actions .story-btn { margin: 0; border: 0; padding: 10px 22px; }
-.cofounder-actions .btn-outline { padding: 8px 22px; font-size: 15px; font-weight: 700; }
+.cofounder-card .founder-photo { width: 136px; height: 136px; margin-bottom: 16px; border-width: 3px; box-shadow: 0 0 0 7px #eef6ea; }
+.cofounder-card h3 { font-size: 21px; }
+.cofounder-card .role { margin-top: 4px; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--eyebrow); }
+.cofounder-card .chips { justify-content: center; flex-wrap: nowrap; margin: 12px 0 14px; gap: 6px; }
+.cofounder-card .chip { white-space: nowrap; }
+.cofounder-card .chip { font-size: 12px; padding: 3px 10px; }
+.cofounder-card .blurb { font-size: 14.5px; line-height: 1.6; max-width: 400px; text-wrap: pretty; }
+.cofounder-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: auto; padding-top: 20px; }
+.cofounder-actions .story-btn { margin: 0; border: 0; padding: 8px 18px; font-size: 14px; }
+.cofounder-actions .btn-outline { padding: 6px 18px; font-size: 14px; font-weight: 700; }
 
 /* ---------- Services at a glance (home) ---------- */
 .glance-section { padding-top: 30px; }
@@ -720,6 +722,7 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
   .org-types { grid-template-columns: 1fr; }
   .glance-card { padding: 32px 26px; min-height: 0; }
   .cofounder-card { padding: 30px 22px 28px; }
+  .cofounder-card .chips { flex-wrap: wrap; }
   .form-dialog-body { padding: 30px 22px 26px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .quotes { columns: 1; }

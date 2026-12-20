@@ -191,7 +191,8 @@ EXPERTS = [
                "Beck Institute (USA) and internationally certified in de-addiction under the Colombo Plan. He has delivered "
                "1,500+ workshops and trainings and 3,000+ counselling sessions, and has worked with organisations such as "
                "Johnson & Johnson, P&G, Colgate and Schneider Electric.",
-         chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"]),
+         chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"],
+         card_chips=["12+ years of experience", "4,500+ workshops & sessions"]),  # shorter set for the home card
     dict(slug="dr-thirumangal", name="Dr. Thirumangal", role="De-Addiction Expert", photo=True),
     dict(slug="deshbandhu-dadhich", name="Deshbandhu Dadhich", role="Educationist & Shiksha Bharati Puruskar Awardee", photo=True),
     dict(slug="swati-sharma", name="Swati Sharma", role="Clinical Psychologist", photo=True),
