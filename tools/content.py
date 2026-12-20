@@ -89,6 +89,27 @@ CTA = {
     "text": "Reach out to bring counselling, career guidance, and well-being programs to your school or organisation.",
 }
 
+# Home: "Why Choose Us?" cards (the Services page keeps WHY_US above)
+HOME_WHY = [
+    ("sprout", "Prevention, Awareness & Growth",
+     "We believe mental wellness should begin before a crisis. Through awareness, education, psychological support, and wellness initiatives, we help people develop healthier ways of understanding and caring for their minds."),
+    ("heart-handshake", "Care That Is Personal, Not Prescribed",
+     "Every individual is different. We offer personalised support that considers your experiences, emotions, strengths, challenges, and goals."),
+    ("clipboard-check", "Research-Based Impact",
+     "Our programmes combine psychological expertise, research-based approaches, and practical implementation to create meaningful and measurable change."),
+    ("users", "For Every Mind, At Every Stage of Life",
+     "From young minds to adults, families, educators, and organisations, we work towards creating environments where mental well-being is understood, valued, and supported."),
+]
+
+# Home: "Our Services at a Glance" (two doors: individuals and organisations)
+GLANCE = {
+    "title": "Our Services at a Glance",
+    "lead": "Two doors, one clear path for every visitor",
+    "individuals": ("Individuals", "For one person who wants support, guidance or someone to talk to."),
+    "organisations": ("Organisations", "For organisations that want to care for the people and community they serve."),
+    "org_types": [("Schools", "School"), ("Colleges", "College"), ("Corporates", "Corporate")],  # (button label, form value)
+}
+
 # ---------------------------------------------------------------- About
 ABOUT = {
     "headline": "Vishakha Foundation (Shaping Young Minds Together) is a firm that assist you in determining your life's purpose, your potential and the areas in which you may excel.",
@@ -159,10 +180,17 @@ EXPERTS = [
     dict(slug="khyati-nayak", name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          summary="7+ years of experience · 2,500+ counselling sessions", sessions="2,500+ counselling sessions",
          about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
+         blurb="Khyati is a psychologist with over 7 years of experience in counselling, student support and career guidance. "
+               "She has conducted 2,500+ individual counselling sessions and runs workshops for students and parents on "
+               "emotional well-being, resilience and informed decision-making. Her approach is empathetic, non-judgemental and practical.",
          chips=["7+ years of experience", "2,500+ counselling sessions"]),
     dict(slug="naveen-mandhotra", name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          summary="12+ years of experience · 1,500+ workshops & trainings · 3,000+ counselling sessions", sessions="3,000+ counselling sessions",
          about=NAVEEN_ABOUT, story_role="Co-Founder & Consultant Psychologist",
+         blurb="Naveen is a Member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
+               "Beck Institute (USA) and internationally certified in de-addiction under the Colombo Plan. He has delivered "
+               "1,500+ workshops and trainings and 3,000+ counselling sessions, and has worked with organisations such as "
+               "Johnson & Johnson, P&G, Colgate and Schneider Electric.",
          chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"]),
     dict(slug="dr-thirumangal", name="Dr. Thirumangal", role="De-Addiction Expert", photo=True),
     dict(slug="deshbandhu-dadhich", name="Deshbandhu Dadhich", role="Educationist & Shiksha Bharati Puruskar Awardee", photo=True),

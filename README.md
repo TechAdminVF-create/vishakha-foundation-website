@@ -16,7 +16,7 @@ site/                 the website itself (this is what gets deployed)
   assets/js/book.js          the multi-step booking flow
   assets/images/...          same folder layout as the original /images/
   assets/fonts/              Open Sans (self-hosted, OFL licence)
-  assets/videos/             hero-1080p.mp4 + hero-720p.mp4 (home hero loop); demo.mp4 goes here too (see below)
+  assets/videos/             hero-1080p.mp4 + hero-720p.mp4 (home hero loop)
   netlify.toml               only used if you ever host on Netlify instead
 tools/
   content.py          every piece of copy (headings, bios, testimonials, experts…) and site settings
@@ -43,7 +43,7 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 ## Forms
 
-The contact and booking forms currently send by **email**. Pressing the button opens the visitor's own email app with their message already addressed to hr@vishakhafoundation.in, and nothing is stored on a server. Netlify's form handling doesn't exist on Vercel, so this keeps working on any host. You can switch modes in `tools/content.py` (`"forms"`):
+The contact, booking and proposal ("Request a proposal" on the homepage) forms currently send by **email**. Pressing the button opens the visitor's own email app with their message already addressed to hr@vishakhafoundation.in, and nothing is stored on a server. Netlify's form handling doesn't exist on Vercel, so this keeps working on any host. You can switch modes in `tools/content.py` (`"forms"`):
 
 - `"email"` (current): works anywhere.
 - `"netlify"`: Netlify Forms. Only use this when hosted on Netlify.
@@ -69,10 +69,9 @@ This rewrites every `.html` file in `site/`. CSS and JS files are edited directl
 
 ## How this copy differs from the original
 
-- **Video**: `demo.mp4` couldn't be downloaded. Copy it into `site/assets/videos/demo.mp4`. Until then, the player streams it from the live Netlify site.
 - **Images**: every image was captured from the live site. Most are at their original size. The About photo is 1200×900 instead of 1248×936. The logo's transparent background was rebuilt, so swap in the original `logo.png` if you have it.
 - **Forms**: they send by email, as described above.
 - **Booking confirmation**: the original's confirmation wasn't tested, to avoid sending a fake booking.
-- **Naveen's "Read their story" pop-up**: this reuses his profile bio. Its subtitle line is assumed.
+- **Naveen's story pop-up**: this reuses his profile bio. Its subtitle line is assumed.
 - **Mobile layout and menu**: the original mobile view wasn't checked. This copy has its own responsive layout and a hamburger menu.
 - **Meta description**: rewritten close to the original wording.

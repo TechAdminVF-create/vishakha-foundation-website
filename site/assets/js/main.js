@@ -98,7 +98,13 @@
     var c = $(".modal-close", m); if (c) c.focus();
   }
   function closeModal(m) { m.classList.remove("is-open"); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
-  $$("[data-modal]").forEach(function (b) { b.addEventListener("click", function () { openModal(b.getAttribute("data-modal")); }); });
+  $$("[data-modal]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-modal"), type = b.getAttribute("data-org-type");
+      if (type) { var r = document.querySelector("#" + id + ' input[name="type"][value="' + type + '"]'); if (r) r.checked = true; }
+      openModal(id);
+    });
+  });
   $$(".modal").forEach(function (m) {
     m.addEventListener("click", function (e) { if (e.target === m || e.target.closest(".modal-close")) closeModal(m); });
   });
@@ -136,11 +142,15 @@
      so a message is never reported as sent when it wasn't. */
   var FORMS_MODE = document.body.getAttribute("data-forms") || "email";
   var LABELS = { name: "Name", email: "Email", phone: "Phone", age: "Age", occupation: "Occupation", gender: "Gender",
-                 message: "Message", expert: "Expert", mode: "Mode", date: "Date", time: "Time" };
+                 message: "Message", expert: "Expert", mode: "Mode", date: "Date", time: "Time",
+                 type: "Organisation type", organisation: "Organisation", designation: "Designation", requirement: "Requirement" };
   function sendByEmail(form, data) {
     var lines = [];
     data.forEach(function (v, k) { if (v && k !== "form-name" && k !== "bot-field") lines.push((LABELS[k] || k) + ": " + v); });
-    var href = "mailto:" + form.getAttribute("data-mail-to") + "?subject=" + encodeURIComponent(form.getAttribute("data-mail-subject") || "Website enquiry") +
+    var subject = form.getAttribute("data-mail-subject") || "Website enquiry";
+    var extra = (form.getAttribute("data-subject-fields") || "").split(",").map(function (k) { return k && data.get(k.trim()); }).filter(Boolean);
+    if (extra.length) subject += ": " + extra.join(" · ");
+    var href = "mailto:" + form.getAttribute("data-mail-to") + "?subject=" + encodeURIComponent(subject) +
                "&body=" + encodeURIComponent(lines.join("\n"));
     var box = $(".form-email", form);
     if (box) { var a = $("a", box); if (a) a.href = href; box.classList.add("is-visible"); box.focus(); }

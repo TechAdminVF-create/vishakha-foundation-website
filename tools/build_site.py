@@ -195,7 +195,7 @@ def hero_title_html():
 
 def build_home():
     hero_title = hero_title_html()
-    why = "".join(f'<li class="feature-card"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>' for i, t, d in WHY_US)
+    why = "".join(f'<li class="feature-card"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{esc(d)}</p></li>' for i, t, d in HOME_WHY)
     top = max(v for _, v, _ in STATS)
     stats = "".join(f"""
       <li class="stat" data-stat data-value="{v}" data-ratio="{v / top:.3f}">
@@ -206,10 +206,48 @@ def build_home():
         </div><p>{label}</p></li>""" for i, v, label in STATS)
     founders = [e for e in EXPERTS if e.get("founder")]
     fcards = "".join(f"""
-      <li><button class="founder-card" type="button" data-modal="story-{e['slug']}">
+      <li class="cofounder-card">
         <span class="founder-photo"><img src="{photo(e)}" alt="{e['name']}, {e['role']}"></span>
-        <span class="name">{e['name']}</span><span class="role">{e['role']}</span>
-        <span class="story-btn">{ic("wand-sparkles")}Read their story</span></button></li>""" for e in founders)
+        <h3>{e['name']}</h3><p class="role">{e['role']}</p>
+        <ul class="chips">{''.join(f'<li class="chip">{c}</li>' for c in e['chips'])}</ul>
+        <p class="blurb">{esc(e['blurb'])}</p>
+        <div class="cofounder-actions">
+          <button class="story-btn" type="button" data-modal="story-{e['slug']}">{ic("wand-sparkles")}Read full story</button>
+          <a class="btn btn-outline btn-pill" href="/book?expert={e['slug']}">Book a session</a>
+        </div></li>""" for e in founders)
+    ind_t, ind_d = GLANCE["individuals"]
+    org_t, org_d = GLANCE["organisations"]
+    org_btns = "".join(f'<li><button type="button" data-modal="proposal" data-org-type="{v}">{label}</button></li>' for label, v in GLANCE["org_types"])
+    type_radios = "".join(f'<label class="pill-radio"><input type="radio" name="type" value="{v}"{" required" if n == 0 else ""}><span>{v}</span></label>'
+                          for n, (_, v) in enumerate(GLANCE["org_types"]))
+    proposal_modal = f"""
+<div class="modal" id="proposal" role="dialog" aria-modal="true" aria-labelledby="proposal-title">
+  <div class="modal-dialog form-dialog">
+    <button class="modal-close" type="button" aria-label="Close">{ic("x")}</button>
+    <div class="form-dialog-body">
+      <p class="eyebrow">Schools · Colleges · Corporates</p>
+      <h3 id="proposal-title">Request a proposal</h3>
+      <p class="form-intro">Tell us about your organisation and what you need, and we'll get back to you with a proposal.</p>
+      <form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form
+            data-mail-to="{SITE['email']}" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
+        <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+        <fieldset class="org-type"><legend>Organisation type</legend>{type_radios}</fieldset>
+        <div class="form-grid">
+          <div class="field full"><label for="p-org">Organisation name</label><input id="p-org" name="organisation" autocomplete="organization" required></div>
+          <div class="field"><label for="p-name">Your name</label><input id="p-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="p-desig">Designation</label><input id="p-desig" name="designation" autocomplete="organization-title" required></div>
+          <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="p-phone">Contact number</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div class="field full"><label for="p-req">Requirement</label><input id="p-req" name="requirement" placeholder="e.g. career guidance for Classes 9–12, teacher training" required></div>
+          <div class="field full"><label for="p-msg">Message</label><textarea id="p-msg" name="message"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
+        <p class="form-status" role="status" tabindex="-1">Thank you — your request has been sent. We'll be in touch soon.</p>
+        <p class="form-email" role="status" tabindex="-1">Your email app should open with your proposal request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+      </form>
+    </div>
+  </div>
+</div>"""
     modals = "".join(f"""
 <div class="modal" id="story-{e['slug']}" role="dialog" aria-modal="true" aria-label="{e['name']} profile">
   <div class="modal-dialog">
@@ -243,33 +281,30 @@ def build_home():
   <button class="hero-toggle" type="button" aria-label="Pause background video" data-hero-toggle>{ic("pause")}</button>
 </section>
 
-<section class="video-section">
-  <div class="container">
-    {section_head(None, "Live, Laugh, Love")}
-    <div class="player reveal" data-player>
-      <video preload="metadata" playsinline aria-label="Vishakha Foundation demo video">
-        <source src="/assets/videos/demo.mp4" type="video/mp4">
-        <source src="https://vishakha-foundation.netlify.app/videos/demo.mp4" type="video/mp4">
-      </video>
-      <button class="player-big" type="button" aria-label="Play video">{ic("play")}</button>
-      <div class="player-bar">
-        <input class="player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
-        <div class="player-controls">
-          <button type="button" data-play aria-label="Play">{ic("play")}</button>
-          <button type="button" data-back aria-label="Back 10 seconds">{ic("rotate-ccw")}</button>
-          <button type="button" data-fwd aria-label="Forward 10 seconds">{ic("rotate-cw")}</button>
-          <span class="player-time">0:00 / 0:00</span><span class="player-spacer"></span>
-          <button type="button" data-mute aria-label="Mute">{ic("volume")}</button>
-          <input class="player-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-          <button type="button" data-fs aria-label="Toggle fullscreen">{ic("maximize")}</button>
-        </div>
+<section class="section">
+  <div class="container">{section_head("The People", "Co-Founders")}
+    <ul class="cofounders reveal">{fcards}</ul>
+  </div>
+</section>
+
+<section class="section glance-section">
+  <div class="container">{section_head(None, GLANCE['title'], GLANCE['lead'])}
+    <div class="glance reveal">
+      <div class="glance-card glance-individuals">
+        <h3>{ind_t}</h3><p>{ind_d}</p>
+        <div class="glance-action"><a class="btn btn-teal" href="/book">Book a session {ic("arrow-right")}</a></div>
+      </div>
+      <div class="glance-card glance-orgs teal-surface">
+        <h3>{org_t}</h3><p>{org_d}</p>
+        <ul class="org-types">{org_btns}</ul>
+        <div class="glance-action"><button class="btn btn-lime" type="button" data-modal="proposal">Request a proposal {ic("arrow-right")}</button></div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="section section-soft">
-  <div class="container">{section_head("Why Us", "Why Choose Us?", "Here's what you can expect when you work with Vishakha Foundation.")}
+  <div class="container">{section_head(None, "Why Choose Us?")}
     <ul class="grid-4 reveal">{why}</ul>
   </div>
 </section>
@@ -281,14 +316,12 @@ def build_home():
 </section>
 
 <section class="section section-soft">
-  <div class="container">{section_head("The People", "Advisory Panel &amp; Team")}
-    <ul class="founders reveal">{fcards}</ul>
-    <div class="subhead reveal"><h3>Our Team</h3><span class="bar"></span></div>
+  <div class="container">{section_head("Meet The Experts", "Our Team")}
     <ul class="team-row reveal">{team}</ul>
     <div class="center-cta"><a class="btn btn-teal btn-lg" href="/team">View All {ic("arrow-right")}</a></div>
   </div>
 </section>
-{modals}
+{modals}{proposal_modal}
 <section class="section">
   <div class="container">{section_head("Recognised &amp; Certified", "Our Affiliations &amp; Certifications", "Recognised and certified by the bodies that set the standard for our field.")}
     <div class="marquee reveal"><ul class="marquee-track">{logos}{logos_dup}</ul></div>

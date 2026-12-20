@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#065b5e">
 <link rel="icon" href="/assets/images/brand/logo.png?v=0a1742e3">
 <link rel="preload" href="/assets/fonts/OpenSans-Variable.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/assets/css/styles.css?v=9b48a510">
+<link rel="stylesheet" href="/assets/css/styles.css?v=7e142348">
 <noscript><style>.splash{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 <link rel="preload" href="/assets/fonts/Lora-Variable.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/assets/fonts/Lora-Italic-Variable.woff" as="font" type="font/woff" crossorigin>
@@ -48,34 +48,49 @@
   <button class="hero-toggle" type="button" aria-label="Pause background video" data-hero-toggle><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
 </section>
 
-<section class="video-section">
-  <div class="container">
-    <div class="section-head reveal"><h2>Live, Laugh, Love</h2><span class="bar"></span></div>
-    <div class="player reveal" data-player>
-      <video preload="metadata" playsinline aria-label="Vishakha Foundation demo video">
-        <source src="/assets/videos/demo.mp4" type="video/mp4">
-        <source src="https://vishakha-foundation.netlify.app/videos/demo.mp4" type="video/mp4">
-      </video>
-      <button class="player-big" type="button" aria-label="Play video"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
-      <div class="player-bar">
-        <input class="player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
-        <div class="player-controls">
-          <button type="button" data-play aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
-          <button type="button" data-back aria-label="Back 10 seconds"><svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
-          <button type="button" data-fwd aria-label="Forward 10 seconds"><svg class="icon" aria-hidden="true"><use href="#i-rotate-cw"/></svg></button>
-          <span class="player-time">0:00 / 0:00</span><span class="player-spacer"></span>
-          <button type="button" data-mute aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg></button>
-          <input class="player-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-          <button type="button" data-fs aria-label="Toggle fullscreen"><svg class="icon" aria-hidden="true"><use href="#i-maximize"/></svg></button>
-        </div>
+<section class="section">
+  <div class="container"><div class="section-head reveal"><p class="eyebrow">The People</p><h2>Co-Founders</h2><span class="bar"></span></div>
+    <ul class="cofounders reveal">
+      <li class="cofounder-card">
+        <span class="founder-photo"><img src="/assets/images/team/khyati-nayak.jpg?v=3c4b46c1" alt="Khyati Nayak, Co-Founder & Consultant Psychologist"></span>
+        <h3>Khyati Nayak</h3><p class="role">Co-Founder & Consultant Psychologist</p>
+        <ul class="chips"><li class="chip">7+ years of experience</li><li class="chip">2,500+ counselling sessions</li></ul>
+        <p class="blurb">Khyati is a psychologist with over 7 years of experience in counselling, student support and career guidance. She has conducted 2,500+ individual counselling sessions and runs workshops for students and parents on emotional well-being, resilience and informed decision-making. Her approach is empathetic, non-judgemental and practical.</p>
+        <div class="cofounder-actions">
+          <button class="story-btn" type="button" data-modal="story-khyati-nayak"><svg class="icon" aria-hidden="true"><use href="#i-wand-sparkles"/></svg>Read full story</button>
+          <a class="btn btn-outline btn-pill" href="/book?expert=khyati-nayak">Book a session</a>
+        </div></li>
+      <li class="cofounder-card">
+        <span class="founder-photo"><img src="/assets/images/team/naveen-mandhotra.jpg?v=b77419c7" alt="Naveen Mandhotra, Co-Founder & Consultant Psychologist"></span>
+        <h3>Naveen Mandhotra</h3><p class="role">Co-Founder & Consultant Psychologist</p>
+        <ul class="chips"><li class="chip">12+ years of experience</li><li class="chip">1,500+ workshops & trainings</li><li class="chip">3,000+ counselling sessions</li></ul>
+        <p class="blurb">Naveen is a Member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the Beck Institute (USA) and internationally certified in de-addiction under the Colombo Plan. He has delivered 1,500+ workshops and trainings and 3,000+ counselling sessions, and has worked with organisations such as Johnson &amp; Johnson, P&amp;G, Colgate and Schneider Electric.</p>
+        <div class="cofounder-actions">
+          <button class="story-btn" type="button" data-modal="story-naveen-mandhotra"><svg class="icon" aria-hidden="true"><use href="#i-wand-sparkles"/></svg>Read full story</button>
+          <a class="btn btn-outline btn-pill" href="/book?expert=naveen-mandhotra">Book a session</a>
+        </div></li></ul>
+  </div>
+</section>
+
+<section class="section glance-section">
+  <div class="container"><div class="section-head reveal"><h2>Our Services at a Glance</h2><span class="bar"></span><p class="lead">Two doors, one clear path for every visitor</p></div>
+    <div class="glance reveal">
+      <div class="glance-card glance-individuals">
+        <h3>Individuals</h3><p>For one person who wants support, guidance or someone to talk to.</p>
+        <div class="glance-action"><a class="btn btn-teal" href="/book">Book a session <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      </div>
+      <div class="glance-card glance-orgs teal-surface">
+        <h3>Organisations</h3><p>For organisations that want to care for the people and community they serve.</p>
+        <ul class="org-types"><li><button type="button" data-modal="proposal" data-org-type="School">Schools</button></li><li><button type="button" data-modal="proposal" data-org-type="College">Colleges</button></li><li><button type="button" data-modal="proposal" data-org-type="Corporate">Corporates</button></li></ul>
+        <div class="glance-action"><button class="btn btn-lime" type="button" data-modal="proposal">Request a proposal <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="section section-soft">
-  <div class="container"><div class="section-head reveal"><p class="eyebrow">Why Us</p><h2>Why Choose Us?</h2><span class="bar"></span><p class="lead">Here's what you can expect when you work with Vishakha Foundation.</p></div>
-    <ul class="grid-4 reveal"><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></span><h3>Proven Track Record</h3><p>Counselling, career guidance and teacher-training programs delivered with central government schools, including Jawahar Navodaya Vidyalayas.</p></li><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg></span><h3>Customized Solutions</h3><p>Research-based strategies shaped around each school, teacher and student, not a one-size-fits-all module.</p></li><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><h3>Experienced Team</h3><p>Psychologists, counsellors and educators with real experience in mental health, education and development.</p></li><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-heart-handshake"/></svg></span><h3>Client-Centric Approach</h3><p>We work with schools, teachers and parents together, so the change lasts beyond the session.</p></li></ul>
+  <div class="container"><div class="section-head reveal"><h2>Why Choose Us?</h2><span class="bar"></span></div>
+    <ul class="grid-4 reveal"><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-sprout"/></svg></span><h3>Prevention, Awareness & Growth</h3><p>We believe mental wellness should begin before a crisis. Through awareness, education, psychological support, and wellness initiatives, we help people develop healthier ways of understanding and caring for their minds.</p></li><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-heart-handshake"/></svg></span><h3>Care That Is Personal, Not Prescribed</h3><p>Every individual is different. We offer personalised support that considers your experiences, emotions, strengths, challenges, and goals.</p></li><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"/></svg></span><h3>Research-Based Impact</h3><p>Our programmes combine psychological expertise, research-based approaches, and practical implementation to create meaningful and measurable change.</p></li><li class="feature-card"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><h3>For Every Mind, At Every Stage of Life</h3><p>From young minds to adults, families, educators, and organisations, we work towards creating environments where mental well-being is understood, valued, and supported.</p></li></ul>
   </div>
 </section>
 
@@ -145,17 +160,7 @@
 </section>
 
 <section class="section section-soft">
-  <div class="container"><div class="section-head reveal"><p class="eyebrow">The People</p><h2>Advisory Panel &amp; Team</h2><span class="bar"></span></div>
-    <ul class="founders reveal">
-      <li><button class="founder-card" type="button" data-modal="story-khyati-nayak">
-        <span class="founder-photo"><img src="/assets/images/team/khyati-nayak.jpg?v=3c4b46c1" alt="Khyati Nayak, Co-Founder & Consultant Psychologist"></span>
-        <span class="name">Khyati Nayak</span><span class="role">Co-Founder & Consultant Psychologist</span>
-        <span class="story-btn"><svg class="icon" aria-hidden="true"><use href="#i-wand-sparkles"/></svg>Read their story</span></button></li>
-      <li><button class="founder-card" type="button" data-modal="story-naveen-mandhotra">
-        <span class="founder-photo"><img src="/assets/images/team/naveen-mandhotra.jpg?v=b77419c7" alt="Naveen Mandhotra, Co-Founder & Consultant Psychologist"></span>
-        <span class="name">Naveen Mandhotra</span><span class="role">Co-Founder & Consultant Psychologist</span>
-        <span class="story-btn"><svg class="icon" aria-hidden="true"><use href="#i-wand-sparkles"/></svg>Read their story</span></button></li></ul>
-    <div class="subhead reveal"><h3>Our Team</h3><span class="bar"></span></div>
+  <div class="container"><div class="section-head reveal"><p class="eyebrow">Meet The Experts</p><h2>Our Team</h2><span class="bar"></span></div>
     <ul class="team-row reveal"><li><div class="blob-photo"><img src="/assets/images/team/sargam-mittal.jpg?v=fe917a16" alt="Sargam Mittal, Clinical Psychologist" loading="lazy"></div><p class="name">Sargam Mittal</p><p class="role">Clinical Psychologist</p></li><li><div class="blob-photo"><img src="/assets/images/team/walter-peter.jpg?v=6c3ba2a5" alt="Walter Peter, Expressive Art Therapist" loading="lazy"></div><p class="name">Walter Peter</p><p class="role">Expressive Art Therapist</p></li><li><div class="blob-photo"><img src="/assets/images/team/preeti-mehrotra.jpg?v=2cf8df48" alt="Preeti Mehrotra, Career & Soft Skills Strategist" loading="lazy"></div><p class="name">Preeti Mehrotra</p><p class="role">Career & Soft Skills Strategist</p></li></ul>
     <div class="center-cta"><a class="btn btn-teal btn-lg" href="/team">View All <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
   </div>
@@ -180,6 +185,33 @@
       <h3>Naveen Mandhotra</h3><p class="modal-sub">Co-Founder & Consultant Psychologist</p>
       <ul class="chips"><li class="chip">12+ years of experience</li><li class="chip">1,500+ workshops & trainings</li><li class="chip">3,000+ counselling sessions</li></ul>
       <p>Naveen Kumar Mandhotra is a Member of the American Psychological Association (APA) and has received professional training in Cognitive Behaviour Therapy (CBT) from the Beck Institute, Philadelphia, USA. He is also an Internationally Certified Practitioner in De-addiction under the Colombo Plan and a Resource Person for the Nasha Mukt Bharat Abhiyan, Government of India.</p><p>His areas of expertise include individual counselling, emotional regulation, anxiety and depression, personality assessment, relationship concerns, academic and behavioural issues, motivation, resilience, personal growth, and workplace well-being.</p><p>Mr. Naveen has delivered 1,500+ workshops, training programmes, and awareness sessions and facilitated 3,000+ individual counselling sessions. He has worked with leading organisations including Johnson & Johnson, P&G, Colgate, Luminous, and Schneider Electric, etc., delivering programmes on mental health, emotional intelligence, stress management, personal development, communication, and employee well-being.</p><p>As a Keynote Speaker and Resource Person, he has addressed professional and educational audiences on mental health, emotional intelligence, digital well-being, resilience, personal growth, and workplace well-being.</p><p>Through Vishakha Foundation, Naveen works towards making psychological care and well-being accessible, practical, evidence-informed, and relevant to individuals, educational institutions, workplaces, and communities.</p>
+    </div>
+  </div>
+</div>
+<div class="modal" id="proposal" role="dialog" aria-modal="true" aria-labelledby="proposal-title">
+  <div class="modal-dialog form-dialog">
+    <button class="modal-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="form-dialog-body">
+      <p class="eyebrow">Schools · Colleges · Corporates</p>
+      <h3 id="proposal-title">Request a proposal</h3>
+      <p class="form-intro">Tell us about your organisation and what you need, and we'll get back to you with a proposal.</p>
+      <form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form
+            data-mail-to="hr@vishakhafoundation.in" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
+        <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+        <fieldset class="org-type"><legend>Organisation type</legend><label class="pill-radio"><input type="radio" name="type" value="School" required><span>School</span></label><label class="pill-radio"><input type="radio" name="type" value="College"><span>College</span></label><label class="pill-radio"><input type="radio" name="type" value="Corporate"><span>Corporate</span></label></fieldset>
+        <div class="form-grid">
+          <div class="field full"><label for="p-org">Organisation name</label><input id="p-org" name="organisation" autocomplete="organization" required></div>
+          <div class="field"><label for="p-name">Your name</label><input id="p-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="p-desig">Designation</label><input id="p-desig" name="designation" autocomplete="organization-title" required></div>
+          <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="p-phone">Contact number</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div class="field full"><label for="p-req">Requirement</label><input id="p-req" name="requirement" placeholder="e.g. career guidance for Classes 9–12, teacher training" required></div>
+          <div class="field full"><label for="p-msg">Message</label><textarea id="p-msg" name="message"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
+        <p class="form-status" role="status" tabindex="-1">Thank you — your request has been sent. We'll be in touch soon.</p>
+        <p class="form-email" role="status" tabindex="-1">Your email app should open with your proposal request to <strong>hr@vishakhafoundation.in</strong>, ready to send. If it doesn't, <a href="mailto:hr@vishakhafoundation.in">open it here</a> or call +91 70166 48075.</p>
+      </form>
     </div>
   </div>
 </div>
@@ -236,7 +268,7 @@
   </div>
   <div class="footer-bottom"><div class="container">&copy; 2026 Vishakha Foundation. All rights reserved.</div></div>
 </footer>
-<script src="/assets/js/main.js?v=ba158c2b" defer></script>
+<script src="/assets/js/main.js?v=07556248" defer></script>
 
 </body>
 </html>

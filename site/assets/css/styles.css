@@ -324,6 +324,40 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .team-row .role { font-size: 15px; color: #4d6361; }
 .center-cta { text-align: center; margin-top: 50px; }
 
+/* ---------- Co-founders (home) ---------- */
+.cofounders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; max-width: 1040px; margin: 0 auto; }
+.cofounder-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+  border-radius: var(--radius-lg); padding: 36px 34px 34px; background: #fff;
+  border: 3px solid transparent; background-clip: padding-box; box-shadow: 0 20px 50px rgba(152, 215, 98, .22);
+}
+.cofounder-card::before { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: inherit;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--lime) 45%, #b9e48f 70%, var(--teal) 130%); }
+.cofounder-card .founder-photo { width: 184px; height: 184px; margin-bottom: 22px; }
+.cofounder-card h3 { font-size: 24px; }
+.cofounder-card .role { margin-top: 6px; font-size: 13.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--eyebrow); }
+.cofounder-card .chips { justify-content: center; margin: 16px 0 18px; }
+.cofounder-card .blurb { font-size: 15.5px; line-height: 1.65; max-width: 450px; text-wrap: pretty; }
+.cofounder-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: auto; padding-top: 26px; }
+.cofounder-actions .story-btn { margin: 0; border: 0; padding: 10px 22px; }
+.cofounder-actions .btn-outline { padding: 8px 22px; font-size: 15px; font-weight: 700; }
+
+/* ---------- Services at a glance (home) ---------- */
+.glance-section { padding-top: 30px; }
+.glance { display: grid; grid-template-columns: .82fr 1.18fr; gap: 28px; }
+.glance-card { display: flex; flex-direction: column; border-radius: 24px; padding: 44px 40px 40px; min-height: 420px; }
+.glance-card h3 { font-size: clamp(28px, 2.8vw, 38px); }
+.glance-card > p { margin-top: 16px; font-size: 18px; line-height: 1.55; max-width: 470px; }
+.glance-individuals { background: #dcece8; color: #3d5654; }
+.glance-orgs { color: rgba(255, 255, 255, .9); }
+.glance-orgs > * { position: relative; }
+.glance-orgs h3 { color: #fff; }
+.org-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+.org-types button { width: 100%; border: 0; border-radius: 14px; background: #fff; color: var(--ink); padding: 20px 10px;
+  font-size: 19px; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease; }
+.org-types button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.glance-action { margin-top: auto; padding-top: 34px; }
+
 /* ---------- Modal (founder story) ---------- */
 .modal { position: fixed; inset: 0; z-index: 120; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(12, 44, 46, .55); backdrop-filter: blur(2px); }
 .modal.is-open { display: flex; }
@@ -341,6 +375,18 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .modal-body strong { color: var(--ink); }
 .modal-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--teal); color: #fff; display: grid; place-items: center; z-index: 2; }
 .modal-close .icon { font-size: 20px; }
+
+.modal-dialog.form-dialog { grid-template-columns: 1fr; width: min(760px, 100%); overflow: auto; }
+.form-dialog-body { padding: 40px 40px 36px; }
+.form-dialog-body h3 { font-size: 30px; }
+.form-intro { margin: 10px 0 24px; font-size: 15.5px; }
+.org-type { border: 0; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+.org-type legend { width: 100%; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+.pill-radio { position: relative; cursor: pointer; }
+.pill-radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pill-radio span { display: inline-block; padding: 8px 20px; border-radius: 999px; border: 2px solid #d3e2e0; background: #fff; font-weight: 700; font-size: 14.5px; color: var(--ink); }
+.pill-radio input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pill-radio input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
 
 /* ---------- Affiliations ---------- */
 .marquee { position: relative; overflow: hidden; max-width: 1060px; margin: 0 auto;
@@ -649,7 +695,7 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
   .page-hero, .profile-hero { border-bottom-right-radius: 110px; }
   .cta { border-top-left-radius: 110px; }
   .proposal { border-top-right-radius: 110px; padding: 100px 0; }
-  .founders, .about-intro, .program, .contact-grid, .choice-grid, .profile-body { grid-template-columns: 1fr; }
+  .founders, .cofounders, .glance, .about-intro, .program, .contact-grid, .choice-grid, .profile-body { grid-template-columns: 1fr; }
   .program:nth-child(even) .program-media { order: 0; }
   .program { gap: 32px; text-align: center; }
   .program p { margin: 0 auto; }
@@ -671,6 +717,10 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 }
 @media (max-width: 600px) {
   .grid-4, .values, .experts, .pick-grid, .logo-grid, .team-row { grid-template-columns: 1fr; }
+  .org-types { grid-template-columns: 1fr; }
+  .glance-card { padding: 32px 26px; min-height: 0; }
+  .cofounder-card { padding: 30px 22px 28px; }
+  .form-dialog-body { padding: 30px 22px 26px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .quotes { columns: 1; }
   .form-grid { grid-template-columns: 1fr; }
