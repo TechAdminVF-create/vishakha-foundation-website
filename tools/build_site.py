@@ -5,7 +5,7 @@
 Shared pieces (header, footer, CTA band, icon sprite) live here once, so a
 change to e.g. the navigation is made in one place. Copy lives in content.py.
 """
-import html, json, os, pathlib
+import hashlib, html, json, os, pathlib, re
 from content import *  # noqa: F401,F403
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -126,9 +126,27 @@ def page(path, title, body, active=None, scripts=(), extra_head=""):
 </body>
 </html>
 """
+    doc = version_assets(doc)
     dest = OUT / path
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(doc)
+
+
+_hashes = {}
+
+
+def version_assets(doc):
+    """Add ?v=<content hash> to every /assets/ file a page links to. Vercel caches /assets/ for a week,
+    so a changed CSS, JS, image or video file gets a new URL and visitors never see a stale copy."""
+    def repl(m):
+        attr, url = m.group(1), m.group(2)
+        f = OUT / url.lstrip("/")
+        if not f.is_file() or url.startswith("/assets/fonts/"):  # fonts are also referenced from the CSS; keep URLs identical
+            return m.group(0)
+        if url not in _hashes:
+            _hashes[url] = hashlib.md5(f.read_bytes()).hexdigest()[:8]
+        return f'{attr}="{url}?v={_hashes[url]}"'
+    return re.sub(r'(src|href|poster|data-src-desktop|data-src-mobile|content)="(/assets/[^"?#]+)"', repl, doc)
 
 
 def page_hero(title, text=None, eyebrow=SITE["name"], cls=""):
