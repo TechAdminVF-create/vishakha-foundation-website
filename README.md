@@ -16,7 +16,7 @@ site/                 the website itself (this is what gets deployed)
   assets/js/book.js          the multi-step booking flow
   assets/images/...          same folder layout as the original /images/
   assets/fonts/              Open Sans (self-hosted, OFL licence)
-  assets/videos/             put demo.mp4 here (see below)
+  assets/videos/             hero-1080p.mp4 + hero-720p.mp4 (home hero loop); demo.mp4 goes here too (see below)
   netlify.toml               only used if you ever host on Netlify instead
 tools/
   content.py          every piece of copy (headings, bios, testimonials, experts…) and site settings

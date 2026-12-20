@@ -22,8 +22,14 @@ NAV = [("About", "/about"), ("Our Services", "/services"), ("Contact Us", "/cont
 
 # ---------------------------------------------------------------- Home
 HERO = {
-    "title": "Shaping Young Minds Together",
-    "text": "Counselling, career guidance, and emotional well-being programs built for schools, teachers, and students.",
+    # One entry per headline line: (text, accent). Words appear one by one, left to right;
+    # the accent line is set in italic lime.
+    "lines": [("Your Therapist,", False), ("Whenever You Need One", True)],
+    "text": "Your mind shapes your work, your relationships, your health and the way you see yourself. "
+            "We help you look after it in every part of life, with qualified psychologists who listen without judgement.",
+    "video_desktop": "/assets/videos/hero-1080p.mp4",   # 1920x1080, 19 s loop, no audio
+    "video_mobile": "/assets/videos/hero-720p.mp4",     # used on screens up to 900px wide
+    "poster": "/assets/images/hero/hero-poster.jpg",    # first frame, shown while the video loads
 }
 
 WHY_US = [

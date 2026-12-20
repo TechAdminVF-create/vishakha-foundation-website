@@ -101,6 +101,7 @@ def page(path, title, body, active=None, scripts=(), extra_head=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(SITE['description'])}">
 <meta property="og:title" content="{esc(title)}">
@@ -162,7 +163,20 @@ def values_grid():
 
 
 # ------------------------------------------------------------------ pages
+def hero_title_html():
+    """Wrap each headline word in a span with its position, so CSS can reveal them left to right."""
+    i, lines = 0, []
+    for text, accent in HERO["lines"]:
+        words = []
+        for w in text.split():
+            words.append(f'<span class="w" style="--i:{i}">{esc(w)}</span>')
+            i += 1
+        lines.append(f'<span class="hero-line{" accent" if accent else ""}">{" ".join(words)}</span>')
+    return " ".join(lines)
+
+
 def build_home():
+    hero_title = hero_title_html()
     why = "".join(f'<li class="feature-card"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>' for i, t, d in WHY_US)
     top = max(v for _, v, _ in STATS)
     stats = "".join(f"""
@@ -198,14 +212,17 @@ def build_home():
       <figure class="quote-card">{ic("quote")}<blockquote>&ldquo;{q}&rdquo;</blockquote>
         <figcaption class="who">{n}<span class="org">{o}</span></figcaption></figure>""" for q, n, o in TESTIMONIALS)
     body = f"""
-<section class="hero">
-  <img class="hero-bg" src="/assets/images/hero/hero-workshop.jpg" alt="">
-  <div class="hero-panel"><span class="glow"></span><span class="glow g2"></span></div>
+<section class="hero" data-hero>
+  <video class="hero-video" autoplay muted loop playsinline preload="none" poster="{HERO['poster']}" aria-hidden="true" tabindex="-1"
+         data-hero-video data-src-desktop="{HERO['video_desktop']}" data-src-mobile="{HERO['video_mobile']}"></video>
+  <div class="hero-scrim"></div>
+  <span class="glow hero-glow"></span>
   <div class="container hero-content">
-    <h1>{HERO['title']}</h1>
-    <p>{HERO['text']}</p>
+    <h1 class="hero-title">{hero_title}</h1>
+    <p class="hero-lede">{HERO['text']}</p>
     <div class="hero-actions"><a class="btn btn-lime" href="/book">Book a Session {ic("arrow-right")}</a><a class="btn btn-outline-light" href="/contact">Get In Touch</a></div>
   </div>
+  <button class="hero-toggle" type="button" aria-label="Pause background video" data-hero-toggle>{ic("pause")}</button>
 </section>
 
 <section class="video-section">
@@ -266,7 +283,9 @@ def build_home():
   </div>
 </section>
 {cta_band()}"""
-    page("index.html", f"{SITE['name']} — {SITE['tagline']}", body, active="/")
+    fonts = "".join(f'\n<link rel="preload" href="/assets/fonts/{f}" as="font" type="font/woff" crossorigin>'
+                    for f in ("Lora-Variable.woff", "Lora-Italic-Variable.woff"))
+    page("index.html", f"{SITE['name']} — {SITE['tagline']}", body, active="/", extra_head=fonts)
 
 
 def build_about():

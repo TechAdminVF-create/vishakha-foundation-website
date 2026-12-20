@@ -10,6 +10,20 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "Lora";
+  src: url("/assets/fonts/Lora-Variable.woff") format("woff");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("/assets/fonts/Lora-Italic-Variable.woff") format("woff");
+  font-weight: 500 700;
+  font-style: italic;
+  font-display: swap;
+}
 
 :root {
   --teal: #065b5e;
@@ -36,6 +50,7 @@
   --container: 1104px;
   --header-h: 96px;
   --font: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
 }
 
 /* ---------- Base ---------- */
@@ -142,29 +157,65 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .glow { position: absolute; width: 360px; height: 360px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(152, 215, 98, .28) 0%, rgba(152, 215, 98, 0) 68%); }
 
-/* ---------- Home hero ---------- */
+/* ---------- Home hero (background video) ---------- */
+@property --sweep { syntax: "<percentage>"; inherits: false; initial-value: 120%; }
 .hero {
-  position: relative; min-height: 770px; display: flex; align-items: center;
-  overflow: hidden; border-bottom-right-radius: 190px; color: #fff; isolation: isolate;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 680px; min-height: clamp(640px, 100svh, 1080px);
+  overflow: hidden; border-bottom-right-radius: 190px; color: #fff; isolation: isolate; background: var(--teal-900);
 }
-.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgba(3, 40, 42, .35), rgba(3, 40, 42, .05)); }
-.hero-panel {
-  position: absolute; inset: 0; z-index: -1;
-  clip-path: polygon(0 0, 58% 0, 48% 100%, 0 100%);
-  background: linear-gradient(160deg, rgba(6, 91, 94, .92) 0%, rgba(6, 91, 94, .82) 60%, rgba(4, 70, 72, .9) 100%);
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
+.hero-scrim {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 30% at 50% 62%, rgba(3, 40, 42, .34) 0%, rgba(3, 40, 42, 0) 100%),
+    radial-gradient(ellipse 72% 58% at 50% 54%, rgba(3, 40, 42, .58) 0%, rgba(3, 40, 42, 0) 100%),
+    linear-gradient(180deg, rgba(3, 40, 42, .66) 0%, rgba(3, 40, 42, .2) 26%, rgba(3, 40, 42, .24) 64%, rgba(3, 40, 42, .74) 100%);
 }
-.hero-panel::before {
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(150, 215, 170, .25) 1px, transparent 1.6px); background-size: 22px 22px;
+.hero-scrim::after {
+  content: ""; position: absolute; inset: 0; opacity: .45;
+  background-image: radial-gradient(rgba(150, 215, 170, .3) 1px, transparent 1.6px); background-size: 22px 22px;
 }
-.hero-panel .glow { left: 8%; bottom: 2%; width: 420px; height: 420px; }
-.hero-panel .glow.g2 { left: -6%; top: 8%; width: 300px; height: 300px; }
-.hero-content { padding-top: 120px; padding-bottom: 80px; }
-.hero h1 { color: #fff; font-size: clamp(50px, 6.4vw, 92px); line-height: .95; letter-spacing: -0.02em; max-width: 640px; }
-.hero p { font-size: clamp(17px, 1.5vw, 20px); max-width: 430px; margin-top: 32px; color: rgba(255, 255, 255, .92); line-height: 1.5; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; }
+.hero-glow { left: -140px; bottom: -160px; width: 480px; height: 480px; z-index: -1; }
+.hero-content { text-align: center; padding-top: calc(var(--header-h) + 36px); padding-bottom: 104px; }
+.hero-title {
+  font-family: var(--font-display); font-weight: 600; color: #fff;
+  font-size: clamp(38px, 6.2vw, 94px); line-height: 1.06; letter-spacing: -0.01em;
+  text-shadow: 0 2px 28px rgba(0, 0, 0, .3);
+}
+.hero-line { display: block; text-wrap: balance; }
+.hero-line.accent { font-style: italic; font-weight: 500; color: #bdec94; }
+.hero-title .w { display: inline-block; }
+.hero-lede {
+  max-width: 690px; margin: 30px auto 0; font-size: clamp(16px, 1.32vw, 19.5px); line-height: 1.7;
+  color: rgba(255, 255, 255, .94); text-shadow: 0 1px 16px rgba(0, 0, 0, .4); text-wrap: pretty;
+}
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 40px; }
 .hero-actions .btn { font-weight: 500; font-size: 15px; padding: 8px 22px; }
+.hero-toggle {
+  position: absolute; left: max(24px, calc((100% - var(--container)) / 2)); bottom: 34px;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4);
+  background: rgba(3, 40, 42, .35); color: #fff; display: grid; place-items: center;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .2s ease;
+}
+.hero-toggle:hover { background: rgba(3, 40, 42, .6); }
+.hero-toggle .icon { font-size: 18px; }
+/* Reveal: headline words rise in one after another, left to right; then the paragraph is
+   "written" on with a soft left-to-right sweep. Only with JS and when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-title .w { opacity: 0; transform: translateY(.42em); filter: blur(8px); }
+  .js .is-loaded .hero-title .w { animation: word-rise 1.15s cubic-bezier(.2, .75, .2, 1) forwards; animation-delay: calc(.2s + var(--i) * .17s); }
+  .js .hero-lede { --sweep: 0%;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--sweep) - 20%), transparent var(--sweep));
+    mask-image: linear-gradient(90deg, #000 calc(var(--sweep) - 20%), transparent var(--sweep)); }
+  .js .is-loaded .hero-lede { animation: write-on 2.3s cubic-bezier(.45, .05, .35, 1) 1.45s forwards; }
+  .js .hero .hero-actions, .js .hero-toggle { opacity: 0; transform: translateY(14px); }
+  .js .is-loaded .hero .hero-actions { animation: fade-up .9s ease 3s forwards; }
+  .js .is-loaded .hero-toggle { animation: fade-up .9s ease 3.3s forwards; }
+}
+@keyframes word-rise { to { opacity: 1; transform: none; filter: none; } }
+@keyframes write-on { to { --sweep: 120%; } }
+@keyframes fade-up { to { opacity: 1; transform: none; } }
 
 /* ---------- Inner page hero ---------- */
 .page-hero {
@@ -594,8 +645,7 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
   .mobile-menu .btns { display: grid; gap: 10px; margin-top: 18px; }
   .site-header.menu-open { background: #fff; color: var(--ink); }
   .section { padding: 80px 0; }
-  .hero { min-height: 640px; border-bottom-right-radius: 110px; }
-  .hero-panel { clip-path: none; background: linear-gradient(180deg, rgba(6, 91, 94, .9), rgba(6, 91, 94, .78)); }
+  .hero { border-bottom-right-radius: 110px; }
   .page-hero, .profile-hero { border-bottom-right-radius: 110px; }
   .cta { border-top-left-radius: 110px; }
   .proposal { border-top-right-radius: 110px; padding: 100px 0; }
@@ -629,7 +679,8 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
   .profile-actions { justify-content: center; }
   .profile-card .stars { justify-content: center; }
   .why-pills { grid-template-columns: 1fr; }
-  .hero h1 { font-size: 52px; }
+  .hero-content { padding-bottom: 110px; }
+  .hero-lede { margin-top: 22px; }
   .modal-body { padding: 28px 22px; }
   .vm-row { flex-direction: column; }
   .vm-blob { margin: 0 0 -30px; height: 140px !important; width: 120px; }

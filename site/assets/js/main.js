@@ -14,6 +14,39 @@
   function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 40); }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
+  /* Home hero background video: pick a size for the screen, skip it for reduced motion or
+     data saver (the poster frame stays), pause when scrolled away, and offer a pause button. */
+  var heroVideo = $("[data-hero-video]"), heroToggle = $("[data-hero-toggle]"), userPaused = false;
+  if (heroVideo) {
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var saveData = navigator.connection && navigator.connection.saveData;
+    var setToggle = function (playing) {
+      if (!heroToggle) return;
+      heroToggle.setAttribute("aria-label", playing ? "Pause background video" : "Play background video");
+      $("use", heroToggle).setAttribute("href", playing ? "#i-pause" : "#i-play");
+    };
+    var loadVideo = function () {
+      if (heroVideo.getAttribute("src")) return;
+      heroVideo.muted = true;
+      heroVideo.src = heroVideo.getAttribute(window.innerWidth <= 900 ? "data-src-mobile" : "data-src-desktop");
+    };
+    var playVideo = function () { loadVideo(); var p = heroVideo.play(); if (p && p.catch) p.catch(function () { setToggle(false); }); };
+    heroVideo.addEventListener("play", function () { setToggle(true); });
+    heroVideo.addEventListener("pause", function () { setToggle(false); });
+    if (heroToggle) heroToggle.addEventListener("click", function () {
+      if (heroVideo.paused) { userPaused = false; playVideo(); } else { userPaused = true; heroVideo.pause(); }
+    });
+    if (reduceMotion || saveData) { userPaused = true; setToggle(false); } else playVideo();
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (userPaused || !heroVideo.getAttribute("src")) return;
+          if (e.isIntersecting) playVideo(); else heroVideo.pause();
+        });
+      }).observe(heroVideo);
+    }
+  }
+
   /* Mobile menu. */
   var toggle = $(".nav-toggle"), menu = $(".mobile-menu");
   if (toggle && menu) {
