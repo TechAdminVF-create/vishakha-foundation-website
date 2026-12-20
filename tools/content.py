@@ -1,0 +1,174 @@
+"""All copy for the Vishakha Foundation site, captured from the live site
+(https://vishakha-foundation.netlify.app) on 20 Dec 2026.
+Edit text here, then run:  python3 tools/build_site.py
+"""
+
+SITE = {
+    "name": "Vishakha Foundation",
+    "tagline": "Shaping Young Minds Together",
+    "description": "Vishakha Foundation partners with schools and institutions on counselling, "
+                   "career guidance, and emotional well-being programs for students, teachers, and parents.",
+    "email": "hr@vishakhafoundation.in",
+    "phones": [("+91 70166 48075", "+917016648075"), ("+91 88376 84460", "+918837684460")],
+    "website": "www.vishakhafoundation.in",
+    "year": "2026",
+    # How the contact and booking forms send:
+    #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
+    #   "netlify" - posts to Netlify Forms (only works when the site is hosted on Netlify)
+    "forms": "email",
+}
+
+NAV = [("About", "/about"), ("Our Services", "/services"), ("Contact Us", "/contact")]
+
+# ---------------------------------------------------------------- Home
+HERO = {
+    "title": "Shaping Young Minds Together",
+    "text": "Counselling, career guidance, and emotional well-being programs built for schools, teachers, and students.",
+}
+
+WHY_US = [
+    ("shield-check", "Proven Track Record",
+     "Counselling, career guidance and teacher-training programs delivered with central government schools, including Jawahar Navodaya Vidyalayas."),
+    ("sparkles", "Customized Solutions",
+     "Research-based strategies shaped around each school, teacher and student, not a one-size-fits-all module."),
+    ("users", "Experienced Team",
+     "Psychologists, counsellors and educators with real experience in mental health, education and development."),
+    ("heart-handshake", "Client-Centric Approach",
+     "We work with schools, teachers and parents together, so the change lasts beyond the session."),
+]
+
+VALUES = [
+    ("shield-check", "Integrity",
+     "We ensure transparency and honesty in every program we deliver. Our commitment is to uphold the highest standards of professional practice."),
+    ("sprout", "Holistic Growth",
+     "We nurture emotional, social, and intellectual development equally. Our goal is to prepare future-ready individuals who thrive in every aspect of life."),
+    ("lightbulb", "Innovation",
+     "We integrate art, technology, and experiential methods into education. Our aim is to make learning engaging, relevant, and future-focused."),
+    ("sunrise", "Hope",
+     "We inspire optimism and resilience. It is the light that encourages individuals to believe in better tomorrows."),
+]
+
+STATS = [  # icon, value, label
+    ("messages", 5000, "Individual counselling sessions"),
+    ("clipboard-check", 3000, "Psychometric assessments conducted"),
+    ("presentation", 700, "Webinars and seminars conducted"),
+    ("graduation-cap", 500, "Teacher training workshops"),
+    ("users", 250, "Parent workshops and sessions"),
+]
+
+HOME_TEAM = ["sargam-mittal", "walter-peter", "preeti-mehrotra"]
+
+AFFILIATIONS = [  # file, alt, short label (About page)
+    ("iaap.png", "Indian Association of Applied Psychology", "IAAP"),
+    ("apa.png", "American Psychological Association", "APA"),
+    ("skill-india-nsdc.png", "Skill India / NSDC", "NSDC"),
+    ("gem.png", "Government e-Marketplace", "GeM"),
+    ("msme.png", "Micro, Small & Medium Enterprises", "MSME"),
+    ("iso.png", "ISO Certified", "ISO"),
+]
+
+TESTIMONIALS = [  # quote, name, organisation
+    ("Our students got a lot of benefit from their career guidance counselling.", "Ms. Geeta", "JNV, Una (HP)"),
+    ("Our organization benefited greatly from the training on emotional intelligence and communication skills. The sessions were professional, engaging, and left our team more connected and motivated.", "Director", "Balbharti School, Rewa (MP)"),
+    ("The Quality Assessment Program was systematic, data-driven, and aligned with NEP 2020, giving clear feedback and categorization to identify improvement areas.", "Chairperson", "GD Public School, Aligarh (UP)"),
+    ("This program showed that education is more than marks, focusing on resilience, creativity, and emotional well-being for students.", "Mr. Amit", "JNV, Kinnaur"),
+    ("The training improved my classroom management, and the mirroring technique boosted student engagement.", "Principal", "JNV, Mansa (Punjab)"),
+    ("Simple, clear, and life-changing — that's how I would describe the counseling experience.", "Chairperson", "Central Academy, Rewa (MP)"),
+    ("I walked in not knowing what to expect, but the session completely changed my perspective. Everything felt so relatable and practical — I've actually started applying it in my daily life.", "Teacher", "Adharshila School, Palampur (HP)"),
+    ("The workshops were exceptionally insightful. The way psychological concepts were connected with real-life classroom challenges was invaluable for both faculty and students.", "Faculty", "Sri Guru Granth Sahib World University, Punjab"),
+]
+
+CTA = {
+    "title": "Care For Your People. Transformation For Your Institution.",
+    "text": "Reach out to bring counselling, career guidance, and well-being programs to your school or organisation.",
+}
+
+# ---------------------------------------------------------------- About
+ABOUT = {
+    "headline": "Vishakha Foundation (Shaping Young Minds Together) is a firm that assist you in determining your life's purpose, your potential and the areas in which you may excel.",
+    "body": "Our company collaborates with central government schools, including Jawahar Navodaya Vidyalayas, to promote holistic student development. We focus on academics along with mental health, resilience, and emotional well-being. Our programs integrate skill-building, personality growth, and psychological support, preparing students for both academic success and life challenges. By working with schools, teachers, and parents, we deliver sustainable solutions that nurture confidence, reduce stress, and foster positive coping skills. In alignment with NEP 2020, we emphasize experiential learning, life skills, and inclusive practices to build future-ready individuals empowered to lead with clarity, balance, and purpose.",
+    "vision": "To provide mental health resources, career guidance, and emotional support that empower students, staff, and faculty to thrive. We aim to build resilience, self-awareness, and confidence that help individuals navigate life's challenges. Our focus is on creating a safe and inclusive environment where growth, learning, and well-being go hand in hand.",
+    "mission": "To transform educational institutions into nurturing spaces that value holistic well-being alongside academic excellence. We aim to build environments where mental health is supported, emotional strength is cultivated, and every individual's potential is celebrated. By fostering empathy and inclusivity, we prepare students to lead purposeful, resilient, and fulfilling lives. Ultimately, we aspire to shape not only successful learners but also compassionate global citizens.",
+}
+
+# ---------------------------------------------------------------- Services
+PROGRAMS = [
+    ("academic-reinforcement.jpg", "Academic Reinforcement Program",
+     "Aptitude testing for students, teachers, and staff. These assessments help identify strengths, interests, and areas of growth, enabling informed career choices and professional development."),
+    ("quality-assessment.jpg", "Quality Assessment Program",
+     "A framework to identify teaching needs, map training requirements, and measure and monitor the learning process to create the apt learning environment in schools."),
+    ("psychometric-assessment.jpg", "Psychometric Assessment Program",
+     "We conduct various psychological tests to create a detailed profile of an individual's personality, emotions, behaviour and thinking patterns for better understanding and behavioural change."),
+    ("spiritual-well-being.jpg", "Spiritual Well-Being",
+     "Helping individuals cultivate inner peace, balance, and a deeper sense of purpose. Through guided practices and reflections, participants learn to manage stress, build resilience, and enhance overall mental and emotional harmony."),
+    ("personality-development.jpg", "Personality Development Program",
+     "Designed to enhance confidence, refine communication, develop a positive mindset, and strengthen interpersonal skills, helping individuals excel in both personal and professional life."),
+    ("theatre-in-education.jpg", "Theatre in Education",
+     "Using drama and role-play as powerful tools for learning. This approach helps students build creativity, confidence, and life skills through experiential learning."),
+]
+
+SESSIONS = [  # title, duration, description, checklist, featured
+    ("Voice Call Session", "45 minutes",
+     "A one-to-one conversation with a counsellor over a voice call. Suited to those who prefer to talk without being on camera.",
+     ["One-to-one with a qualified counsellor", "No camera required", "Scheduled at a time that suits you", "Confidential"], False),
+    ("Video Call Session", "45 minutes",
+     "A face-to-face session over secure video, closest to an in-person consultation.",
+     ["One-to-one with a qualified counsellor", "Face-to-face over secure video", "Scheduled at a time that suits you", "Confidential"], True),
+    ("Session Package", "4 sessions",
+     "A block of sessions with the same counsellor, for work that benefits from continuity.",
+     ["Same counsellor throughout", "Voice or video, your choice each time", "Valid for 90 days", "Confidential"], False),
+]
+
+SERVICES_WHY = ("Over the years, our organization has built a proven track record of delivering impactful programs that support both academic and emotional development in students. We have successfully partnered with central government schools, including Jawahar Navodaya Vidyalayas, to implement structured counseling initiatives, career guidance sessions, and teacher training programs. Our work reflects a strong commitment to creating meaningful change, with measurable improvements in student engagement, resilience, and overall well-being. By combining research-based strategies with practical implementation, we have earned the trust of schools, educators, and stakeholders alike, establishing ourselves as a reliable partner in nurturing future-ready learners.")
+
+# ---------------------------------------------------------------- Team
+TEAM_INTRO = ("Our core team consists of skilled professionals with expertise in counseling, training, and career guidance. "
+              "Each member brings unique strengths that contribute to building impactful programs for students and institutions. "
+              "We emphasize collaboration, innovation, and empathy to ensure meaningful outcomes. With experience in mental health, "
+              "education, and development, our team remains dedicated to fostering growth and resilience.")
+
+PLACEHOLDER_SUMMARY = "A one-line introduction to this expert will appear here."
+PLACEHOLDER_ABOUT = [
+    "A short introduction to this expert will appear here. Add a few warm, plain-language sentences about how they work and who they help.",
+    "A second paragraph can describe their approach, the settings they have worked in, and what clients can expect from a session.",
+]
+
+KHYATI_ABOUT = [
+    "Khyati Nayak is a Psychologist and Co-Founder of Vishakha Foundation, with over 7 years of experience in psychological counselling, student support, and career guidance. She has conducted <strong>2,500+ individual counselling sessions</strong>, supporting students and individuals in navigating emotional, personal, academic, and career-related challenges.",
+    "Her work also includes conducting <strong>workshops and awareness programmes for students and parents</strong>, focusing on emotional well-being, self-awareness, resilience, personal growth, and informed decision-making.",
+    "With a strong foundation in Psychology and experience in career counselling, psychometric assessment, and student development, she combines psychological understanding with practical, personalised guidance. Her approach is empathetic, non-judgmental, and focused on helping individuals understand themselves, build confidence, and recognise their potential.",
+    "As Co-Founder of Vishakha Foundation, she is committed to making mental health support more accessible and meaningful while creating a safe space where individuals can seek guidance, develop resilience, and move towards healthier and more fulfilling lives.",
+]
+
+NAVEEN_ABOUT = [
+    "Naveen Kumar Mandhotra is a Member of the American Psychological Association (APA) and has received professional training in Cognitive Behaviour Therapy (CBT) from the Beck Institute, Philadelphia, USA. He is also an Internationally Certified Practitioner in De-addiction under the Colombo Plan and a Resource Person for the Nasha Mukt Bharat Abhiyan, Government of India.",
+    "His areas of expertise include individual counselling, emotional regulation, anxiety and depression, personality assessment, relationship concerns, academic and behavioural issues, motivation, resilience, personal growth, and workplace well-being.",
+    "Mr. Naveen has delivered 1,500+ workshops, training programmes, and awareness sessions and facilitated 3,000+ individual counselling sessions. He has worked with leading organisations including Johnson & Johnson, P&G, Colgate, Luminous, and Schneider Electric, etc., delivering programmes on mental health, emotional intelligence, stress management, personal development, communication, and employee well-being.",
+    "As a Keynote Speaker and Resource Person, he has addressed professional and educational audiences on mental health, emotional intelligence, digital well-being, resilience, personal growth, and workplace well-being.",
+    "Through Vishakha Foundation, Naveen works towards making psychological care and well-being accessible, practical, evidence-informed, and relevant to individuals, educational institutions, workplaces, and communities.",
+]
+
+# Order = "Featured" order on /team. photo=None shows a placeholder avatar.
+EXPERTS = [
+    dict(slug="khyati-nayak", name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
+         summary="7+ years of experience · 2,500+ counselling sessions", sessions="2,500+ counselling sessions",
+         about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
+         chips=["7+ years of experience", "2,500+ counselling sessions"]),
+    dict(slug="naveen-mandhotra", name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
+         summary="12+ years of experience · 1,500+ workshops & trainings · 3,000+ counselling sessions", sessions="3,000+ counselling sessions",
+         about=NAVEEN_ABOUT, story_role="Co-Founder & Consultant Psychologist",
+         chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"]),
+    dict(slug="dr-thirumangal", name="Dr. Thirumangal", role="De-Addiction Expert", photo=True),
+    dict(slug="deshbandhu-dadhich", name="Deshbandhu Dadhich", role="Educationist & Shiksha Bharati Puruskar Awardee", photo=True),
+    dict(slug="swati-sharma", name="Swati Sharma", role="Clinical Psychologist", photo=True),
+    dict(slug="neete-dave", name="Neete Dave", role="Academic Advisor", photo=True),
+    dict(slug="sargam-mittal", name="Sargam Mittal", role="Clinical Psychologist", photo=True),
+    dict(slug="walter-peter", name="Walter Peter", role="Expressive Art Therapist", photo=True),
+    dict(slug="preeti-mehrotra", name="Preeti Mehrotra", role="Career & Soft Skills Strategist", photo=True),
+    dict(slug="kamlesh-pisalkar", name="Kamlesh Pisalkar", role="Clinical Psychologist", photo=True),
+    dict(slug="preet-pal", name="Preet Pal", role="Counsellor", photo=True),
+    dict(slug="kaushika-nagda", name="Kaushika Nagda", role="Pre-K Facilitator", photo=True),
+    dict(slug="devika-sharma", name="Devika Sharma", role="Counsellor", photo=True),
+    dict(slug="love", name="Love", role="Counsellor", photo=True),
+    dict(slug="bhranti-thaker", name="Bhranti Thaker", role="Content Catalyst", photo=True),
+] + [dict(slug=f"expert-{i}", name=f"Expert Name {i}", role="Role / specialisation to be added", photo=False) for i in range(1, 6)]

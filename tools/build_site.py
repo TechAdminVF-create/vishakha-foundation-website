@@ -1,0 +1,517 @@
+"""Generates every HTML page of the Vishakha Foundation static site.
+
+    python3 tools/build_site.py          # writes into ./site
+
+Shared pieces (header, footer, CTA band, icon sprite) live here once, so a
+change to e.g. the navigation is made in one place. Copy lives in content.py.
+"""
+import html, json, os, pathlib
+from content import *  # noqa: F401,F403
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "site"
+SPRITE = (pathlib.Path(__file__).parent / "icons_sprite.svg").read_text()
+E = {e["slug"]: e for e in EXPERTS}
+esc = html.escape
+
+
+def ic(name, cls="icon"):
+    return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+
+def photo(e):
+    return f"/assets/images/team/{e['slug']}.jpg" if e.get("photo") else None
+
+
+def avatar(e, cls="avatar"):
+    p = photo(e)
+    inner = f'<img src="{p}" alt="{esc(e["name"])}, {esc(e["role"])}" loading="lazy">' if p else ic("user")
+    return f'<span class="{cls}">{inner}</span>'
+
+
+def stars():
+    return ('<div class="stars"><span class="row">' + ic("star") * 5 + '</span><span>Ratings coming soon</span></div>')
+
+
+# ------------------------------------------------------------------ layout
+def header(active):
+    links = "".join(
+        f'<li><a href="{href}"{" aria-current=page" if href == active else ""}>{label}</a></li>' for label, href in NAV)
+    mlinks = "".join(f'<a href="{href}">{label}</a>' for label, href in NAV)
+    return f"""
+<header class="site-header" data-header>
+  <nav class="container nav" aria-label="Primary">
+    <a class="brand" href="/"><img src="/assets/images/brand/logo.png" alt="" width="76" height="76"><span>{SITE['name']}</span></a>
+    <ul class="nav-links">{links}</ul>
+    <div class="nav-actions">
+      <a class="btn btn-lime btn-sm" href="/book">Book a Session</a>
+      <a class="btn btn-teal btn-sm" href="/contact">Get In Touch</a>
+    </div>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">{ic("menu")}</button>
+  </nav>
+  <div class="mobile-menu">{mlinks}<div class="btns"><a class="btn btn-lime" href="/book">Book a Session</a><a class="btn btn-teal" href="/contact">Get In Touch</a></div></div>
+</header>"""
+
+
+def contact_items(with_site=True):
+    out = [f'<a href="tel:{tel}">{ic("phone")}{label}</a>' for label, tel in SITE["phones"]]
+    out.append(f'<a href="mailto:{SITE["email"]}">{ic("mail")}{SITE["email"]}</a>')
+    if with_site:
+        out.append(f'<span>{ic("globe")}{SITE["website"]}</span>')
+    return out
+
+
+def cta_band():
+    items = contact_items()
+    return f"""
+<section class="cta teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container reveal">
+    <h2>{CTA['title']}</h2>
+    <p>{CTA['text']}</p>
+    <div class="contact-inline">{''.join(items)}</div>
+    <a class="btn btn-lime" href="/contact">Get In Touch {ic("arrow-right")}</a>
+  </div>
+</section>"""
+
+
+def footer():
+    phones = "".join(f'<a href="tel:{tel}">{ic("phone")}{label}</a>' for label, tel in SITE["phones"])
+    links = "".join(f'<a href="{href}">{label}</a>' for label, href in NAV)
+    return f"""
+<footer class="site-footer">
+  <div class="container footer-top">
+    <div>
+      <div class="footer-brand"><img src="/assets/images/brand/logo.png" alt="{SITE['name']}" width="46" height="46">{SITE['name']}</div>
+      <p class="footer-tag">{SITE['tagline']}</p>
+      <nav class="footer-links" aria-label="Footer">{links}</nav>
+    </div>
+    <div class="footer-contact">
+      <a href="mailto:{SITE['email']}">{ic("mail")}{SITE['email']}</a>
+      {phones}
+    </div>
+  </div>
+  <div class="footer-bottom"><div class="container">&copy; {SITE['year']} {SITE['name']}. All rights reserved.</div></div>
+</footer>"""
+
+
+def page(path, title, body, active=None, scripts=(), extra_head=""):
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(SITE['description'])}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(SITE['description'])}">
+<meta property="og:image" content="/assets/images/hero/hero-workshop.jpg">
+<meta name="theme-color" content="#065b5e">
+<link rel="icon" href="/assets/images/brand/logo.png">
+<link rel="preload" href="/assets/fonts/OpenSans-Variable.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/css/styles.css">
+<noscript><style>.splash{{display:none}}.reveal{{opacity:1;transform:none}}</style></noscript>{extra_head}
+</head>
+<body data-forms="{SITE['forms']}">
+{SPRITE}
+<div class="splash" aria-hidden="true"><img src="/assets/images/brand/logo.png" alt=""></div>
+{header(active)}
+<main id="main">
+{body}
+</main>
+{footer()}
+<script src="/assets/js/main.js" defer></script>
+{''.join(f'<script src="{s}" defer></script>' for s in scripts)}
+</body>
+</html>
+"""
+    dest = OUT / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(doc)
+
+
+def page_hero(title, text=None, eyebrow=SITE["name"], cls=""):
+    p = f"<p>{text}</p>" if text else ""
+    return f"""
+<section class="page-hero teal-surface {cls}">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1>{p}</div>
+</section>"""
+
+
+def section_head(eyebrow, title, lead=None):
+    lead_html = f'<p class="lead">{lead}</p>' if lead else ""
+    eb = f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ""
+    return f'<div class="section-head reveal">{eb}<h2>{title}</h2><span class="bar"></span>{lead_html}</div>'
+
+
+def values_grid():
+    cards = "".join(f"""
+      <li><button class="value-card" type="button" aria-pressed="false" aria-label="{t}: {esc(d)}">
+        <span class="value-inner">
+          <span class="value-face value-front"><span class="blob">{ic(i)}</span><span class="value-title">{t}</span>
+            <span class="value-hint">{ic("rotate-ccw")}Tap to explore</span></span>
+          <span class="value-face value-back"><span class="value-title">{t}</span><p>{d}</p></span>
+        </span></button></li>""" for i, t, d in VALUES)
+    return f"""
+<section class="section section-soft">
+  <div class="container">{section_head("What Matters To Us", "Our Core Values")}
+    <ul class="values reveal">{cards}</ul>
+  </div>
+</section>"""
+
+
+# ------------------------------------------------------------------ pages
+def build_home():
+    why = "".join(f'<li class="feature-card"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>' for i, t, d in WHY_US)
+    top = max(v for _, v, _ in STATS)
+    stats = "".join(f"""
+      <li class="stat" data-stat data-value="{v}" data-ratio="{v / top:.3f}">
+        <div class="stat-ring">
+          <svg class="ring" viewBox="0 0 146 146" aria-hidden="true"><circle class="track" cx="73" cy="73" r="64" fill="none" stroke-width="10"/>
+          <circle class="progress" cx="73" cy="73" r="64" fill="none" stroke-width="10" stroke-dasharray="402" stroke-dashoffset="402"/></svg>
+          <span class="stat-num">{v:,}+</span><span class="stat-badge">{ic(i)}</span>
+        </div><p>{label}</p></li>""" for i, v, label in STATS)
+    founders = [e for e in EXPERTS if e.get("founder")]
+    fcards = "".join(f"""
+      <li><button class="founder-card" type="button" data-modal="story-{e['slug']}">
+        <span class="founder-photo"><img src="{photo(e)}" alt="{e['name']}, {e['role']}"></span>
+        <span class="name">{e['name']}</span><span class="role">{e['role']}</span>
+        <span class="story-btn">{ic("wand-sparkles")}Read their story</span></button></li>""" for e in founders)
+    modals = "".join(f"""
+<div class="modal" id="story-{e['slug']}" role="dialog" aria-modal="true" aria-label="{e['name']} profile">
+  <div class="modal-dialog">
+    <button class="modal-close" type="button" aria-label="Close">{ic("x")}</button>
+    <div class="modal-media teal-surface"><img src="{photo(e)}" alt="{e['name']}, {e['role']}"></div>
+    <div class="modal-body">
+      <h3>{e['name']}</h3><p class="modal-sub">{e['story_role']}</p>
+      <ul class="chips">{''.join(f'<li class="chip">{c}</li>' for c in e['chips'])}</ul>
+      {''.join(f'<p>{p}</p>' for p in e['about'])}
+    </div>
+  </div>
+</div>""" for e in founders)
+    team = "".join(f'<li><div class="blob-photo"><img src="{photo(E[s])}" alt="{E[s]["name"]}, {E[s]["role"]}" loading="lazy"></div>'
+                   f'<p class="name">{E[s]["name"]}</p><p class="role">{E[s]["role"]}</p></li>' for s in HOME_TEAM)
+    logos = "".join(f'<li class="logo-card"><img src="/assets/images/affiliations/{f}" alt="{a}"></li>' for f, a, _ in AFFILIATIONS)
+    logos_dup = logos.replace('<li class="logo-card">', '<li class="logo-card" aria-hidden="true">').replace(' alt="', ' alt="" data-alt="')
+    quotes = "".join(f"""
+      <figure class="quote-card">{ic("quote")}<blockquote>&ldquo;{q}&rdquo;</blockquote>
+        <figcaption class="who">{n}<span class="org">{o}</span></figcaption></figure>""" for q, n, o in TESTIMONIALS)
+    body = f"""
+<section class="hero">
+  <img class="hero-bg" src="/assets/images/hero/hero-workshop.jpg" alt="">
+  <div class="hero-panel"><span class="glow"></span><span class="glow g2"></span></div>
+  <div class="container hero-content">
+    <h1>{HERO['title']}</h1>
+    <p>{HERO['text']}</p>
+    <div class="hero-actions"><a class="btn btn-lime" href="/book">Book a Session {ic("arrow-right")}</a><a class="btn btn-outline-light" href="/contact">Get In Touch</a></div>
+  </div>
+</section>
+
+<section class="video-section">
+  <div class="container">
+    {section_head(None, "Live, Laugh, Love")}
+    <div class="player reveal" data-player>
+      <video preload="metadata" playsinline aria-label="Vishakha Foundation demo video">
+        <source src="/assets/videos/demo.mp4" type="video/mp4">
+        <source src="https://vishakha-foundation.netlify.app/videos/demo.mp4" type="video/mp4">
+      </video>
+      <button class="player-big" type="button" aria-label="Play video">{ic("play")}</button>
+      <div class="player-bar">
+        <input class="player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+        <div class="player-controls">
+          <button type="button" data-play aria-label="Play">{ic("play")}</button>
+          <button type="button" data-back aria-label="Back 10 seconds">{ic("rotate-ccw")}</button>
+          <button type="button" data-fwd aria-label="Forward 10 seconds">{ic("rotate-cw")}</button>
+          <span class="player-time">0:00 / 0:00</span><span class="player-spacer"></span>
+          <button type="button" data-mute aria-label="Mute">{ic("volume")}</button>
+          <input class="player-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          <button type="button" data-fs aria-label="Toggle fullscreen">{ic("maximize")}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">{section_head("Why Us", "Why Choose Us?", "Here's what you can expect when you work with Vishakha Foundation.")}
+    <ul class="grid-4 reveal">{why}</ul>
+  </div>
+</section>
+{values_grid()}
+<section class="section teal-surface dark">
+  <div class="container" style="position:relative">{section_head("By The Numbers", "Our Success Record")}
+    <ul class="stats">{stats}</ul>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">{section_head("The People", "Advisory Panel &amp; Team")}
+    <ul class="founders reveal">{fcards}</ul>
+    <div class="subhead reveal"><h3>Our Team</h3><span class="bar"></span></div>
+    <ul class="team-row reveal">{team}</ul>
+    <div class="center-cta"><a class="btn btn-teal btn-lg" href="/team">View All {ic("arrow-right")}</a></div>
+  </div>
+</section>
+{modals}
+<section class="section">
+  <div class="container">{section_head("Recognised &amp; Certified", "Our Affiliations &amp; Certifications", "Recognised and certified by the bodies that set the standard for our field.")}
+    <div class="marquee reveal"><ul class="marquee-track">{logos}{logos_dup}</ul></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">{section_head("Kind Words", "You'll Love Working With Us", "Just ask the schools and institutions we've partnered with.")}
+    <div class="quotes reveal">{quotes}</div>
+  </div>
+</section>
+{cta_band()}"""
+    page("index.html", f"{SITE['name']} — {SITE['tagline']}", body, active="/")
+
+
+def build_about():
+    logos = "".join(f'<li><div class="logo-card"><img src="/assets/images/affiliations/{f}" alt="{a}"></div><span>{s}</span></li>' for f, a, s in AFFILIATIONS)
+    body = f"""{page_hero("About Us", cls="compact")}
+<section class="section">
+  <div class="container about-intro">
+    <div class="about-photo reveal"><img src="/assets/images/about/about-classroom.jpg" alt="Students and facilitators in a Vishakha Foundation session"></div>
+    <div class="reveal"><p class="eyebrow">About Us</p><h2>{ABOUT['headline']}</h2><p>{ABOUT['body']}</p></div>
+  </div>
+</section>
+<section class="section teal-surface dark">
+  <span class="glow" style="left:-80px;top:40%"></span>
+  <div class="container" style="position:relative">{section_head("Where We're Headed", "Our Vision &amp; Mission")}
+    <ul class="vm-list reveal">
+      <li class="vm-row"><span class="vm-blob">{ic("eye")}</span><div class="vm-text"><h3>Vision</h3><p>{ABOUT['vision']}</p></div></li>
+      <li class="vm-row"><span class="vm-blob b2">{ic("target")}</span><div class="vm-text"><h3>Mission</h3><p>{ABOUT['mission']}</p></div></li>
+    </ul>
+  </div>
+</section>
+{values_grid()}
+<section class="section">
+  <div class="container">{section_head("Recognised &amp; Certified", "Our Affiliations &amp; Certifications", "Recognised and certified by the bodies that set the standard for our field.")}
+    <ul class="logo-grid reveal">{logos}</ul>
+  </div>
+</section>"""
+    page("about/index.html", "About Us — Vishakha Foundation", body, active="/about")
+
+
+def build_services():
+    progs = "".join(f"""
+    <li class="program reveal"><div class="program-media"><div class="blob-photo"><img src="/assets/images/services/{img}" alt="" loading="lazy"></div></div>
+      <div><h2>{t}</h2><p>{d}</p></div></li>""" for img, t, d in PROGRAMS)
+    cards = ""
+    for t, dur, d, checks, feat in SESSIONS:
+        badge = '<span class="badge">Most chosen</span>' if feat else ""
+        btn = "btn-lime" if feat else "btn-outline"
+        lis = "".join(f"<li>{ic('check')}<span>{c}</span></li>" for c in checks)
+        cards += f"""
+      <li class="price-card{' featured' if feat else ''}">{badge}<h3>{t}</h3><p class="dur">{dur}</p>
+        <span class="price-dash" aria-label="Price not listed"></span><p class="price-note">Pricing on request</p>
+        <p class="desc">{d}</p><ul class="checks">{lis}</ul><a class="btn {btn}" href="/book">Book a session</a></li>"""
+    pills = "".join(f'<li><span class="icon-tile">{ic(i)}</span>{t}</li>' for i, t, _ in WHY_US)
+    body = f"""{page_hero("Our Programs", "Structured programs for schools and organisations, plus individual counselling sessions — explore what's available and how to get started.")}
+<section class="section"><div class="container"><ul class="programs">{progs}</ul></div></section>
+<section class="section section-soft">
+  <div class="container">{section_head("One-To-One", "Individual Sessions", "Prefer a one-to-one conversation? Choose the format that suits you.")}
+    <ul class="pricing reveal">{cards}</ul>
+    <p class="notice">Sessions are not an emergency service. If you or someone you know needs immediate support, contact Tele-MANAS on <a href="tel:14416">14416</a> (toll-free, 24×7) or the nearest hospital.</p>
+  </div>
+</section>
+<section class="proposal teal-surface">
+  <div class="container reveal"><h2>Programs for schools and institutions</h2><span class="bar"></span>
+    <p>Our programs are delivered as structured engagements with schools, colleges and organisations. Scope, duration and cost are agreed per institution.</p>
+    <a class="btn btn-lime" href="/contact">Request a proposal</a></div>
+</section>
+<section class="section">
+  <div class="container">{section_head("Why Us", "Why Choose Us")}
+    <p class="why-long reveal">{SERVICES_WHY}</p>
+    <ul class="why-pills reveal">{pills}</ul>
+  </div>
+</section>
+{cta_band()}"""
+    page("services/index.html", "Our Programs — Vishakha Foundation", body, active="/services")
+
+
+def person_fields():
+    return """
+        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="field"><label for="f-age">Age</label><input id="f-age" name="age" type="number" min="1" max="120"></div>
+        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation"></div>
+        <div class="field full"><label for="f-gender">Gender</label><select id="f-gender" name="gender"><option value="" disabled selected>Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>"""
+
+
+def build_contact():
+    items = "".join(f"<li>{i}</li>" for i in contact_items())
+    body = f"""{page_hero("Get In Touch", "Have a question or want to bring our programs to your school or organisation? Send us a message and we'll get back to you.")}
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-info reveal"><h2>Contact Details</h2><p>Reach us directly, or use the form and we'll respond by email.</p>
+      <ul class="contact-list">{items}</ul></div>
+    <div class="form-card reveal">
+      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-mail-to="{SITE['email']}" data-mail-subject="Website enquiry">
+        <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+        <div class="form-grid">{person_fields()}
+          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send message</button></div>
+        <p class="form-status" role="status" tabindex="-1">Thank you — your message has been sent. We'll get back to you by email.</p>
+        <p class="form-email" role="status" tabindex="-1">Your email app should open with your message to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+      </form>
+    </div>
+  </div>
+</section>"""
+    page("contact/index.html", "Contact Us — Vishakha Foundation", body, active="/contact")
+
+
+def build_book():
+    data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e)) for e in EXPERTS]
+    modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
+             ("phone", "Phone Call", "Choose this if your internet is not great. Your expert talks with you one-on-one over a phone line. Confidentiality is guaranteed."),
+             ("chat", "Chat Session", "Prefer to write it out? Chat privately with your expert at a scheduled time. Confidentiality is guaranteed.")]
+    mode_html = "".join(f"""
+        <li class="mode" data-mode="{k}">
+          <div class="mode-head"><p class="mode-price">&#8377; &mdash;</p>
+            <div><h3>{t}</h3><p class="dur">Duration to be added</p><p class="desc">{d}</p></div>
+            <button class="btn btn-teal" type="button" aria-pressed="false">Select</button></div>
+          <div class="slots"><div class="dates" role="tablist" aria-label="Choose a date"></div>
+            <p class="slot-hint">Please select a date first</p><ul class="times"></ul>
+            <p class="slot-note">Time slots shown are placeholders. We'll confirm your final time by call or email.</p></div>
+        </li>""" for k, t, d in modes)
+    body = f"""{page_hero("Book Your Session", "Fix a one-on-one, confidential session with a Vishakha Foundation expert.")}
+<section class="section section-page">
+  <div class="container book-wrap">
+    <div class="book-step" data-step="choose">
+      <div class="choice-grid">
+        <button class="choice" type="button" data-go="auto"><span class="circle">{ic("heart-handshake")}</span><span class="title">Let us select the right expert</span>
+          <span class="text">Just choose your preferred time and mode, and we will assign our best available expert to you.</span><span class="go">CONTINUE</span></button>
+        <button class="choice" type="button" data-go="experts"><span class="circle">{ic("user-search")}</span><span class="title">Select your expert</span>
+          <span class="text">Choose the expert you would like to speak with and we will book the appointment for you.</span><span class="go">CONTINUE</span></button>
+      </div>
+    </div>
+    <div class="book-step" data-step="experts" hidden>
+      <button class="back-btn" type="button" data-back-to="choose">{ic("arrow-left")}Back</button>
+      <h2 class="step-title">Choose your expert</h2>
+      <ul class="pick-grid" data-pick-grid></ul>
+    </div>
+    <div class="book-step" data-step="mode" hidden>
+      <button class="back-btn" type="button" data-back-to="auto">{ic("arrow-left")}Back</button>
+      <div class="chosen-expert" data-chosen hidden></div>
+      <h2 class="step-title caps">Choose your mode of contact</h2>
+      <ul class="modes">{mode_html}</ul>
+      <div class="step-actions"><button class="btn btn-teal" type="button" data-continue disabled>Continue</button></div>
+    </div>
+    <div class="book-step" data-step="details" hidden>
+      <button class="back-btn" type="button" data-back-to="mode">{ic("arrow-left")}Back</button>
+      <div class="details-card">
+        <h2>Almost there</h2><p class="summary" data-summary></p>
+        <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-booking-form data-mail-to="{SITE['email']}" data-mail-subject="Session request">
+          <input type="hidden" name="form-name" value="booking"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+          <input type="hidden" name="expert"><input type="hidden" name="mode"><input type="hidden" name="date"><input type="hidden" name="time">
+          <div class="form-grid">{person_fields()}
+            <div class="field full"><label for="f-note">Anything you'd like your expert to know? (optional)</label><textarea id="f-note" name="message"></textarea></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Request this session</button></div>
+          <p class="form-email" role="status" tabindex="-1">Your email app should open with your session request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        </form>
+      </div>
+    </div>
+    <div class="book-step" data-step="done" hidden>
+      <div class="details-card done-card"><span class="circle">{ic("check")}</span><h2>Request received</h2>
+        <p>Thank you. We'll confirm your session time by call or email.</p>
+        <p><a class="btn btn-teal" href="/">Back to home</a></p></div>
+    </div>
+  </div>
+</section>"""
+    head = f"\n<script>window.VF_EXPERTS = {json.dumps(data)};</script>"
+    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head)
+
+
+def expert_card(e, order):
+    facts = []
+    if e.get("sessions"):
+        facts.append(f"<li>{ic('messages')}{e['sessions']}</li>")
+    facts += [f"<li>{ic('calendar')}Next available: To be added</li>", f"<li>{ic('clock')}Schedule to be added</li>"]
+    return f"""
+      <li class="expert-card" data-name="{esc(e['name'])}" data-role="{esc(e['role'])}" data-order="{order}"><article style="display:contents">
+        <div class="expert-main"><div class="expert-top">{avatar(e)}<div><h3>{e['name']}</h3><p class="role">{e['role']}</p>{stars()}</div></div>
+          <p class="expert-sum">{e.get('summary', PLACEHOLDER_SUMMARY)}</p><ul class="expert-facts">{''.join(facts)}</ul></div>
+        <div class="expert-actions"><a href="/team/{e['slug']}">View Profile</a><a href="/book?expert={e['slug']}">Book a Session</a></div>
+      </article></li>"""
+
+
+def build_team():
+    cards = "".join(expert_card(e, i) for i, e in enumerate(EXPERTS))
+    body = f"""{page_hero("Our Experts", TEAM_INTRO)}
+<section class="section section-page">
+  <div class="container">
+    <div class="toolbar">
+      <label class="search"><span class="sr-only">Search by expert name or specialisation</span>{ic("search")}
+        <input type="search" placeholder="Search by expert name" data-expert-search></label>
+      <div class="sort"><span>Sort by</span><button type="button" data-sort="featured" aria-pressed="true">Featured</button><button type="button" data-sort="name" aria-pressed="false">Name</button></div>
+    </div>
+    <ul class="experts" data-experts>
+      <li class="expert-card match-card"><div class="expert-main"><span class="circle">{ic("heart-handshake")}</span><h3>Don't worry!</h3>
+        <p>Not sure who to pick? We'll connect you to the best person available now.</p></div>
+        <div class="expert-actions"><a href="/book?match=auto">Book a Session</a></div></li>{cards}
+    </ul>
+    <p class="empty-state">No experts match your search.</p>
+  </div>
+</section>
+{cta_band()}"""
+    page("team/index.html", "Our Experts — Vishakha Foundation", body)
+
+
+def build_profiles():
+    for e in EXPERTS:
+        facts = []
+        if e.get("sessions"):
+            facts.append(("messages", "Experience", e["sessions"]))
+        facts += [("languages", "Languages", "Languages to be added"), ("clock", "Available on", "Schedule to be added"),
+                  ("calendar", "Next appointment", "To be added")]
+        dl = "".join(f"<div>{ic(i)}<div><dt>{t}</dt><dd>{d}</dd></div></div>" for i, t, d in facts)
+        about = "".join(f"<p>{p}</p>" for p in e.get("about", PLACEHOLDER_ABOUT))
+        similar = [x for x in EXPERTS if x["slug"] != e["slug"]][:3]
+        sim = "".join(f'<li><a href="/team/{x["slug"]}">{avatar(x)}<span><strong>{x["name"]}</strong><small>{x["role"]}</small></span></a></li>' for x in similar)
+
+        def panel(icon, title, inner):
+            return f'<section class="panel reveal"><h2><span class="tile">{ic(icon)}</span>{title}</h2>{inner}</section>'
+        body = f"""
+<section class="profile-hero teal-surface"><span class="glow"></span>
+  <div class="container"><a class="back-link" href="/team">{ic("arrow-left")}View All Experts</a></div>
+</section>
+<div class="container profile-wrap">
+  <div class="profile-card">
+    {avatar(e)}
+    <div><h1>{e['name']}</h1><p class="role">{e['role']}</p>{stars()}
+      <p class="summary">{e.get('summary', PLACEHOLDER_SUMMARY)}</p>
+      <div class="profile-actions"><a class="btn btn-teal" href="/book?expert={e['slug']}">{ic("calendar")}Book a Session</a><a class="btn btn-white" href="/contact">Message</a></div></div>
+    <dl class="facts">{dl}</dl>
+  </div>
+  <div class="profile-body">
+    <div>
+      {panel("sparkles", "Skills", '<ul class="skill-list">' + '<li>Skill to be added</li>' * 4 + '</ul>')}
+      {panel("award", "About " + e['name'], about)}
+      {panel("graduation-cap", "Education", '<ul class="dot-list"><li>Degree / qualification to be added</li><li>Certification to be added</li></ul>')}
+      {panel("briefcase", "Experience", '<ul class="dot-list"><li>Role and organisation to be added</li><li>Role and organisation to be added</li></ul>')}
+      {panel("message-square", "Reviews", '<ul class="reviews"><li><p>&ldquo;A client review will appear here once reviews are collected.&rdquo;</p><p class="by">Client name</p></li><li><p>&ldquo;Another client review will appear here.&rdquo;</p><p class="by">Client name</p></li></ul>')}
+    </div>
+    <aside class="panel similar"><h2>Similar Experts</h2><ul>{sim}</ul></aside>
+  </div>
+</div>"""
+        page(f"team/{e['slug']}/index.html", f"{e['name']} — Vishakha Foundation", body)
+
+
+def build_404():
+    body = f"""{page_hero("Page not found", "The page you're looking for doesn't exist or has moved.")}
+<section class="section"><div class="container" style="text-align:center"><a class="btn btn-teal btn-lg" href="/">Back to home</a></div></section>"""
+    page("404.html", "Page not found — Vishakha Foundation", body)
+
+
+if __name__ == "__main__":
+    for fn in (build_home, build_about, build_services, build_contact, build_book, build_team, build_profiles, build_404):
+        fn()
+    (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
+    print("Built", sum(1 for _ in OUT.rglob("*.html")), "pages into", OUT)

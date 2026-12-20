@@ -1,0 +1,162 @@
+/* Vishakha Foundation — shared site behaviour (no dependencies). */
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* Splash screen: fade out once the page has loaded. */
+  function hideSplash() { setTimeout(function () { document.body.classList.add("is-loaded"); }, 350); }
+  if (document.readyState === "complete") hideSplash(); else window.addEventListener("load", hideSplash);
+  setTimeout(function () { document.body.classList.add("is-loaded"); }, 2500); // safety net
+
+  /* Header: solid background after scrolling. */
+  var header = $("[data-header]");
+  function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 40); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* Mobile menu. */
+  var toggle = $(".nav-toggle"), menu = $(".mobile-menu");
+  if (toggle && menu) {
+    toggle.addEventListener("click", function () {
+      var open = menu.classList.toggle("is-open");
+      header.classList.toggle("menu-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  /* Reveal-on-scroll + counters. */
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("is-visible");
+      if (e.target.hasAttribute("data-stat")) runStat(e.target);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 }) : null;
+  $$(".reveal, [data-stat]").forEach(function (el) { if (io) io.observe(el); else { el.classList.add("is-visible"); if (el.hasAttribute("data-stat")) runStat(el); } });
+
+  function runStat(el) {
+    var target = +el.getAttribute("data-value"), ratio = +el.getAttribute("data-ratio");
+    var num = $(".stat-num", el), ring = $(".progress", el);
+    var c = 2 * Math.PI * 64; ring.style.strokeDasharray = c; ring.style.strokeDashoffset = c;
+    requestAnimationFrame(function () { ring.style.strokeDashoffset = c * (1 - ratio); });
+    var start = null, dur = 1800;
+    function tick(t) {
+      if (!start) start = t;
+      var p = Math.min(1, (t - start) / dur), eased = 1 - Math.pow(1 - p, 3);
+      num.textContent = Math.round(target * eased).toLocaleString("en-IN") + "+";
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* Core value flip cards. */
+  $$(".value-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+      card.setAttribute("aria-pressed", card.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+
+  /* Founder story modals. */
+  var lastFocus = null;
+  function openModal(id) {
+    var m = document.getElementById(id); if (!m) return;
+    lastFocus = document.activeElement; m.classList.add("is-open"); document.body.style.overflow = "hidden";
+    var c = $(".modal-close", m); if (c) c.focus();
+  }
+  function closeModal(m) { m.classList.remove("is-open"); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+  $$("[data-modal]").forEach(function (b) { b.addEventListener("click", function () { openModal(b.getAttribute("data-modal")); }); });
+  $$(".modal").forEach(function (m) {
+    m.addEventListener("click", function (e) { if (e.target === m || e.target.closest(".modal-close")) closeModal(m); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") $$(".modal.is-open").forEach(closeModal); });
+
+  /* Custom video player. */
+  $$("[data-player]").forEach(function (p) {
+    var v = $("video", p), big = $(".player-big", p), play = $("[data-play]", p), seek = $(".player-seek", p),
+        time = $(".player-time", p), mute = $("[data-mute]", p), vol = $(".player-volume", p), fs = $("[data-fs]", p);
+    function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    function icon(btn, name) { $("use", btn).setAttribute("href", "#i-" + name); }
+    function sync() {
+      var d = v.duration || 0, pc = d ? (v.currentTime / d) * 100 : 0;
+      seek.value = pc; seek.style.setProperty("--p", pc + "%"); time.textContent = fmt(v.currentTime) + " / " + fmt(d);
+    }
+    function toggle() { if (v.paused) v.play(); else v.pause(); }
+    big.addEventListener("click", toggle); play.addEventListener("click", toggle); v.addEventListener("click", toggle);
+    v.addEventListener("play", function () { p.classList.add("is-playing"); icon(play, "pause"); });
+    v.addEventListener("pause", function () { p.classList.remove("is-playing"); icon(play, "play"); });
+    v.addEventListener("timeupdate", sync); v.addEventListener("loadedmetadata", sync);
+    seek.addEventListener("input", function () { if (v.duration) v.currentTime = (seek.value / 100) * v.duration; });
+    $("[data-back]", p).addEventListener("click", function () { v.currentTime = Math.max(0, v.currentTime - 10); });
+    $("[data-fwd]", p).addEventListener("click", function () { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); });
+    mute.addEventListener("click", function () { v.muted = !v.muted; icon(mute, v.muted ? "volume-x" : "volume"); });
+    vol.addEventListener("input", function () { v.volume = +vol.value; v.muted = v.volume === 0; vol.style.setProperty("--p", vol.value * 100 + "%"); icon(mute, v.muted ? "volume-x" : "volume"); });
+    vol.style.setProperty("--p", "100%");
+    fs.addEventListener("click", function () {
+      if (document.fullscreenElement) document.exitFullscreen(); else if (p.requestFullscreen) p.requestFullscreen();
+    });
+  });
+
+  /* Forms. <body data-forms> picks how they send (set "forms" in tools/content.py):
+     "netlify" posts to Netlify Forms; "email" (any other host, e.g. Vercel) opens the
+     visitor's email app with the message filled in. A failed Netlify post also falls back to email,
+     so a message is never reported as sent when it wasn't. */
+  var FORMS_MODE = document.body.getAttribute("data-forms") || "email";
+  var LABELS = { name: "Name", email: "Email", phone: "Phone", age: "Age", occupation: "Occupation", gender: "Gender",
+                 message: "Message", expert: "Expert", mode: "Mode", date: "Date", time: "Time" };
+  function sendByEmail(form, data) {
+    var lines = [];
+    data.forEach(function (v, k) { if (v && k !== "form-name" && k !== "bot-field") lines.push((LABELS[k] || k) + ": " + v); });
+    var href = "mailto:" + form.getAttribute("data-mail-to") + "?subject=" + encodeURIComponent(form.getAttribute("data-mail-subject") || "Website enquiry") +
+               "&body=" + encodeURIComponent(lines.join("\n"));
+    var box = $(".form-email", form);
+    if (box) { var a = $("a", box); if (a) a.href = href; box.classList.add("is-visible"); box.focus(); }
+    window.location.href = href;
+  }
+  $$("form[data-netlify-form]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var data = new FormData(form), status = $(".form-status", form), box = $(".form-email", form);
+      if (status) status.classList.remove("is-visible");
+      if (box) box.classList.remove("is-visible");
+      if (FORMS_MODE !== "netlify") { sendByEmail(form, data); return; }
+      fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() })
+        .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); })
+        .then(function () {
+          form.dispatchEvent(new CustomEvent("vf:submitted"));
+          if (status) { status.classList.add("is-visible"); status.focus(); }
+          form.reset();
+        })
+        .catch(function () { sendByEmail(form, data); });
+    });
+  });
+
+  /* Team listing: search + sort. */
+  var list = $("[data-experts]");
+  if (list) {
+    var search = $("[data-expert-search]"), empty = $(".empty-state"), sortBtns = $$("[data-sort]");
+    var cards = $$("[data-name]", list), match = $(".match-card", list);
+    function apply() {
+      var q = (search.value || "").trim().toLowerCase(), shown = 0;
+      cards.forEach(function (c) {
+        var ok = !q || c.getAttribute("data-name").toLowerCase().indexOf(q) > -1 || c.getAttribute("data-role").toLowerCase().indexOf(q) > -1;
+        c.hidden = !ok; if (ok) shown++;
+      });
+      if (empty) empty.style.display = shown ? "none" : "block";
+    }
+    search.addEventListener("input", apply);
+    sortBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        sortBtns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        var by = b.getAttribute("data-sort");
+        var sorted = cards.slice().sort(function (a, c) {
+          return by === "name" ? a.getAttribute("data-name").localeCompare(c.getAttribute("data-name"))
+                               : +a.getAttribute("data-order") - +c.getAttribute("data-order");
+        });
+        if (match) list.appendChild(match);
+        sorted.forEach(function (c) { list.appendChild(c); });
+      });
+    });
+  }
+})();

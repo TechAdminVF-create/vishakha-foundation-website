@@ -1,0 +1,78 @@
+# Vishakha Foundation website
+
+A static copy of https://vishakha-foundation.netlify.app as it stood on 20 Dec 2026. It has the same pages, URLs, text, images and look. The original is a Next.js app; this copy is plain HTML, CSS and JavaScript with no build step, set up to host on **Vercel**.
+
+## What's in the repo
+
+```
+vercel.json           Vercel settings: serve the site/ folder, no build, noindex while on staging
+site/                 the website itself (this is what gets deployed)
+  index.html          Home
+  about/  services/  contact/  book/  team/   (each has index.html)
+  team/<slug>/        20 expert profile pages
+  404.html
+  assets/css/styles.css      all styling (colours/fonts at the top)
+  assets/js/main.js          header, splash, animations, modals, video player, forms, team search
+  assets/js/book.js          the multi-step booking flow
+  assets/images/...          same folder layout as the original /images/
+  assets/fonts/              Open Sans (self-hosted, OFL licence)
+  assets/videos/             put demo.mp4 here (see below)
+  netlify.toml               only used if you ever host on Netlify instead
+tools/
+  content.py          every piece of copy (headings, bios, testimonials, experts…) and site settings
+  build_site.py       regenerates all HTML pages from content.py
+  icons_sprite.svg    Lucide icons used on the site
+SITE-STRUCTURE.md     page-by-page map of the existing site
+```
+
+## Deploy on Vercel (vercel.app address, no custom domain)
+
+1. Go to https://vercel.com/new and sign in with GitHub.
+2. Under **Import Git Repository**, pick this repo and click **Import**.
+3. Leave every setting as it is. `vercel.json` already tells Vercel to serve the `site` folder with no build step.
+4. Click **Deploy**. The site goes live at an address like `https://<project-name>.vercel.app`.
+
+After that, every push to `main` redeploys automatically, and other branches get their own preview links.
+
+If the deployed site shows a 404, open **Project → Settings → Build and Deployment**. Set **Framework Preset** to *Other*, and leave **Root Directory** empty (the repo root).
+
+### Before connecting the real domain later
+
+- Remove the `X-Robots-Tag: noindex` header block from `vercel.json`. It stops Google indexing this staging copy alongside the live site.
+- Decide how the forms should send (next section).
+
+## Forms
+
+The contact and booking forms currently send by **email**. Pressing the button opens the visitor's own email app with their message already addressed to hr@vishakhafoundation.in, and nothing is stored on a server. Netlify's form handling doesn't exist on Vercel, so this keeps working on any host. You can switch modes in `tools/content.py` (`"forms"`):
+
+- `"email"` (current): works anywhere.
+- `"netlify"`: Netlify Forms. Only use this when hosted on Netlify.
+
+A proper form backend, with submissions stored and notifications sent, is part of the planned dynamic version.
+
+## Preview locally
+
+```bash
+cd site && python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+## Edit and rebuild
+
+Change text or settings in `tools/content.py`, or shared layout in `tools/build_site.py`, then run:
+
+```bash
+python3 tools/build_site.py
+```
+
+This rewrites every `.html` file in `site/`. CSS and JS files are edited directly. Commit and push, and Vercel redeploys.
+
+## How this copy differs from the original
+
+- **Video**: `demo.mp4` couldn't be downloaded. Copy it into `site/assets/videos/demo.mp4`. Until then, the player streams it from the live Netlify site.
+- **Images**: every image was captured from the live site. Most are at their original size. The About photo is 1200×900 instead of 1248×936. The logo's transparent background was rebuilt, so swap in the original `logo.png` if you have it.
+- **Forms**: they send by email, as described above.
+- **Booking confirmation**: the original's confirmation wasn't tested, to avoid sending a fake booking.
+- **Naveen's "Read their story" pop-up**: this reuses his profile bio. Its subtitle line is assumed.
+- **Mobile layout and menu**: the original mobile view wasn't checked. This copy has its own responsive layout and a hamburger menu.
+- **Meta description**: rewritten close to the original wording.
