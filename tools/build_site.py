@@ -164,7 +164,7 @@ def section_head(eyebrow, title, lead=None):
     return f'<div class="section-head reveal">{eb}<h2>{title}</h2><span class="bar"></span>{lead_html}</div>'
 
 
-def values_grid():
+def values_grid(flush=False):
     cards = "".join(f"""
       <li><button class="value-card" type="button" aria-pressed="false" aria-label="{t}: {esc(d)}">
         <span class="value-inner">
@@ -173,7 +173,7 @@ def values_grid():
           <span class="value-face value-back"><span class="value-title">{t}</span><p>{d}</p></span>
         </span></button></li>""" for i, t, d in VALUES)
     return f"""
-<section class="section section-soft">
+<section class="section section-soft{' flush-top' if flush else ''}">
   <div class="container">{section_head("What Matters To Us", "Our Core Values")}
     <ul class="values reveal">{cards}</ul>
   </div>
@@ -289,7 +289,7 @@ def build_home():
   </div>
 </section>
 
-<section class="section glance-section">
+<section class="section flush-top">
   <div class="container">{section_head(None, GLANCE['title'], GLANCE['lead'])}
     <div class="glance reveal">
       <div class="glance-card glance-individuals">
@@ -311,7 +311,7 @@ def build_home():
     <div class="center-cta"><a class="btn btn-teal btn-lg" href="/book">Book a Session {ic("arrow-right")}</a></div>
   </div>
 </section>
-{values_grid()}
+{values_grid(flush=True)}
 <section class="section teal-surface dark">
   <div class="container" style="position:relative">{section_head("By The Numbers", "Our Success Record")}
     <ul class="stats">{stats}</ul>
@@ -331,7 +331,7 @@ def build_home():
   </div>
 </section>
 
-<section class="section">
+<section class="section flush-top">
   <div class="container">{section_head("In Their Words", "You Will Love Being With Us")}
     <div class="quotes reveal">{quotes}</div>
   </div>

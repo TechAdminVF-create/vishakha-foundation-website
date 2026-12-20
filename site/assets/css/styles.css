@@ -135,10 +135,11 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .mobile-menu { display: none; }
 
 /* ---------- Section scaffolding ---------- */
-.section { padding: 110px 0; position: relative; }
+.section { padding: 72px 0; position: relative; }
+.section.flush-top { padding-top: 24px; } /* follows a section with the same background */
 .section-soft { background: var(--bg-soft); }
 .section-page { background: var(--bg-page); }
-.section-head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+.section-head { text-align: center; max-width: 760px; margin: 0 auto 44px; }
 .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--eyebrow); margin-bottom: 10px; }
 .section-head h2, .h2 { font-size: clamp(30px, 3.6vw, 44px); }
 .bar { display: block; width: 64px; height: 6px; border-radius: 3px; background: var(--lime-600); margin: 18px auto 0; }
@@ -323,7 +324,7 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .blob-photo img { width: 100%; height: 100%; object-fit: cover; }
 .team-row .name { font-size: 17px; font-weight: 800; color: var(--ink); }
 .team-row .role { font-size: 15px; color: #4d6361; }
-.center-cta { text-align: center; margin-top: 50px; }
+.center-cta { text-align: center; margin-top: 40px; }
 .advisors { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 26px; max-width: 1104px; margin: 0 auto; text-align: center; }
 .advisors li { width: 192px; }
 .advisors .blob-photo { width: 168px; height: 168px; border-width: 5px; }
@@ -353,7 +354,6 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .cofounder-actions .btn-outline { padding: 6px 18px; font-size: 14px; font-weight: 700; }
 
 /* ---------- Services at a glance (home) ---------- */
-.glance-section { padding-top: 30px; }
 .glance { display: grid; grid-template-columns: .82fr 1.18fr; gap: 28px; }
 .glance-card { display: flex; flex-direction: column; border-radius: 24px; padding: 44px 40px 40px; min-height: 420px; }
 .glance-card h3 { font-size: clamp(28px, 2.8vw, 38px); }
@@ -421,7 +421,7 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
 .quote-card .org { display: block; font-size: 12.5px; font-weight: 400; color: #5d7270; }
 
 /* ---------- CTA band ---------- */
-.cta { color: #fff; text-align: center; padding: 110px 0 120px; border-top-left-radius: 200px; }
+.cta { color: #fff; text-align: center; padding: 90px 0 96px; border-top-left-radius: 200px; }
 .cta .container { position: relative; z-index: 1; }
 .cta h2 { color: #fff; font-size: clamp(30px, 3.6vw, 46px); max-width: 820px; margin: 0 auto; text-wrap: balance; }
 .cta p { max-width: 640px; margin: 18px auto 0; color: rgba(255, 255, 255, .9); font-size: clamp(16px, 1.3vw, 18.5px); line-height: 1.6; text-wrap: balance; }
@@ -700,7 +700,10 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
   .mobile-menu a:not(.btn) { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); font-weight: 600; }
   .mobile-menu .btns { display: grid; gap: 10px; margin-top: 18px; }
   .site-header.menu-open { background: #fff; color: var(--ink); }
-  .section { padding: 80px 0; }
+  .section { padding: 56px 0; }
+  .section.flush-top { padding-top: 16px; }
+  .section-head { margin-bottom: 34px; }
+  .cta { padding: 72px 0 80px; }
   .hero { border-bottom-right-radius: 110px; }
   .page-hero, .profile-hero { border-bottom-right-radius: 110px; }
   .cta { border-top-left-radius: 110px; }
