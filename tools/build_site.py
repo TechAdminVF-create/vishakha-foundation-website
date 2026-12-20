@@ -949,35 +949,55 @@ def build_book():
     page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True)
 
 
+def tags_for(e):
+    """Expertise-filter keys for an expert, from their expertise lines and role (see EXPERTISE_AREAS)."""
+    text = " ".join(e.get("expertise", []) + [e["role"]]).lower()
+    return [k for k, _, words in EXPERTISE_AREAS if any(w in text for w in words)]
+
+
+def expert_facts(e):
+    """The three facts shown for every expert: experience, languages, earliest available time."""
+    tba = '<span class="tba">To be added</span>'
+    langs = ", ".join(e["languages"]) if e.get("languages") else None
+    return [("briefcase", "Experience", e.get("years")), ("languages", "Languages", langs),
+            ("calendar-check", "Earliest available", e.get("next_available"))], tba
+
+
 def expert_card(e, order):
-    facts = []
-    if e.get("sessions"):
-        facts.append(f"<li>{ic('messages')}{e['sessions']}</li>")
-    facts += [f"<li>{ic('calendar')}Next available: To be added</li>", f"<li>{ic('clock')}Schedule to be added</li>"]
+    facts, tba = expert_facts(e)
+    lis = "".join(f'<li>{ic(i)}<span><b>{k}</b>{v or tba}</span></li>' for i, k, v in facts)
+    summary = " · ".join(e["expertise"][:3]) if e.get("expertise") else PLACEHOLDER_SUMMARY
+    search = " ".join([e["name"], e["role"]] + e.get("expertise", [])).lower()
     return f"""
-      <li class="expert-card" data-name="{esc(e['name'])}" data-role="{esc(e['role'])}" data-order="{order}"><article style="display:contents">
+      <li class="expert-card" data-name="{esc(e['name'])}" data-search="{esc(search)}" data-tags="{' '.join(tags_for(e))}" data-order="{order}"><article style="display:contents">
         <div class="expert-main"><div class="expert-top">{avatar(e)}<div><h3>{e['name']}</h3><p class="role">{e['role']}</p>{stars()}</div></div>
-          <p class="expert-sum">{e.get('summary', PLACEHOLDER_SUMMARY)}</p><ul class="expert-facts">{''.join(facts)}</ul></div>
+          <p class="expert-sum">{esc(summary)}</p><ul class="expert-facts">{lis}</ul></div>
         <div class="expert-actions"><a href="/team/{e['slug']}">View Profile</a><a href="/book?expert={e['slug']}">Book a Session</a></div>
       </article></li>"""
 
 
 def build_team():
     cards = "".join(expert_card(e, i) for i, e in enumerate(EXPERTS))
+    counts = {k: sum(k in tags_for(e) for e in EXPERTS) for k, _, _ in EXPERTISE_AREAS}
+    options = "".join(f'<option value="{k}">{label} ({counts[k]})</option>' for k, label, _ in EXPERTISE_AREAS if counts[k])
     body = f"""{page_hero("Our Experts", TEAM_INTRO)}
 <section class="section section-page">
   <div class="container">
     <div class="toolbar">
-      <label class="search"><span class="sr-only">Search by expert name or specialisation</span>{ic("search")}
-        <input type="search" placeholder="Search by expert name" data-expert-search></label>
-      <div class="sort"><span>Sort by</span><button type="button" data-sort="featured" aria-pressed="true">Featured</button><button type="button" data-sort="name" aria-pressed="false">Name</button></div>
+      <label class="search"><span class="sr-only">Search by name or expertise</span>{ic("search")}
+        <input type="search" placeholder="Search by name or expertise" data-expert-search></label>
+      <div class="sort">
+        <label class="expertise-pick">{ic("sparkles")}<span class="sr-only">Filter by expertise</span>
+          <select data-expertise><option value="">Expertise: all areas</option>{options}</select>{ic("chevron-down", "icon caret")}</label>
+        <button type="button" data-sort="name" aria-pressed="false">Name A–Z</button>
+      </div>
     </div>
     <ul class="experts" data-experts>
       <li class="expert-card match-card"><div class="expert-main"><span class="circle">{ic("heart-handshake")}</span><h3>Don't worry!</h3>
         <p>Not sure who to pick? We'll connect you to the best person available now.</p></div>
         <div class="expert-actions"><a href="/book?match=auto">Book a Session</a></div></li>{cards}
     </ul>
-    <p class="empty-state">No experts match your search.</p>
+    <p class="empty-state">No experts match your search. Try another area, or <a href="/book?match=auto">let us match you</a>.</p>
   </div>
 </section>
 {cta_band()}"""
@@ -986,18 +1006,23 @@ def build_team():
 
 def build_profiles():
     for e in EXPERTS:
-        facts = []
-        if e.get("sessions"):
-            facts.append(("messages", "Experience", e["sessions"]))
-        facts += [("languages", "Languages", "Languages to be added"), ("clock", "Available on", "Schedule to be added"),
-                  ("calendar", "Next appointment", "To be added")]
-        dl = "".join(f"<div>{ic(i)}<div><dt>{t}</dt><dd>{d}</dd></div></div>" for i, t, d in facts)
+        facts, tba = expert_facts(e)
+        dl = "".join(f"<div>{ic(i)}<div><dt>{k}</dt><dd>{v or tba}</dd></div></div>" for i, k, v in facts)
         about = "".join(f"<p>{p}</p>" for p in e.get("about", PLACEHOLDER_ABOUT))
-        similar = [x for x in EXPERTS if x["slug"] != e["slug"]][:3]
+        mine = set(tags_for(e))
+        others = [x for x in EXPERTS if x["slug"] != e["slug"]]
+        similar = sorted(others, key=lambda x: -len(mine & set(tags_for(x))))[:3]  # stable: ties keep the page order
         sim = "".join(f'<li><a href="/team/{x["slug"]}">{avatar(x)}<span><strong>{x["name"]}</strong><small>{x["role"]}</small></span></a></li>' for x in similar)
+        first = e["name"].replace("Dr. ", "").split()[0]
+        expertise = ('<ul class="skill-list">' + "".join(f"<li>{esc(x)}</li>" for x in e["expertise"]) + "</ul>"
+                     if e.get("expertise") else '<ul class="skill-list"><li class="tba">To be added</li></ul>')
+        education = ('<ul class="dot-list">' + "".join(f"<li>{esc(x)}</li>" for x in e["education"]) + "</ul>"
+                     if e.get("education") else '<ul class="dot-list"><li class="tba">To be added</li></ul>')
+        approaches = ('<ul class="skill-list">' + "".join(f"<li>{esc(x)}</li>" for x in e["approaches"]) + "</ul>") if e.get("approaches") else ""
 
         def panel(icon, title, inner):
             return f'<section class="panel reveal"><h2><span class="tile">{ic(icon)}</span>{title}</h2>{inner}</section>'
+        summary = " · ".join(e["expertise"][:3]) if e.get("expertise") else PLACEHOLDER_SUMMARY
         body = f"""
 <section class="profile-hero teal-surface"><span class="glow"></span>
   <div class="container"><a class="back-link" href="/team">{ic("arrow-left")}View All Experts</a></div>
@@ -1006,17 +1031,16 @@ def build_profiles():
   <div class="profile-card">
     {avatar(e)}
     <div><h1>{e['name']}</h1><p class="role">{e['role']}</p>{stars()}
-      <p class="summary">{e.get('summary', PLACEHOLDER_SUMMARY)}</p>
-      <div class="profile-actions"><a class="btn btn-teal" href="/book?expert={e['slug']}">{ic("calendar")}Book a Session</a><a class="btn btn-white" href="/contact">Message</a></div></div>
+      <p class="summary">{esc(summary)}</p>
+      <div class="profile-actions"><a class="btn btn-teal" href="/book?expert={e['slug']}">{ic("calendar")}Book a Session</a></div></div>
     <dl class="facts">{dl}</dl>
   </div>
   <div class="profile-body">
     <div>
-      {panel("sparkles", "Skills", '<ul class="skill-list">' + '<li>Skill to be added</li>' * 4 + '</ul>')}
-      {panel("award", "About " + e['name'], about)}
-      {panel("graduation-cap", "Education", '<ul class="dot-list"><li>Degree / qualification to be added</li><li>Certification to be added</li></ul>')}
-      {panel("briefcase", "Experience", '<ul class="dot-list"><li>Role and organisation to be added</li><li>Role and organisation to be added</li></ul>')}
-      {panel("message-square", "Reviews", '<ul class="reviews"><li><p>&ldquo;A client review will appear here once reviews are collected.&rdquo;</p><p class="by">Client name</p></li><li><p>&ldquo;Another client review will appear here.&rdquo;</p><p class="by">Client name</p></li></ul>')}
+      {panel("sparkles", "Areas of Expertise", expertise)}
+      {panel("award", "About " + first, about)}
+      {panel("heart-handshake", "Therapies &amp; Approaches", approaches) if approaches else ""}
+      {panel("graduation-cap", "Education &amp; Training", education)}
     </div>
     <aside class="panel similar"><h2>Similar Experts</h2><ul>{sim}</ul></aside>
   </div>

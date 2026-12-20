@@ -220,31 +220,32 @@
     });
   });
 
-  /* Team listing: search + sort. */
+  /* Team listing: search (name, role or expertise), Expertise filter, and Name A–Z sort. */
   var list = $("[data-experts]");
   if (list) {
-    var search = $("[data-expert-search]"), empty = $(".empty-state"), sortBtns = $$("[data-sort]");
+    var search = $("[data-expert-search]"), pick = $("[data-expertise]"), empty = $(".empty-state"), nameBtn = $("[data-sort=name]");
     var cards = $$("[data-name]", list), match = $(".match-card", list);
     function apply() {
-      var q = (search.value || "").trim().toLowerCase(), shown = 0;
+      var q = (search.value || "").trim().toLowerCase(), area = pick ? pick.value : "", shown = 0;
       cards.forEach(function (c) {
-        var ok = !q || c.getAttribute("data-name").toLowerCase().indexOf(q) > -1 || c.getAttribute("data-role").toLowerCase().indexOf(q) > -1;
+        var ok = (!q || c.getAttribute("data-search").indexOf(q) > -1) &&
+                 (!area || (" " + c.getAttribute("data-tags") + " ").indexOf(" " + area + " ") > -1);
         c.hidden = !ok; if (ok) shown++;
       });
+      if (pick) pick.parentNode.classList.toggle("is-active", !!area);
       if (empty) empty.style.display = shown ? "none" : "block";
     }
     search.addEventListener("input", apply);
-    sortBtns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        sortBtns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-        var by = b.getAttribute("data-sort");
-        var sorted = cards.slice().sort(function (a, c) {
-          return by === "name" ? a.getAttribute("data-name").localeCompare(c.getAttribute("data-name"))
-                               : +a.getAttribute("data-order") - +c.getAttribute("data-order");
-        });
-        if (match) list.appendChild(match);
-        sorted.forEach(function (c) { list.appendChild(c); });
+    if (pick) pick.addEventListener("change", apply);
+    nameBtn.addEventListener("click", function () {
+      var byName = nameBtn.getAttribute("aria-pressed") !== "true";
+      nameBtn.setAttribute("aria-pressed", String(byName));
+      var sorted = cards.slice().sort(function (a, c) {
+        return byName ? a.getAttribute("data-name").replace(/^Dr\. /, "").localeCompare(c.getAttribute("data-name").replace(/^Dr\. /, ""))
+                      : +a.getAttribute("data-order") - +c.getAttribute("data-order");
       });
+      if (match) list.appendChild(match);
+      sorted.forEach(function (c) { list.appendChild(c); });
     });
   }
 })();

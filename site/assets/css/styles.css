@@ -695,6 +695,22 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .expert-facts { margin-top: 12px; display: grid; gap: 6px; font-size: 12.5px; color: #4f6664; }
 .expert-facts li { display: flex; align-items: center; gap: 8px; }
 .expert-facts .icon { color: var(--eyebrow); font-size: 14px; }
+.expert-facts li { align-items: flex-start; }
+.expert-facts li .icon { margin-top: 2px; }
+.expert-facts b { margin-right: 6px; font-weight: 700; color: var(--ink); }
+.expert-sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.expertise-pick { position: relative; display: inline-flex; align-items: center; }
+.expertise-pick > .icon { position: absolute; left: 14px; font-size: 16px; color: var(--teal); pointer-events: none; }
+.expertise-pick > .caret { left: auto; right: 12px; color: var(--ink); }
+.expertise-pick select { max-width: 290px; padding: 7px 36px 7px 38px; border: 2px solid #d3e2e0; border-radius: 999px; background: #fff;
+  font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer; appearance: none; -webkit-appearance: none; }
+.expertise-pick select:focus-visible { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(152, 215, 98, .35); }
+.expertise-pick.is-active select { background: var(--teal); border-color: var(--teal); color: #fff; }
+.expertise-pick.is-active > .icon { color: var(--lime); }
+.expertise-pick.is-active > .caret { color: #fff; }
+.skill-list li.tba, .dot-list li.tba { color: var(--muted); }
+.skill-list li.tba { border-style: dashed; }
+.empty-state a { color: var(--teal); font-weight: 700; text-decoration: underline; }
 .expert-actions { display: grid; grid-template-columns: 1fr 1fr; }
 .expert-actions a { padding: 14px 10px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .expert-actions a:first-child { background: #e6eeec; color: var(--ink); }
@@ -1132,6 +1148,9 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
   .mode-head { grid-template-columns: 1fr; text-align: center; }
   .dates { justify-content: center; }
   .toolbar { flex-direction: column; align-items: stretch; }
+  .sort { flex-wrap: wrap; }
+  .expertise-pick { flex: 1; }
+  .expertise-pick select { width: 100%; max-width: none; }
 }
 @media (max-width: 600px) {
   .grid-4, .values, .experts, .pick-grid, .logo-grid, .team-row { grid-template-columns: 1fr; }

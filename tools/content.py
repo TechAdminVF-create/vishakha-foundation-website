@@ -344,17 +344,28 @@ NAVEEN_ABOUT = [
     "Through Vishakha Foundation, Naveen works towards making psychological care and well-being accessible, practical, evidence-informed, and relevant to individuals, educational institutions, workplaces, and communities.",
 ]
 
-# Order = "Featured" order on /team. photo=None shows a placeholder avatar.
+# Experts on /team, in this order. Each card shows experience, languages and earliest availability (None = "To be added").
+# expertise: shown as "Areas of expertise" on the profile and used for the Expertise filter (see EXPERTISE_AREAS).
+# Details for the eight experts in PROFILES.docx (Dec 2026); photos from the founders' WhatsApp messages.
 EXPERTS = [
     dict(slug="khyati-nayak", name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
-         summary="7+ years of experience · 2,500+ counselling sessions", sessions="2,500+ counselling sessions",
+         years="7+ years", languages=None, next_available=None, sessions="2,500+ counselling sessions",
+         expertise=["Psychological counselling", "Student support", "Career guidance", "Psychometric assessment",
+                    "Emotional well-being", "Resilience and self-awareness"],
+         education=[],
          about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
          blurb="Khyati is a psychologist with over 7 years of experience in counselling, student support and career guidance. "
                "She has conducted 2,500+ individual counselling sessions and runs workshops for students and parents on "
                "emotional well-being, resilience and informed decision-making. Her approach is empathetic, non-judgemental and practical.",
          chips=["7+ years of experience", "2,500+ counselling sessions"]),
     dict(slug="naveen-mandhotra", name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
-         summary="12+ years of experience · 1,500+ workshops & trainings · 3,000+ counselling sessions", sessions="3,000+ counselling sessions",
+         years="12+ years", languages=None, next_available=None, sessions="3,000+ counselling sessions",
+         expertise=["Individual counselling", "Anxiety and depression", "Emotional regulation", "Relationship concerns",
+                    "Academic and behavioural issues", "Personality assessment", "De-addiction", "Motivation, resilience and personal growth",
+                    "Workplace well-being"],
+         education=["Professional training in Cognitive Behaviour Therapy (CBT), Beck Institute, Philadelphia, USA",
+                    "Internationally Certified Practitioner in De-addiction (Colombo Plan)",
+                    "Member, American Psychological Association (APA)"],
          about=NAVEEN_ABOUT, story_role="Co-Founder & Consultant Psychologist",
          blurb="Naveen is a Member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
                "Beck Institute (USA) and internationally certified in de-addiction under the Colombo Plan. He has delivered "
@@ -362,17 +373,140 @@ EXPERTS = [
                "Johnson & Johnson, P&G, Colgate and Schneider Electric.",
          chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"],
          card_chips=["12+ years of experience", "4,500+ workshops & sessions"]),  # shorter set for the home card
-    dict(slug="dr-thirumangal", name="Dr. Thirumangal", role="De-Addiction Expert", photo=True),
-    dict(slug="deshbandhu-dadhich", name="Deshbandhu Dadhich", role="Educationist & Shiksha Bharati Puruskar Awardee", photo=True),
-    dict(slug="swati-sharma", name="Swati Sharma", role="Clinical Psychologist", photo=True),
-    dict(slug="neete-dave", name="Neete Dave", role="Academic Advisor", photo=True),
-    dict(slug="sargam-mittal", name="Sargam Mittal", role="Clinical Psychologist", photo=True),
-    dict(slug="walter-peter", name="Walter Peter", role="Expressive Art Therapist", photo=True),
-    dict(slug="preeti-mehrotra", name="Preeti Mehrotra", role="Career & Soft Skills Strategist", photo=True),
-    dict(slug="kamlesh-pisalkar", name="Kamlesh Pisalkar", role="Clinical Psychologist", photo=True),
-    dict(slug="preet-pal", name="Preet Pal", role="Counsellor", photo=True),
-    dict(slug="kaushika-nagda", name="Kaushika Nagda", role="Pre-K Facilitator", photo=True),
-    dict(slug="devika-sharma", name="Devika Sharma", role="Counsellor", photo=True),
-    dict(slug="love", name="Love", role="Counsellor", photo=True),
-    dict(slug="bhranti-thaker", name="Bhranti Thaker", role="Content Catalyst", photo=True),
-] + [dict(slug=f"expert-{i}", name=f"Expert Name {i}", role="Role / specialisation to be added", photo=False) for i in range(1, 6)]
+    dict(slug="devika-sharma", name="Dr. Devika Sharma", role="Psychologist", photo=True,
+         years="9+ years", languages=["English", "Hindi", "Dogri"], next_available=None,
+         expertise=["Anxiety and stress management", "Depression and mood-related concerns", "Behaviour modification",
+                    "Guilt, self-blame and emotional regulation", "Marital and relationship counselling", "Substance use and addiction counselling"],
+         education=["Master's in Clinical Psychology", "PhD in Psychology"],
+         about=["I am Devika Sharma, a psychologist with a PhD in Psychology and over 9 years of experience in mental health and counselling. "
+                "My areas of expertise include anxiety, stress, depression, behaviour modification, guilt and emotional regulation, marital and "
+                "relationship concerns, and substance use and addiction counselling.",
+                "I believe in a client-centred approach, focusing on emotional well-being, positive behavioural change, and empowering "
+                "individuals to develop healthy coping strategies."]),
+    dict(slug="simran-solanki", name="Simran Solanki", role="Clinical Psychologist (RCI licensed)", photo=True,
+         years=None, languages=["English", "Hindi"], next_available=None,
+         expertise=["Anxiety, overthinking and related disorders", "Depression and mood-related difficulties", "OCD and related disorders",
+                    "Trauma, emotional distress and stress-related concerns", "Relationship difficulties and interpersonal conflicts",
+                    "Emotional regulation and anger management", "Self-esteem, self-confidence and identity concerns",
+                    "Personality-related difficulties and maladaptive behaviour patterns", "Adjustment difficulties and life transitions",
+                    "Attention-deficit/hyperactivity disorder (ADHD)", "Psychological assessment and diagnostic evaluation"],
+         approaches=["Individual psychotherapy", "Cognitive Behavioural Therapy (CBT)", "Dialectical Behaviour Therapy (DBT)",
+                     "Behavioural and cognitive interventions"],
+         education=["Clinical Psychologist, licensed by the Rehabilitation Council of India (RCI)"],
+         about=["Simran Solanki is an RCI-licensed clinical psychologist. She works with anxiety and overthinking, depression and mood, OCD, "
+                "trauma and stress, relationships, emotional regulation, self-esteem, life transitions and ADHD, and offers psychological "
+                "assessment and diagnostic evaluation.",
+                "Her therapeutic work includes individual psychotherapy, Cognitive Behavioural Therapy (CBT) and Dialectical Behaviour Therapy (DBT)."]),
+    dict(slug="manu-jain", name="Manu Jain", role="Psychologist", photo=True,
+         years=None, languages=["Hindi", "English"], next_available=None,
+         expertise=["Anxiety", "Stress management", "Emotional regulation", "Relationship concerns", "Trauma-informed counselling"],
+         education=["Master of Arts in Clinical Psychology", "Therapist Training Program"],
+         about=["Hi, I'm Manu Jain, a psychologist with a Master's degree in Clinical Psychology. I believe that every individual deserves a "
+                "space where they can feel heard, understood and accepted without the fear of being judged. I strive to create a safe, "
+                "empathetic and compassionate therapeutic environment where you can explore your thoughts, emotions and experiences at your own pace.",
+                "My approach to therapy is collaborative, client-centred and trauma-informed. Understanding oneself is an important part of "
+                "healing, and I aim to help people recognise emotional patterns, develop self-awareness and build healthier ways of coping "
+                "with life's challenges.",
+                "I don't believe therapy is about having all the answers; it's about having a space where you can begin to find your own. "
+                "Together, we can work towards greater self-understanding, acceptance and meaningful change."]),
+    dict(slug="sravani-gaddi", name="Sravani Gaddi", role="Psychological Counsellor", photo=True,
+         years=None, languages=["Telugu", "Hindi", "English"], next_available=None,
+         expertise=["Addiction counselling", "Relapse prevention", "Co-occurring stress or anxiety", "Resilience building"],
+         education=["MSc Clinical and Health Psychology, Bangor University (UK)",
+                    "Post Graduate Diploma in Psychological Counselling, Osmania University",
+                    "Universal Treatment Curriculum for Substance Use Disorders for Addiction Professionals in India",
+                    "Substance Abuse Treatment Programme (NIMHANS)", "Certificate in Human Relations & Personality Development"],
+         about=["I am a psychological counselling practitioner with an MSc in Clinical and Health Psychology. Over several years across the "
+                "UK and India, I have supported young people and adults with emotional well-being, stress management, addiction recovery "
+                "and career guidance, using empathetic, evidence-informed behavioural and solution-focused strategies.",
+                "My goal is to create a safe, supportive space where clients feel heard and equipped to move forward with confidence."]),
+    dict(slug="muskan-taparia", name="Muskan Taparia", role="Counselling Psychologist", photo=True,
+         years=None, languages=["English", "Hindi", "Nepali"], next_available=None,
+         expertise=["CBT-based interventions", "Behavioural management and interventions", "Emotional regulation and management",
+                    "Child and adolescent mental health", "Stress, anxiety and emotional well-being"],
+         education=["Bachelor's Degree in Applied Psychology", "Master's Degree in Clinical Psychology"],
+         about=["Hi, I'm Muskan, a counselling psychologist with a Master's in Psychology and experience working in educational settings with "
+                "children, adolescents, young adults and families.",
+                "I believe counselling is a space where you should feel heard, understood and accepted without judgement. My approach is warm, "
+                "empathetic and collaborative: we work together to understand what you're going through and find practical ways forward.",
+                "I can support you with stress, anxiety, relationships, self-esteem, emotional regulation, academic or work-related challenges, "
+                "life transitions and difficult emotions.",
+                "You don't need to have everything figured out before reaching out. Sometimes a safe space to talk is the first step. I'm here "
+                "to listen and help you make sense of what you're experiencing, at your own pace."]),
+    dict(slug="trivendra-kumar-sharma", name="Trivendra Kumar Sharma", role="Counselling Psychologist", photo=True,
+         years="3 years", languages=["Hindi"], next_available=None,
+         expertise=["Stress and anxiety management", "Relationship and marriage counselling", "Breakup recovery and relationship distress",
+                    "Loneliness and emotional well-being", "Self-confidence and self-esteem", "Work-life balance", "Life transitions and adjustment",
+                    "Anger management and emotional regulation", "Personal growth and spiritual well-being"],
+         approaches=["Cognitive Behavioural Therapy (CBT)", "Solution-focused techniques", "Client-centred approach"],
+         education=["M.A. in Counselling Psychology", "Advanced Diploma in Cognitive Behavioural Therapy (CBT)",
+                    "Certificate in Marriage, Couple & Family Therapy"],
+         about=["I am a counselling psychologist with 3 years of experience in individual and couples counselling through independent "
+                "practice and online counselling platforms. I work with people experiencing stress, anxiety, overthinking, relationship "
+                "difficulties, emotional challenges, loneliness, low self-confidence and work-related concerns.",
+                "My approach is integrative, with a primary focus on Cognitive Behavioural Therapy (CBT), solution-focused techniques and "
+                "client-centred approaches. I aim to create a safe, empathetic and non-judgemental space where individuals and couples feel "
+                "heard, understood and supported.",
+                "My goal is to help clients develop emotional awareness, understand their thought and behaviour patterns, build healthier "
+                "coping strategies, improve their relationships and work towards meaningful personal growth and emotional well-being."]),
+    dict(slug="abhishek-jindal", name="Abhishek Jindal", role="Counsellor", photo=True,
+         years="In private practice since 2023", languages=["English", "Hindi", "Punjabi"], next_available=None,
+         expertise=["Child and adolescent counselling", "Career guidance and counselling", "Stress management and emotional regulation",
+                    "Self-esteem and confidence building", "Academic, behavioural and interpersonal concerns", "Psychometric and aptitude assessment",
+                    "Cognitive behavioural techniques"],
+         education=["M.A. Psychology, DAV College, Chandigarh (Panjab University)",
+                    "Post Graduate Diploma in Guidance and Counselling, Dev Samaj College of Education, Chandigarh (Panjab University)",
+                    "Training in Cognitive Behavioural Therapy (CBT) and Emotional Freedom Technique (EFT)",
+                    "Training the Trainer Programme",
+                    "Training in suicide prevention, drug awareness and counselling skills",
+                    "Training in psychometric assessment, intelligence testing and career guidance"],
+         about=["I have experience in individual counselling, adolescent mental health, psychological assessments, career guidance, "
+                "emotional well-being and mental health awareness programmes. I have been in supervised private counselling practice since 2023.",
+                "My approach is empathetic, client-centred and evidence-informed, using cognitive behavioural techniques and counselling "
+                "interventions tailored to each person. I aim to provide a safe, confidential and non-judgemental environment that promotes "
+                "emotional well-being, self-awareness, resilience and personal growth."]),
+    dict(slug="archana-patel", name="Archana Patel", role="Psychologist (Rehabilitation Psychology)", photo=True,
+         years=None, languages=["Hindi", "English"], next_available=None,
+         expertise=["Emotional and psychological well-being", "Stress and anxiety management", "Self-esteem and confidence building",
+                    "Family and parenting guidance", "Adjustment and behavioural concerns", "Academic and career guidance",
+                    "Counselling for children, adolescents and adults", "Support for individuals with autism, ADHD and intellectual disabilities",
+                    "Personal development and emotional regulation"],
+         education=["Master of Arts (MA) in Psychology", "Post Graduate Diploma in Rehabilitation Psychology (PGDRP)"],
+         about=["I am a psychology postgraduate with specialised training in Rehabilitation Psychology. I provide individual counselling and "
+                "psychological support to children, adolescents and adults.",
+                "My areas of interest include emotional well-being, stress management, self-confidence, family concerns, behavioural challenges, "
+                "adjustment difficulties and personal development. I aim to provide a supportive, empathetic and non-judgemental environment "
+                "where people can openly express their concerns and work towards better emotional well-being.",
+                "I also have experience working with children with autism, ADHD and intellectual disabilities, focusing on their developmental, "
+                "behavioural and functional needs."]),
+] + [dict(slug=slug, name=name, role=role, photo=True, years=None, languages=None, next_available=None, expertise=[], education=[])
+     for slug, name, role in [
+         ("dr-thirumangal", "Dr. Thirumangal", "De-Addiction Expert"),
+         ("deshbandhu-dadhich", "Deshbandhu Dadhich", "Educationist & Shiksha Bharati Puruskar Awardee"),
+         ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
+         ("neete-dave", "Neete Dave", "Academic Advisor"),
+         ("sargam-mittal", "Sargam Mittal", "Clinical Psychologist"),
+         ("walter-peter", "Walter Peter", "Expressive Art Therapist"),
+         ("preeti-mehrotra", "Preeti Mehrotra", "Career & Soft Skills Strategist"),
+         ("kamlesh-pisalkar", "Kamlesh Pisalkar", "Clinical Psychologist"),
+         ("preet-pal", "Preet Pal", "Counsellor"),
+         ("kaushika-nagda", "Kaushika Nagda", "Pre-K Facilitator"),
+         ("love", "Love", "Counsellor"),
+         ("bhranti-thaker", "Bhranti Thaker", "Content Catalyst")]]
+
+# Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.
+EXPERTISE_AREAS = [
+    ("anxiety", "Anxiety & stress", ["anxiety", "stress", "overthinking"]),
+    ("depression", "Depression & mood", ["depression", "mood"]),
+    ("relationships", "Relationships & marriage", ["relationship", "marital", "marriage", "couple", "breakup", "interpersonal"]),
+    ("emotions", "Emotional regulation & anger", ["emotional regulation", "anger"]),
+    ("self-esteem", "Self-esteem & confidence", ["self-esteem", "confidence"]),
+    ("trauma", "Trauma", ["trauma"]),
+    ("children", "Children & adolescents", ["child", "adolescent", "student"]),
+    ("family", "Family & parenting", ["family", "parenting"]),
+    ("career", "Career guidance", ["career"]),
+    ("assessment", "Psychological assessment", ["assessment", "psychometric", "diagnostic"]),
+    ("addiction", "Addiction & de-addiction", ["addiction", "substance", "relapse"]),
+    ("adhd-autism", "ADHD, autism & disabilities", ["adhd", "autism", "intellectual disab"]),
+    ("work", "Work & workplace", ["work-life", "workplace", "work-related"]),
+]
