@@ -1465,3 +1465,25 @@ a.choice { color: inherit; }
   .price-table .pr-book .btn { width: 100%; justify-content: center; }
 }
 .footer-legal-id { display: block; margin-top: 4px; font-size: 12.5px; opacity: .8; }
+
+/* ---------------------------------------------------------------- Live booking: confirm and pay (Dec 2026) */
+.mode.is-off { opacity: .55; }
+.mode.is-off .mode-head .btn { pointer-events: none; }
+.times button small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; opacity: .75; }
+.pay-card h2 { margin-bottom: 18px; }
+.pay-summary { display: grid; gap: 10px; padding: 18px 20px; margin-bottom: 16px; background: #fff; border: 1px solid var(--border); border-radius: 16px; }
+.pay-summary li { display: flex; align-items: flex-start; gap: 12px; font-size: 15.5px; color: var(--ink); }
+.pay-summary li .icon { flex: none; margin-top: 3px; color: var(--teal); }
+.pay-summary b { display: inline-block; min-width: 76px; margin-right: 8px; font-weight: 700; color: var(--muted); }
+.pay-summary .pay-total { padding-top: 10px; border-top: 1px solid var(--border); font-size: 18px; font-weight: 800; }
+.pay-person { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; font-size: 14.5px; color: var(--text); }
+.pay-person .icon { flex: none; margin-top: 2px; color: var(--eyebrow); }
+.pay-person a { font-weight: 700; color: var(--teal); text-decoration: underline; }
+.pay-form .check { margin: 14px 0 6px; }
+.pay-form .btn-block { width: 100%; justify-content: center; margin-top: 8px; }
+.pay-fine { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.pay-fine .icon { flex: none; margin-top: 2px; }
+.pay-form .field-error .link-btn { margin-left: 6px; }
+@media (max-width: 600px) {
+  .pay-summary b { display: block; min-width: 0; margin: 0 0 2px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+}

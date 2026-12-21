@@ -108,9 +108,27 @@ a personal pass for them; the expert's pass makes them the host. The room opens 
 15 minutes after the end, then everyone is removed. Before it opens the page counts down and enters by itself.
 Daily's free tier is 10,000 participant-minutes a month (a 30-minute session with two people uses 60).
 
-`/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
+**Client accounts and booking: two modes.** `"accounts"` in `SITE` (`tools/content.py`) picks one when the site is built.
 
-To go live, replace the `backend` object at the top of `site/assets/js/auth.js` with calls to a real OTP service and database. The rest of the site only talks to `window.VFAuth`. Sending OTP SMS in India also needs DLT registration (sender ID and message template) with your SMS provider. Update the "Your account" paragraph in `tools/legal/privacy.md` when accounts move to a server.
+- `"preview"` (what `main` runs today): `/login`, `/account` and booking are a front-end preview. The one-time code appears
+  on screen and the profile and bookings stay in the visitor's browser (`auth.js`, `book.js`). Nothing is paid.
+- `"live"` (branch `live-booking`): real accounts and paid bookings, through `vf-db.js`, `auth-live.js`, `book-live.js`.
+  1. **Log in with WhatsApp.** `/login` asks Supabase for a code (`/auth/v1/otp`). Supabase's Send SMS hook calls the
+     `send-otp` Edge Function, which sends the `login_code` WhatsApp template from the Foundation's number (Meta Cloud API).
+     New numbers fill in a short profile (`profiles`). Test numbers set under Authentication → Phone work with no message sent.
+  2. **Book.** The booking page shows the expert's real open times (IST) and fee: video at the expert's fee, voice call
+     ₹200 less. "Confirm and pay" calls `create-order`, which runs `hold_slot()` (holds the time for 10 minutes as
+     `pending_payment`, price worked out in the database, never sent by the browser) and creates a Razorpay order.
+  3. **Pay.** Razorpay Checkout opens (UPI, cards, net banking, wallets). On success `confirm-payment` checks Razorpay's
+     signature and runs `confirm_booking_payment()`, which confirms the booking, or marks it `refund_due` if the hold had
+     lapsed and someone else took the time. The `razorpay-webhook` function does the same from Razorpay's side, so a
+     closed tab still ends in a confirmed booking. Booking emails go out only once a booking is confirmed.
+  4. **My Account** lists real bookings: Join video session (from 15 minutes before), "your expert will call you" for
+     voice calls, amount paid, and refund notes.
+
+  Secrets (Supabase → Edge Functions → Secrets, never in this repo): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+  `RAZORPAY_WEBHOOK_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SEND_SMS_HOOK_SECRETS`. Expert fees are in
+  `EXPERTS` (`tools/content.py`); the build writes `supabase/fees.sql` to copy them into the database.
 
 ## Preview locally
 

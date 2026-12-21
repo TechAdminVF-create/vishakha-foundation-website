@@ -27,6 +27,10 @@ SITE = {
     #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
     #   "netlify" - posts to Netlify Forms (only works when the site is hosted on Netlify)
     "forms": "email",
+    # Client accounts and booking: "preview" (code shown on screen, nothing saved, requests by email) or
+    # "live" (WhatsApp login code, real open times, Razorpay payment). Switch to "live" once WhatsApp and Razorpay
+    # are approved and set up in Supabase.
+    "accounts": "live",
     # Database and logins (Supabase, Mumbai region). "url" is this site's own /sb/ path, which vercel.json forwards to
     # the project, so browsers never contact supabase.co directly. "key" is the PUBLISHABLE key, which is meant to be
     # public. Never put a secret key (sb_secret_...) here.

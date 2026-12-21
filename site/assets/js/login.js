@@ -18,7 +18,8 @@
     Object.keys(steps).forEach(function (k) { steps[k].hidden = k !== name; });
     error(name, "");
     var first = $(".otp-box, input:not([type=hidden]):not([type=checkbox]), select", steps[name]);
-    if (first) setTimeout(function () { first.focus(); }, 40);
+    /* Only if they haven't already clicked into this step, so typing never jumps to another box. */
+    if (first) setTimeout(function () { if (!steps[name].contains(document.activeElement)) first.focus(); }, 40);
   }
   function error(name, msg) { var e = $("[data-error]", steps[name]); if (e) e.textContent = msg; }
   function wait(form, on) { busy = on; var b = $("button[type=submit]", form); if (b) b.disabled = on; }

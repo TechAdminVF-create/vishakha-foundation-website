@@ -18,9 +18,9 @@ Vishakha Foundation ("we", "us" or "our") is a sole proprietorship owned by {{pr
 
 **Information from your visits to our website.** Our website does not use advertising or analytics cookies, and it does not track you across other websites. Like most websites, the service that hosts our site records basic technical information, such as your IP address, browser type, the pages you request and the time of your visit. This is used to keep the site secure and working.
 
-**How our website forms work.** At present, our contact, booking and proposal forms do not store anything on our website. When you press send, your own email app opens with your message ready, and nothing reaches us until you send that email.
+{{forms_note}}
 
-**Your account.** If you log in with your mobile number, we use it with your profile details to show your sessions in My Account. At present, your account is kept only in your own browser on this device, and we receive a booking request only when you send it to us by email.
+{{account_note}}
 
 ## 3. How we use your information
 
@@ -69,7 +69,7 @@ A parent or guardian may ask to see, correct or delete their child's personal da
 
 We share personal data only when needed, with:
 
-- **service providers** that help us operate, such as email, cloud storage, website hosting, video-call and payment providers. They may use it only to provide their service to us and must keep it confidential;
+- **service providers** that help us operate, such as email, messaging (including WhatsApp), cloud storage, website hosting, video-call and payment providers. They may use it only to provide their service to us and must keep it confidential;
 - **professional advisers**, such as lawyers and auditors, when needed;
 - **your organisation**, in combined form only, as described in section 5;
 - **authorities**, when the law requires it, or when needed to protect someone's life or safety;

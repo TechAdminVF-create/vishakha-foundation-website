@@ -166,10 +166,17 @@ GATES = {
 def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, noindex=False, db=False):
     """db=True loads the database connection (vf-db.js) with its settings, before the page's own scripts."""
     gate_js = GATES.get(gate, "")
+    live = SITE.get("accounts") == "live"
+    if live:   # client accounts use the database on every page (header, log out, form prefill)
+        db = True
     if db:
         sb = SITE["supabase"]
         extra_head += f'\n<script>window.VF_SB = {json.dumps({"url": sb["url"], "key": sb["key"], "tz": SITE["timezone"][0], "tzOffset": SITE["timezone"][2]})};</script>'
-        scripts = ["/assets/js/vf-db.js"] + list(scripts)
+        scripts = ["/assets/js/vf-db.js"] + [x for x in scripts if x != "/assets/js/vf-db.js"]
+    core = ["/assets/js/auth-live.js", "/assets/js/main.js"] if live else ["/assets/js/auth.js", "/assets/js/main.js"]
+    if live:   # vf-db.js must run before auth-live.js
+        scripts = ["/assets/js/vf-db.js"] + core + [x for x in scripts if x != "/assets/js/vf-db.js"]
+        core = []
     robots = '\n<meta name="robots" content="noindex">' if noindex else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -196,9 +203,7 @@ def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, n
 {body}
 </main>
 {footer()}
-<script src="/assets/js/auth.js" defer></script>
-<script src="/assets/js/main.js" defer></script>
-{''.join(f'<script src="{s}" defer></script>' for s in scripts)}
+{''.join(f'<script src="{s}" defer></script>' for s in list(core) + list(scripts))}
 </body>
 </html>
 """
@@ -586,6 +591,17 @@ def _slug(value, separator="-"):
     return re.sub(r"[^a-z0-9]+", separator, value).strip(separator)
 
 
+# The two paragraphs of the Privacy Policy that depend on whether accounts and booking are live.
+PRIVACY_PREVIEW = {
+    "forms_note": "**How our website forms work.** At present, our contact, booking and proposal forms do not store anything on our website. When you press send, your own email app opens with your message ready, and nothing reaches us until you send that email.",
+    "account_note": "**Your account.** If you log in with your mobile number, we use it with your profile details to show your sessions in My Account. At present, your account is kept only in your own browser on this device, and we receive a booking request only when you send it to us by email.",
+}
+PRIVACY_LIVE = {
+    "forms_note": "**How our website forms work.** Our contact and proposal forms do not store anything on our website. When you press send, your own email app opens with your message ready, and nothing reaches us until you send that email.",
+    "account_note": "**Your account and bookings.** When you log in, we send a one-time code to your mobile number on WhatsApp. Your account keeps your mobile number, the profile details you give us (name, age and, if you choose, email, gender and occupation), and your bookings: the expert, time, session type, what you would like help with, any note you add, and the payment amount and reference. These are stored with our database provider on servers in India, and your expert sees the booking details they need for your session. Video sessions run on a private room that is created for your booking and is not recorded.",
+}
+
+
 def render_policy(slug):
     """Markdown in tools/legal/<slug>.md -> (intro html, body html, [(id, heading)]) with {{tokens}} filled from SITE."""
     mail = lambda a: f"[{a}](mailto:{a})"  # noqa: E731
@@ -593,6 +609,7 @@ def render_policy(slug):
               "proprietor": SITE["legal"]["proprietor"], "gstin": SITE["legal"]["gstin"], "udyam": SITE["legal"]["udyam"],
               "security_email": mail(SITE["security_email"]),
               "phone1": f"[{SITE['phones'][0][0]}](tel:{SITE['phones'][0][1]})"}
+    tokens.update(PRIVACY_LIVE if SITE.get("accounts") == "live" else PRIVACY_PREVIEW)
     text = (LEGAL_DIR / f"{slug}.md").read_text()
     for k, v in tokens.items():
         text = text.replace("{{" + k + "}}", v)
@@ -941,7 +958,7 @@ def build_login():
       <ul class="auth-points">{points}</ul>
     </div>
     <div class="auth-card" data-auth-card>
-      <p class="preview-note">{ic("info")}<span>{LOGIN['preview']}</span></p>
+      {"" if SITE.get("accounts") == "live" else f'<p class="preview-note">{ic("info")}<span>{LOGIN["preview"]}</span></p>'}
       <form class="auth-step" data-step="phone" novalidate>
         <h2>Welcome</h2>
         <p class="auth-sub">Enter your mobile number to log in, or to create an account if you're new.</p>
@@ -954,7 +971,7 @@ def build_login():
       <form class="auth-step" data-step="otp" novalidate hidden>
         <button class="back-btn" type="button" data-change>{ic("arrow-left")}Change number</button>
         <h2>Enter the code</h2>
-        <p class="auth-sub">We've sent a 6-digit code to <strong data-phone-label></strong>.</p>
+        <p class="auth-sub">We've sent a 6-digit code {"on WhatsApp " if SITE.get("accounts") == "live" else ""}to <strong data-phone-label></strong>.</p>
         <div class="otp-boxes" role="group" aria-label="6-digit code">{boxes}</div>
         <p class="preview-code" data-preview-code hidden></p>
         <p class="field-error" data-error role="alert"></p>
@@ -1120,6 +1137,9 @@ def build_book():
     lang_opts = "".join(f"<option>{l}</option>" for l in langs)
     modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
              ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation, and it costs {inr(VOICE_DISCOUNT)} less than video. Confidentiality is guaranteed.")]
+    live = SITE.get("accounts") == "live"
+    slot_note = ("These are the expert's real open times, in Indian time (IST). Your time is held for 10 minutes while you pay."
+                 if live else "Time slots shown are placeholders. We'll confirm your final time by call or email.")
     mode_html = "".join(f"""
         <li class="mode" data-mode="{k}">
           <div class="mode-head"><p class="mode-price" data-price>&#8377; &mdash;</p>
@@ -1127,8 +1147,56 @@ def build_book():
             <button class="btn btn-teal" type="button" aria-pressed="false">Select</button></div>
           <div class="slots"><div class="dates" role="tablist" aria-label="Choose a date"></div>
             <p class="slot-hint">Please select a date first</p><ul class="times"></ul>
-            <p class="slot-note">Time slots shown are placeholders. We'll confirm your final time by call or email.</p></div>
+            <p class="slot-note">{slot_note}</p></div>
         </li>""" for k, t, d in modes)
+    concern_names = "".join(f"<option>{label}</option>" for _, label in areas)
+    steps = (f"""    <div class="book-step" data-step="details" hidden>
+      <button class="back-btn" type="button" data-back-to="mode">{ic("arrow-left")}Back</button>
+      <div class="details-card pay-card">
+        <h2>Confirm and pay</h2>
+        <ul class="pay-summary" data-pay-summary></ul>
+        <p class="pay-person" data-person></p>
+        <form class="pay-form" data-pay-form novalidate>
+          <div class="form-grid">
+            <div class="field full"><label for="p-concern">What would you like help with? <span class="opt">(optional)</span></label>
+              <select id="p-concern" name="concern"><option value="">Choose a topic</option>{concern_names}</select></div>
+            <div class="field full"><label for="p-note">Anything you'd like your expert to know? <span class="opt">(optional)</span></label>
+              <textarea id="p-note" name="note" maxlength="2000"></textarea></div>
+          </div>
+          <label class="check"><input type="checkbox" name="agree" required><span>I agree to the <a href="/terms" target="_blank">Terms of Service</a> and the <a href="/cancellation-refund" target="_blank">Cancellation &amp; Refund Policy</a>.</span></label>
+          <p class="field-error" data-error role="alert"></p>
+          <button class="btn btn-teal btn-lg btn-block" type="submit" data-pay>Pay and confirm</button>
+          <p class="pay-fine">{ic("lock-keyhole")}<span>Secure payment by Razorpay: UPI, cards, net banking or wallets. Your time is held for 10 minutes while you pay.</span></p>
+        </form>
+      </div>
+    </div>
+    <div class="book-step" data-step="done" hidden>
+      <div class="details-card done-card" tabindex="-1"><span class="circle">{ic("check")}</span><h2 data-done-title>Your session is booked</h2>
+        <p data-done-text></p>
+        <div class="done-actions"><a class="btn btn-teal" href="/account">{ic("circle-user-round")}View My Account</a><a class="btn btn-outline" href="/">Back to home</a></div></div>
+    </div>
+""" if live else f"""    <div class="book-step" data-step="details" hidden>
+      <button class="back-btn" type="button" data-back-to="mode">{ic("arrow-left")}Back</button>
+      <div class="details-card">
+        <h2>Almost there</h2><p class="summary" data-summary></p>
+        <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-booking-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Session request">
+          <input type="hidden" name="form-name" value="booking"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+          <input type="hidden" name="expert"><input type="hidden" name="mode"><input type="hidden" name="fee"><input type="hidden" name="date"><input type="hidden" name="time">
+          <div class="form-grid">{person_fields()}
+            <div class="field full"><label for="f-note">Anything you'd like your expert to know? (optional)</label><textarea id="f-note" name="message"></textarea></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Request this session</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="book-step" data-step="done" hidden>
+      <div class="details-card done-card" tabindex="-1"><span class="circle">{ic("check")}</span><h2>Request saved</h2>
+        <p>We've added it to My Account as <strong>Awaiting confirmation</strong>. Our team will confirm the time by phone or email.</p>
+        <p class="done-mail" data-done-mail hidden>Your email app should have opened with the request to <strong>{SITE['email']}</strong>.
+          Please press send so our team receives it. If it didn't open, <a data-mail-link href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        <div class="done-actions"><a class="btn btn-teal" href="/account">{ic("circle-user-round")}View My Account</a><a class="btn btn-outline" href="/">Back to home</a></div></div>
+    </div>
+""")
     body = f"""{page_hero("Book Your Session", "Fix a one-on-one, confidential session with a Vishakha Foundation expert.")}
 <section class="section section-page">
   <div class="container book-wrap">
@@ -1174,32 +1242,13 @@ def build_book():
       <ul class="modes">{mode_html}</ul>
       <div class="step-actions"><button class="btn btn-teal" type="button" data-continue disabled>Continue</button></div>
     </div>
-    <div class="book-step" data-step="details" hidden>
-      <button class="back-btn" type="button" data-back-to="mode">{ic("arrow-left")}Back</button>
-      <div class="details-card">
-        <h2>Almost there</h2><p class="summary" data-summary></p>
-        <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-booking-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Session request">
-          <input type="hidden" name="form-name" value="booking"><p hidden><label>Leave empty <input name="bot-field"></label></p>
-          <input type="hidden" name="expert"><input type="hidden" name="mode"><input type="hidden" name="fee"><input type="hidden" name="date"><input type="hidden" name="time">
-          <div class="form-grid">{person_fields()}
-            <div class="field full"><label for="f-note">Anything you'd like your expert to know? (optional)</label><textarea id="f-note" name="message"></textarea></div>
-          </div>
-          <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Request this session</button></div>
-        </form>
-      </div>
-    </div>
-    <div class="book-step" data-step="done" hidden>
-      <div class="details-card done-card" tabindex="-1"><span class="circle">{ic("check")}</span><h2>Request saved</h2>
-        <p>We've added it to My Account as <strong>Awaiting confirmation</strong>. Our team will confirm the time by phone or email.</p>
-        <p class="done-mail" data-done-mail hidden>Your email app should have opened with the request to <strong>{SITE['email']}</strong>.
-          Please press send so our team receives it. If it didn't open, <a data-mail-link href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
-        <div class="done-actions"><a class="btn btn-teal" href="/account">{ic("circle-user-round")}View My Account</a><a class="btn btn-outline" href="/">Back to home</a></div></div>
-    </div>
+{steps}
   </div>
 </section>"""
     head = (f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};"
-            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};</script>")
-    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True)
+            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
+    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book-live.js" if live else "/assets/js/book.js"],
+         extra_head=head, gate="auth", noindex=True)
 
 
 def tags_for(e):
@@ -1320,7 +1369,29 @@ def build_404():
     page("404.html", "Page not found — Vishakha Foundation", body)
 
 
+def write_fees_sql():
+    """supabase/fees.sql: the experts' fees for the database, so prices charged match the prices shown."""
+    rows = ",\n".join(f"  ('{e['slug']}', {e['fee']})" for e in EXPERTS if e.get("fee"))
+    (ROOT / "supabase" / "fees.sql").write_text(f"""-- =============================================================================
+--  Session fees (generated from tools/content.py: run python3 tools/build_site.py)
+--
+--  Run in Supabase → SQL Editor after changing a fee. Sets each expert's fee
+--  for a video session in rupees; a voice call costs {VOICE_DISCOUNT} less. Experts not
+--  yet in the experts table are skipped.
+-- =============================================================================
+
+update public.experts e set fee = v.fee
+from (values
+{rows}
+) as v(slug, fee)
+where e.slug = v.slug;
+
+select slug, fee from public.experts order by slug;
+""")
+
+
 if __name__ == "__main__":
+    write_fees_sql()
     for fn in (build_home, build_about, build_services, build_pricing, build_org_pages, build_contact, build_book, build_login, build_account,
                build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404):
         fn()

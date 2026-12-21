@@ -175,7 +175,7 @@ alter table public.slots add constraint slots_valid_length
 
 comment on table public.slots is
   'Times an expert is free. Experts add and remove their own open slots; '
-  'a slot becomes booked only through book_slot().';
+  'a slot becomes booked only when its payment is confirmed (confirm_booking_payment()).';
 
 create index if not exists slots_open_starts_idx
   on public.slots (starts_at) where status = 'open';
@@ -210,7 +210,7 @@ create table if not exists public.bookings (
 );
 
 comment on table public.bookings is
-  'Booked sessions. Created only through book_slot(). Visible to the client who booked and the expert.';
+  'Booked sessions. Created by hold_slot() when a client starts paying, confirmed by confirm_booking_payment(). Visible to the client who booked and the expert.';
 
 -- The last guard against double booking: one live booking per slot.
 create unique index if not exists bookings_one_per_slot
@@ -223,6 +223,65 @@ alter table public.bookings drop constraint if exists bookings_mode_check;
 alter table public.bookings add constraint bookings_mode_check check (mode in ('video', 'phone')) not valid;
 create index if not exists bookings_expert_idx
   on public.bookings (expert_id, starts_at desc);
+
+
+-- ----------------------------------------------------------------- payments --
+
+-- Fees. experts.fee is the expert's fee in rupees for one video session; a
+-- voice call costs voice_discount() less. Prices are worked out here, never
+-- taken from the browser. Fill fees in with fees.sql.
+alter table public.experts add column if not exists fee integer
+  check (fee is null or fee between 100 and 100000);
+
+create or replace function public.voice_discount()
+returns integer
+language sql immutable
+set search_path = ''
+as $$ select 200 $$;
+
+-- How long a time is held for a client while they pay.
+create or replace function public.payment_hold()
+returns interval
+language sql immutable
+set search_path = ''
+as $$ select interval '10 minutes' $$;
+
+alter table public.bookings add column if not exists amount              integer;  -- in paise
+alter table public.bookings add column if not exists currency            text not null default 'INR';
+alter table public.bookings add column if not exists payment_status      text not null default 'unpaid';
+alter table public.bookings add column if not exists razorpay_order_id   text;
+alter table public.bookings add column if not exists razorpay_payment_id text;
+alter table public.bookings add column if not exists hold_expires_at     timestamptz;
+alter table public.bookings add column if not exists paid_at             timestamptz;
+
+-- pending_payment: time held while the client pays. expired: they didn't pay in
+-- time. refund_due: paid, but the time had already gone to someone else.
+alter table public.bookings drop constraint if exists bookings_status_check;
+alter table public.bookings add constraint bookings_status_check
+  check (status in ('pending_payment', 'expired', 'confirmed', 'completed', 'cancelled', 'no_show', 'refund_due'));
+alter table public.bookings drop constraint if exists bookings_payment_status_check;
+alter table public.bookings add constraint bookings_payment_status_check
+  check (payment_status in ('unpaid', 'paid', 'refunded'));
+create unique index if not exists bookings_order_idx
+  on public.bookings (razorpay_order_id) where razorpay_order_id is not null;
+
+-- One live booking (or active hold) per slot.
+drop index if exists public.bookings_one_per_slot;
+create unique index bookings_one_per_slot
+  on public.bookings (slot_id) where status not in ('cancelled', 'expired', 'refund_due');
+
+-- Is someone paying for this time right now? (Used by the public listing.)
+create or replace function private.slot_is_held(p_slot uuid)
+returns boolean
+language sql stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.bookings b
+    where b.slot_id = p_slot and b.status = 'pending_payment' and b.hold_expires_at > now()
+  )
+$$;
 
 
 -- -------------------------------------------------------- booking functions --
@@ -311,6 +370,7 @@ as $$
   where e.active
     and s.status = 'open'
     and s.starts_at > now() + public.booking_notice()
+    and not private.slot_is_held(s.id)
   group by e.slug
 $$;
 
@@ -324,6 +384,137 @@ as $$
   from public.experts e
   where e.id = private.my_expert_id()
 $$;
+
+
+-- Hold a time for a client while they pay (called by the create-order Edge
+-- Function with the project's secret key, never from a browser). Same checks
+-- as book_slot(); the booking starts as pending_payment with the price.
+create or replace function public.hold_slot(
+  p_client  uuid,
+  p_slot_id uuid,
+  p_mode    text,
+  p_concern text default null,
+  p_note    text default null
+)
+returns public.bookings
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_profile  public.profiles%rowtype;
+  v_slot     public.slots%rowtype;
+  v_expert   public.experts%rowtype;
+  v_phone    text;
+  v_fee      integer;
+  v_booking  public.bookings%rowtype;
+begin
+  if p_client is null then
+    raise exception 'Please log in to book a session.' using errcode = '42501';
+  end if;
+
+  select * into v_profile from public.profiles where id = p_client;
+  if not found then
+    raise exception 'Please complete your profile before booking.';
+  end if;
+
+  if p_mode is null or p_mode not in ('video', 'phone') then
+    raise exception 'Please choose a session type: video call or voice call.';
+  end if;
+
+  -- Holds that ran out, and this client's earlier unfinished checkout.
+  update public.bookings set status = 'expired'
+  where status = 'pending_payment' and (hold_expires_at <= now() or client_id = p_client);
+
+  if (select count(*) from public.bookings b
+      where b.client_id = p_client and b.status = 'confirmed' and b.starts_at > now())
+     >= public.max_upcoming_per_client() then
+    raise exception 'You already have % upcoming sessions. Please attend one before booking another.',
+      public.max_upcoming_per_client();
+  end if;
+
+  select * into v_slot from public.slots where id = p_slot_id for update;
+  if not found or v_slot.status <> 'open' or v_slot.starts_at <= now() + public.booking_notice() then
+    raise exception 'Sorry, that time is no longer available. Please choose another time.';
+  end if;
+  if private.slot_is_held(v_slot.id) then
+    raise exception 'Someone else is booking this time right now. Please choose another time.';
+  end if;
+
+  select * into v_expert from public.experts where id = v_slot.expert_id;
+  if not v_expert.active then
+    raise exception 'Sorry, that time is no longer available. Please choose another time.';
+  end if;
+  if not (p_mode = any (v_expert.modes)) then
+    raise exception 'This expert doesn''t offer that type of session. Please choose another.';
+  end if;
+  if v_expert.fee is null then
+    raise exception 'This expert''s fee isn''t set yet. Please contact us to book.';
+  end if;
+
+  v_fee := case when p_mode = 'phone' then v_expert.fee - public.voice_discount() else v_expert.fee end;
+
+  select phone into v_phone from auth.users where id = p_client;
+
+  insert into public.bookings (
+    client_id, expert_id, slot_id, starts_at, ends_at, mode, concern, note,
+    client_name, client_phone, client_email, client_age,
+    status, amount, currency, payment_status, hold_expires_at
+  ) values (
+    p_client, v_slot.expert_id, v_slot.id, v_slot.starts_at, v_slot.ends_at, p_mode,
+    nullif(trim(p_concern), ''), nullif(trim(p_note), ''),
+    v_profile.full_name, nullif(v_phone, ''), v_profile.email, v_profile.age,
+    'pending_payment', v_fee * 100, 'INR', 'unpaid', now() + public.payment_hold()
+  )
+  returning * into v_booking;
+
+  return v_booking;
+end $$;
+
+-- Record a successful payment (called by the Edge Functions after checking
+-- Razorpay's signature). Confirms the booking if its time is still free;
+-- otherwise marks it refund_due so the team can refund it. Safe to call twice.
+create or replace function public.confirm_booking_payment(
+  p_booking uuid,
+  p_order   text,
+  p_payment text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_booking public.bookings%rowtype;
+  v_slot    public.slots%rowtype;
+begin
+  select * into v_booking from public.bookings where id = p_booking for update;
+  if not found or v_booking.razorpay_order_id is distinct from p_order then
+    raise exception 'Booking not found for this payment.';
+  end if;
+  if v_booking.payment_status = 'paid' then
+    return v_booking.status;
+  end if;
+
+  update public.bookings
+  set payment_status = 'paid', razorpay_payment_id = p_payment, paid_at = now()
+  where id = v_booking.id;
+
+  select * into v_slot from public.slots where id = v_booking.slot_id for update;
+  if v_booking.status in ('pending_payment', 'expired') and found and v_slot.status = 'open'
+     and not exists (
+       select 1 from public.bookings x
+       where x.slot_id = v_booking.slot_id and x.id <> v_booking.id
+         and x.status not in ('cancelled', 'expired', 'refund_due')
+     ) then
+    update public.slots set status = 'booked' where id = v_slot.id;
+    update public.bookings set status = 'confirmed', hold_expires_at = null where id = v_booking.id;
+    return 'confirmed';
+  end if;
+
+  update public.bookings set status = 'refund_due', hold_expires_at = null where id = v_booking.id;
+  return 'refund_due';
+end $$;
 
 
 -- ------------------------------------------------------- sign-up gatekeeper --
@@ -386,9 +577,16 @@ begin
 end $$;
 
 drop trigger if exists bookings_notify on public.bookings;
-create trigger bookings_notify
+drop trigger if exists bookings_notify_new on public.bookings;
+drop trigger if exists bookings_notify_paid on public.bookings;
+create trigger bookings_notify_new
   after insert on public.bookings
-  for each row execute function private.notify_booking();
+  for each row when (new.status = 'confirmed')
+  execute function private.notify_booking();
+create trigger bookings_notify_paid
+  after update of status on public.bookings
+  for each row when (new.status = 'confirmed' and old.status is distinct from 'confirmed')
+  execute function private.notify_booking();
 
 
 -- ------------------------------------------------------------- access rules --
@@ -406,7 +604,7 @@ grant usage on schema public to anon, authenticated;
 grant usage on schema private to anon, authenticated;
 
 -- experts: anyone may read the public columns of active experts (never email).
-grant select (id, slug, name, active, session_minutes, modes) on public.experts to anon, authenticated;
+grant select (id, slug, name, active, session_minutes, modes, fee) on public.experts to anon, authenticated;
 drop policy if exists experts_public_read on public.experts;
 create policy experts_public_read on public.experts
   for select to anon, authenticated
@@ -442,6 +640,7 @@ create policy slots_public_read on public.slots
     status = 'open'
     and starts_at > now() + public.booking_notice()
     and exists (select 1 from public.experts e where e.id = expert_id and e.active)
+    and not private.slot_is_held(id)
   );
 drop policy if exists slots_expert_read on public.slots;
 create policy slots_expert_read on public.slots
@@ -483,6 +682,11 @@ revoke all on function
   public.book_slot(uuid, text, text, text),
   public.next_available(),
   public.my_expert(),
+  public.voice_discount(),
+  public.payment_hold(),
+  private.slot_is_held(uuid),
+  public.hold_slot(uuid, uuid, text, text, text),
+  public.confirm_booking_payment(uuid, text, text),
   public.hook_before_user_created(jsonb),
   private.notify_booking()
   from public, anon, authenticated;
@@ -492,13 +696,20 @@ grant execute on function public.max_upcoming_per_client() to authenticated;
 grant execute on function private.my_expert_id()           to anon, authenticated;
 grant execute on function public.next_available()          to anon, authenticated;
 grant execute on function public.my_expert()               to authenticated;
-grant execute on function public.book_slot(uuid, text, text, text) to authenticated;
+grant execute on function private.slot_is_held(uuid)       to anon, authenticated;
+grant execute on function public.voice_discount()          to anon, authenticated;
+-- Booking now goes through payment: clients can't call book_slot() directly.
+-- hold_slot() and confirm_booking_payment() are for the Edge Functions only.
+grant execute on function public.hold_slot(uuid, uuid, text, text, text)        to service_role;
+grant execute on function public.confirm_booking_payment(uuid, text, text)      to service_role;
 
 -- The booking-emails Edge Function (project secret key = service_role) reads
 -- bookings and expert emails, and records when emails and Zoom links are done.
 grant usage on schema public to service_role;
 grant select on public.bookings, public.experts to service_role;
 grant update (expert_emailed_at, client_notified_at, zoom_meeting_id, zoom_join_url) on public.bookings to service_role;
+grant select on public.profiles, public.slots to service_role;
+grant update (razorpay_order_id) on public.bookings to service_role;
 
 -- Only Supabase Auth may run the sign-up gatekeeper.
 grant usage on schema public to supabase_auth_admin;

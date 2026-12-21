@@ -54,6 +54,11 @@
     over_email_send_rate_limit: "Too many emails were requested. Please wait a few minutes and try again.",
     email_address_not_authorized: "Password reset by email isn't switched on yet. Please contact the admin to reset your password.",
     session_expired: "Your session has ended. Please log in again.",
+    otp_expired: "That code is wrong or has expired. Please check it, or ask for a new code.",
+    otp_disabled: "Logging in with a mobile number isn't switched on yet. Please call or email us.",
+    phone_provider_disabled: "Logging in with a mobile number isn't switched on yet. Please call or email us.",
+    sms_send_failed: "We couldn't send the code on WhatsApp. Please check the number and try again.",
+    over_sms_send_rate_limit: "Please wait a minute before asking for another code.",
     refresh_token_not_found: "Your session has ended. Please log in again.",
     "23P01": "This overlaps a time you've already added.",
     "23505": "You've already added this time.",
@@ -69,6 +74,8 @@
     if (!msg && /not authorized/i.test(raw) && /email/i.test(raw)) msg = MESSAGES.email_address_not_authorized;
     if (!msg && /invalid login credentials/i.test(raw)) msg = MESSAGES.invalid_credentials;
     if (!msg && /jwt expired/i.test(raw)) msg = MESSAGES.session_expired;
+    if (!msg && /token has expired or is invalid/i.test(raw)) msg = MESSAGES.otp_expired;
+    if (!msg && /for security purposes, you can only request this/i.test(raw)) msg = MESSAGES.over_sms_send_rate_limit;
     if (!msg && code === "P0001" && raw) msg = raw;          /* raised by our own database functions, already friendly */
     if (!msg && status === 429) msg = MESSAGES.over_request_rate_limit;
     if (!msg && status >= 500) msg = "Something went wrong on our side. Please try again in a minute.";
@@ -149,6 +156,14 @@
       return call("/auth/v1/logout", { method: "POST", token: s.access_token }).catch(function () { /* already logged out */ });
     },
     session: session,
+    /* Clients log in with a code sent to their mobile number (on WhatsApp, via the send-otp hook).
+       phone: 10-digit Indian mobile number. */
+    otpSend: function (phone) {
+      return call("/auth/v1/otp", { method: "POST", body: { phone: "+91" + phone, create_user: true } });
+    },
+    otpVerify: function (phone, code) {
+      return call("/auth/v1/verify", { method: "POST", body: { type: "sms", phone: "+91" + phone, token: code } }).then(keep);
+    },
     user: function () { var s = read(); return s ? s.user : null; },
     updateUser: function (attrs) {
       return session().then(function (s) {
@@ -185,6 +200,9 @@
     },
     select: function (table, query) { return asUser("/rest/v1/" + table + (query ? "?" + query : "")); },
     insert: function (table, rows) { return asUser("/rest/v1/" + table, { method: "POST", body: rows, prefer: "return=representation" }); },
+    update: function (table, query, values) {
+      return asUser("/rest/v1/" + table + "?" + query, { method: "PATCH", body: values, prefer: "return=representation" });
+    },
     remove: function (table, query) { return asUser("/rest/v1/" + table + "?" + query, { method: "DELETE", prefer: "return=representation" }); },
     rpc: function (name, args) { return asUser("/rest/v1/rpc/" + name, { method: "POST", body: args || {} }); },
     /* Call an Edge Function as the logged-in person. Resolves with { status, data } whatever the status code, so the

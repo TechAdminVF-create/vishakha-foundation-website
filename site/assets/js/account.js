@@ -12,7 +12,13 @@
   (window.VF_EXPERTS || []).forEach(function (e) { experts[e.slug] = e; });
   var MODES = { video: ["Video call", "video"], phone: ["Voice call", "phone-call"] };
   var STATUS = { requested: ["Awaiting confirmation", "pending"], confirmed: ["Confirmed", "ok"],
-                 completed: ["Completed", "done"], cancelled: ["Cancelled", "off"], lapsed: ["Not confirmed", "off"] };
+                 completed: ["Completed", "done"], cancelled: ["Cancelled", "off"], lapsed: ["Not confirmed", "off"],
+                 awaiting_payment: ["Awaiting payment", "pending"], missed: ["Missed", "off"], refund_due: ["Refund in progress", "pending"] };
+  function inr(paise) {
+    var s = String(Math.round(paise / 100)), head = s.slice(0, -3), tail = s.slice(-3);
+    return "\u20B9" + (head ? head.replace(/\B(?=(\d{2})+$)/g, ",") + "," : "") + tail;
+  }
+  function when(b) { return b.starts_at || (b.date + " " + b.time); }
   var helpEmail = ($("[data-help-email]") || {}).textContent || "";
 
   function esc(s) {
@@ -24,7 +30,10 @@
   function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function parse(iso) { var p = String(iso).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-  function isPast(b) { return b.status === "completed" || b.status === "cancelled" || parse(b.date) < today(); }
+  function isPast(b) {
+    if (b.status === "completed" || b.status === "cancelled" || b.status === "missed") return true;
+    return b.ends_at ? Date.parse(b.ends_at) < Date.now() : parse(b.date) < today();
+  }
   function initials(n) { return (n || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
 
   /* Header */
@@ -44,10 +53,21 @@
     var ex = b.expert && experts[b.expert.slug];
     var mail = "mailto:" + helpEmail + "?subject=" + encodeURIComponent("Reschedule or cancel: " + title(b) + ", " +
                d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + b.time);
+    var join = "";
+    if (!past && b.status === "confirmed") {
+      join = b.starts_at && b.mode === "video"
+        ? '<a class="btn btn-teal btn-sm" href="/session/?id=' + encodeURIComponent(b.id) + '" target="_blank" rel="noopener">' + icon("video") + "Join video session</a>" +
+          '<span class="s-note">The room opens 15 minutes before the start.</span>'
+        : b.starts_at && b.mode === "phone"
+          ? '<span class="s-note">' + icon("phone-call") + "Your expert will call you on this number at the session time.</span>"
+          : '<span class="s-note">' + icon("mail") + "Joining details come by email before the session</span>";
+    }
+    var paid = b.paid && b.amount ? '<span class="s-note">' + icon("badge-check") + "Paid " + inr(b.amount) + "</span>" : "";
     var actions = past
       ? '<a class="btn btn-outline btn-sm" href="/book' + (b.expert ? "?expert=" + encodeURIComponent(b.expert.slug) : "") + '">' + icon("rotate-ccw") + "Book again</a>"
-      : (b.status === "confirmed" ? '<span class="s-note">' + icon("mail") + "Joining details come by email before the session</span>" : "") +
-        '<a class="link-btn" href="' + mail + '">Reschedule or cancel</a>';
+      : b.status === "refund_due"
+        ? '<span class="s-note">' + icon("info") + "This time was taken before your payment arrived. We'll refund you in full.</span>"
+        : join + paid + '<a class="link-btn" href="' + mail + '">Reschedule or cancel</a>';
     return '<li class="session' + (b.sample ? " is-sample" : "") + '">' +
       '<div class="s-date"><span>' + d.toLocaleDateString("en-GB", { month: "short" }) + "</span><b>" + d.getDate() + "</b><span>" +
         d.toLocaleDateString("en-GB", { weekday: "short" }) + "</span></div>" +
@@ -66,9 +86,12 @@
         "<p>After your first session, you'll find it here with your expert's name and the date.</p></div>";
   }
   function render() {
-    return A.bookings().then(function (list) {
-      var up = list.filter(function (b) { return !isPast(b); }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
-      var past = list.filter(isPast).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+    return A.bookings().catch(function (err) {
+      if (err && err.status === 401) { location.replace("/login?next=/account"); return []; }
+      throw err;
+    }).then(function (list) {
+      var up = list.filter(function (b) { return !isPast(b); }).sort(function (a, b) { return when(a).localeCompare(when(b)); });
+      var past = list.filter(isPast).sort(function (a, b) { return when(b).localeCompare(when(a)); });
       $$("[data-count=all]").forEach(function (e) { e.textContent = list.length; });
       $$("[data-count=upcoming]").forEach(function (e) { e.textContent = up.length; });
       $$("[data-count=past]").forEach(function (e) { e.textContent = past.length; });
