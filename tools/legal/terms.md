@@ -77,7 +77,7 @@ Our [Cancellation & Refund Policy](/cancellation-refund) sets out these rules in
 
 - **Rescheduling or cancelling:** please let us know at least 24 hours before the session starts. We will offer you another time, with the same expert wherever possible, or a full refund if you cancel.
 - **Late notice:** if you cancel or ask to reschedule with less than 24 hours' notice, we may treat the session as used. We consider genuine emergencies case by case.
-- **Missed sessions:** if you miss a session without telling us, we will offer you one new time. If you miss that one too, the session counts as used.
+- **Missed sessions:** if you miss a session without telling us, the session counts as used and the fee is not refunded.
 - **Technical problems:** if a session cannot go ahead, or is cut short, because of a technical problem on either side that we accept as genuine, we will reschedule it at no extra cost.
 - **If we cancel:** if your expert has to cancel, we will offer you a new time or, if you prefer, a full refund for that session.
 

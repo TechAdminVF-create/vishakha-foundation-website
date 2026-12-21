@@ -21,7 +21,7 @@ Programmes for schools, colleges and organisations follow the cancellation and r
 
 ## 4. Missed sessions
 
-If you miss a session without telling us, we will offer you one new time free of charge. If you miss that one too, the session counts as used and the fee is not refunded.
+If you miss a session without telling us, the session counts as used and the fee is not refunded.
 
 ## 5. If we cancel or a session can't go ahead
 
