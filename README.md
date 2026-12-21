@@ -51,7 +51,7 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 ### Before connecting the real domain later
 
-- Remove the `X-Robots-Tag: noindex` header block from `vercel.json`. It stops Google indexing this staging copy alongside the live site.
+- `vercel.json` sends `X-Robots-Tag: noindex` on every address except `www.vishakhafoundation.co.in`, so search engines index only the real domain, not the vercel.app copy. Pages that should never be indexed (booking, account, expert portal, session) also carry their own noindex tag.
 - Decide how the forms should send (next section).
 - Fill in the Grievance Officer's email and phone (`SITE["grievance"]` in `tools/content.py`), and have a lawyer review the four policies in `tools/legal/`.
 

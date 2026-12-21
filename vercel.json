@@ -3,20 +3,44 @@
   "framework": null,
   "outputDirectory": "site",
   "rewrites": [
-    { "source": "/sb/:path*", "destination": "https://fhnlpqvegzbwobptpwnh.supabase.co/:path*" }
+    {
+      "source": "/sb/:path*",
+      "destination": "https://fhnlpqvegzbwobptpwnh.supabase.co/:path*"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "missing": [
+        {
+          "type": "host",
+          "value": "www.vishakhafoundation.co.in"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
     },
     {
       "source": "/sb/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

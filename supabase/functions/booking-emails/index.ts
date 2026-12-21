@@ -18,7 +18,7 @@ const FROM = "Vishakha Foundation <no-reply@notifications.vishakhafoundation.co.
 const REPLY_TO = "hr@vishakhafoundation.in";
 const HELP_PHONE = "+91 70166 48075";
 const TZ = "Asia/Kolkata";
-const SITE_URL = (Deno.env.get("SITE_URL") || "https://vishakha-foundation-website.vercel.app").replace(/\/$/, "");
+const SITE_URL = (Deno.env.get("SITE_URL") || "https://www.vishakhafoundation.co.in").replace(/\/$/, "");
 const MODES: Record<string, string> = { video: "Video call", phone: "Voice call" };
 
 // deno-lint-ignore no-explicit-any
