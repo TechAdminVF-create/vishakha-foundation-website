@@ -13,13 +13,12 @@
   var experts = window.VF_EXPERTS || [], AREAS = window.VF_AREAS || {};
   var state = { expert: null, cameFrom: "choose", mode: null, slot: null, flex: false, candidates: null };
   var MODES = { video: "Video Call", phone: "Voice Call" };
-  /* Prices: a video session is the expert's fee; a voice call is VF_VOICE_DISCOUNT less. */
-  var DISCOUNT = window.VF_VOICE_DISCOUNT || 0;
+  /* Prices: each expert's own fee for a video call (fee) and for a voice call (voice_fee; none = video only). */
   function inr(n) {
     var s = String(Math.round(n)), head = s.slice(0, -3), tail = s.slice(-3);
     return "\u20B9" + (head ? head.replace(/\B(?=(\d{2})+$)/g, ",") + "," : "") + tail;
   }
-  function priceFor(e, mode) { return e && e.fee ? (mode === "phone" ? e.fee - DISCOUNT : e.fee) : null; }
+  function priceFor(e, mode) { return e && e.fee ? (mode === "phone" ? (e.voice_fee || null) : e.fee) : null; }
   function rangeOf(list, mode) {
     var all = list.map(function (e) { return priceFor(e, mode); }).filter(function (v) { return v; });
     if (!all.length) return null;
@@ -67,7 +66,7 @@
     var e = r.e, main = form.elements.main.value, also = form.elements.also.value;
     var tags = [main, also].filter(function (k, i, a) { return k && a.indexOf(k) === i && e.tags[k]; })
       .map(function (k) { return '<span class="mi-tag">' + icon("check") + esc(AREAS[k]) + "</span>"; }).join("");
-    var facts = [e.fee ? icon("indian-rupee") + inr(e.fee) + " video \u00B7 " + inr(e.fee - DISCOUNT) + " voice" : "",
+    var facts = [e.fee ? icon("indian-rupee") + inr(e.fee) + " video" + (e.voice_fee ? " \u00B7 " + inr(e.voice_fee) + " voice" : "") : "",
                  e.years ? icon("briefcase") + esc(e.years) : "", e.languages.length ? icon("languages") + esc(e.languages.join(", ")) : ""]
       .filter(Boolean).map(function (f) { return "<span>" + f + "</span>"; }).join("");
     return '<li class="match-item">' + avatar(e) +
@@ -135,7 +134,10 @@
     var list = state.candidates && state.candidates.length ? state.candidates : experts;
     return list.filter(function (e) { return db.bySlug[e.slug]; });
   }
-  function offers(e, mode) { var d = db.bySlug[e.slug]; return !d || !d.modes || d.modes.indexOf(mode) > -1; }
+  function offers(e, mode) {   /* the database's answer, else the website's own list */
+    var d = db.bySlug[e.slug], modes = (d && d.modes) || e.modes;
+    return !modes || modes.indexOf(mode) > -1;
+  }
   function loadSlots() {
     var ids = pool().filter(function (e) { return db.bySlug[e.slug]; }).map(function (e) { return db.bySlug[e.slug].id; });
     if (!ids.length) { slots = []; return Promise.resolve(); }
@@ -169,7 +171,8 @@
       setPrices();
       $$(".mode").forEach(function (m) {   /* an expert who doesn't offer a session type can't be booked for it */
         var mode = m.getAttribute("data-mode");
-        var can = failed || !pool().length || pool().some(function (e) { return offers(e, mode); });
+        var list = state.expert ? [state.expert] : pool();   /* a chosen expert: their own list, even if the database is down */
+        var can = !list.length || list.some(function (e) { return offers(e, mode); });
         m.classList.toggle("is-off", !can);
         $(".mode-head .btn", m).disabled = !can;
         if (!can) $(".mode-head .btn", m).textContent = "Not offered";

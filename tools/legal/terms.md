@@ -83,7 +83,7 @@ Our [Cancellation & Refund Policy](/cancellation-refund) sets out these rules in
 
 ## 10. Fees and payment
 
-Session fees depend on the expert and are listed on our [Pricing](/pricing) page; a voice call costs ₹200 less than a video session with the same expert. We tell you the fee for a session, package or programme before you confirm it. Fees for organisations are set out in their agreement with us.
+Session fees depend on the expert, who sets one fee for a video call and one for a voice call; they are listed on our [Pricing](/pricing) page. We tell you the fee for a session, package or programme before you confirm it. Fees for organisations are set out in their agreement with us.
 
 You can pay using the methods we share with you when you book, such as UPI or bank transfer. Payments made through a bank, card network, UPI app or payment gateway are also governed by that provider's terms. We do not see or store your full card details.
 

@@ -58,8 +58,8 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 ## Prices
 
 Sessions are one-to-one, 45 minutes, by **video call** or **voice call** (chat sessions were dropped in Dec 2026).
-Each expert's video fee is `fee=` on their entry in `EXPERTS` (`tools/content.py`); a voice call costs `VOICE_DISCOUNT`
-(₹200) less. Experts with `fee=None` show "On request" and aren't listed on `/pricing`. Fees appear on `/pricing`, the
+Each expert sets their own fees: `fee=` (video call) and `voice_fee=` (voice call) on their entry in `EXPERTS`
+(`tools/content.py`), from Profiles.xlsx (22 Dec 2026). No `voice_fee` means video calls only (`modes`). Experts with `fee=None` show "On request" and aren't listed on `/pricing`. Fees appear on `/pricing`, the
 expert cards and profiles, and each step of `/book`. Rescheduling and refund rules are in
 `tools/legal/cancellation-refund.md` (`/cancellation-refund`), which the Terms link to.
 
@@ -142,7 +142,7 @@ This rewrites every `.html` file in `site/`. CSS and JS files are edited directl
 
 ## How this copy differs from the original
 
-- **Images**: every image was captured from the live site. Most are at their original size. The About photo is 1200×900 instead of 1248×936. The logo's transparent background was rebuilt, so swap in the original `logo.png` if you have it.
+- **Images**: every image was captured from the live site. Most are at their original size. The About photo is 1200×900 instead of 1248×936. The wings logo was cut out from Shubhajit's upload (Dec 2026).
 - **Forms**: they send by email, as described above.
 - **Booking confirmation**: the original's confirmation wasn't tested, to avoid sending a fake booking.
 - **Naveen's story pop-up**: this reuses his profile bio. Its subtitle line is assumed.

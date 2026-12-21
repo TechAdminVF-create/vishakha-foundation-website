@@ -37,14 +37,21 @@ def inr(n):
     return "₹" + (re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head) + "," if head else "") + tail
 
 
+def modes_of(e):
+    """Session types the expert offers: video always; voice when they have a voice call fee (or no fee set yet)."""
+    return e.get("modes") or (["video", "phone"] if e.get("voice_fee") or not e.get("fee") else ["video"])
+
+
 def fees(e):
-    """(video, voice call) fee in rupees for one session, or None if the expert's fee isn't set yet."""
-    return (e["fee"], e["fee"] - VOICE_DISCOUNT) if e.get("fee") else None
+    """(video, voice call) fee in rupees for one session, voice None if they don't offer voice calls; None if the fee isn't set yet."""
+    return (e["fee"], e.get("voice_fee") if "phone" in modes_of(e) else None) if e.get("fee") else None
 
 
 def fee_text(e):
     f = fees(e)
-    return f"{inr(f[0])} video · {inr(f[1])} voice" if f else '<span class="tba">On request</span>'
+    if not f:
+        return '<span class="tba">On request</span>'
+    return f"{inr(f[0])} video · {inr(f[1])} voice" if f[1] else f"{inr(f[0])} video"
 
 
 # ------------------------------------------------------------------ layout
@@ -618,7 +625,7 @@ def build_pricing():
             continue
         rows += f"""
         <tr><th scope="row"><a class="pr-expert" href="/team/{e['slug']}">{avatar(e)}<span><strong>{e['name']}</strong><small>{e['role']}</small></span></a></th>
-          <td data-label="Video call">{inr(f[0])}</td><td data-label="Voice call">{inr(f[1])}</td>
+          <td data-label="Video call">{inr(f[0])}</td><td data-label="Voice call">{inr(f[1]) if f[1] else '<span class="tba">Not offered</span>'}</td>
           <td class="pr-book"><a class="btn btn-teal btn-sm" href="/book?expert={e['slug']}">Book</a></td></tr>"""
     org_links = "".join(f'<a href="/services/{o["slug"]}">{o["title"]}{ic("arrow-right")}</a>' for o in ORG_PAGES)
     title, text = P["hero"]
@@ -1114,6 +1121,7 @@ def build_book():
     def strength(e, words):  # how many of the expert's expertise lines (or role) mention an area
         return sum(any(w in line.lower() for w in words) for line in e.get("expertise", []) + [e["role"]])
     data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e), years=e.get("years"), fee=e.get("fee"),
+                 voice_fee=e.get("voice_fee"), modes=modes_of(e),
                  languages=e.get("languages") or [], tags={k: strength(e, words) for k, _, words in EXPERTISE_AREAS if strength(e, words)})
             for e in EXPERTS]
     areas = [(k, label) for k, label, _ in EXPERTISE_AREAS if any(k in d["tags"] for d in data)]
@@ -1121,7 +1129,7 @@ def build_book():
     langs = sorted({l for e in EXPERTS for l in (e.get("languages") or [])}, key=lambda l: (l not in ("English", "Hindi"), l))
     lang_opts = "".join(f"<option>{l}</option>" for l in langs)
     modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
-             ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation, and it costs {inr(VOICE_DISCOUNT)} less than video. Confidentiality is guaranteed.")]
+             ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation. Confidentiality is guaranteed.")]
     mode_html = "".join(f"""
         <li class="mode" data-mode="{k}">
           <div class="mode-head"><p class="mode-price" data-price>&#8377; &mdash;</p>
@@ -1200,7 +1208,7 @@ def build_book():
   </div>
 </section>"""
     head = (f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};"
-            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
+            f"window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
     # db=True: the dates and times come from the experts' open slots in the database.
     page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True, db=True)
 
@@ -1284,7 +1292,7 @@ def build_profiles():
         fee_panel = ""
         if f:
             fee_rows = "".join(f'<li><span class="fee-mode">{ic(i)}<span><strong>{t}</strong><small>{SESSION_LENGTH}</small></span></span>'
-                               f'<span class="fee-amt">{inr(v)}</span></li>' for i, t, v in (("video", "Video call", f[0]), ("phone-call", "Voice call", f[1])))
+                               f'<span class="fee-amt">{inr(v)}</span></li>' for i, t, v in (("video", "Video call", f[0]), ("phone-call", "Voice call", f[1])) if v)
             fee_panel = (f'<ul class="fee-list">{fee_rows}</ul><p class="fee-note">Per session. '
                          f'<a href="/pricing">All fees</a> · <a href="/cancellation-refund">Cancellation &amp; Refund Policy</a></p>')
 

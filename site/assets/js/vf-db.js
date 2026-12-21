@@ -54,6 +54,7 @@
     over_email_send_rate_limit: "Too many emails were requested. Please wait a few minutes and try again.",
     email_address_not_authorized: "Password reset by email isn't switched on yet. Please contact the admin to reset your password.",
     session_expired: "Your session has ended. Please log in again.",
+    otp_expired: "That link has expired or was already used. Please ask the admin for a new invite, or use \"Forgot password?\".",
     refresh_token_not_found: "Your session has ended. Please log in again.",
     "23P01": "This overlaps a time you've already added.",
     "23505": "You've already added this time.",
@@ -163,9 +164,21 @@
     recover: function (email, redirectTo) {
       return call("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo), { method: "POST", body: { email: email } });
     },
-    /* After a password-reset (or other) email link, Supabase sends people back with the result in the address
-       bar's # part. Store the session it carries, tidy the address bar, and say what kind of link it was. */
+    /* After an email link, store the session it carries, tidy the address bar, and say what kind of link it was.
+       Two kinds of link arrive here:
+       - ?token_hash=...&type=invite (our invite email): the page checks the one-time token itself, so the link
+         doesn't depend on Supabase's Site URL setting, and email scanners that only open the link can't use it up;
+       - #access_token=... or #error=... (Supabase's own links, e.g. password reset): the result is in the # part. */
     fromLink: function () {
+      var q = new URLSearchParams(location.search), th = q.get("token_hash"), kind = q.get("type");
+      if (th && /^(invite|recovery|magiclink|signup|email)$/.test(kind || "")) {
+        q.delete("token_hash"); q.delete("type");
+        history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+        return call("/auth/v1/verify", { method: "POST", body: { type: kind, token_hash: th } }).then(function (data) {
+          var s = keep(data);
+          return { type: kind, user: s.user };
+        }, function (err) { return { error: err.message }; });
+      }
       var h = location.hash.replace(/^#/, "");
       if (!/(^|&)(access_token|error)=/.test(h)) return Promise.resolve(null);
       var p = new URLSearchParams(h);

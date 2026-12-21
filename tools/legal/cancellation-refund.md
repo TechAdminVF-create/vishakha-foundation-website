@@ -3,7 +3,7 @@ This policy explains how to reschedule or cancel a one-to-one session with a Vis
 ## 1. Sessions and fees
 
 - Every one-to-one session is 45 minutes long, by video call or voice call.
-- Fees are per session and depend on the expert. A voice call costs ₹200 less than a video session with the same expert. Current fees are on our [Pricing](/pricing) page.
+- Fees are per session and depend on the expert, who sets one fee for a video call and one for a voice call. Current fees are on our [Pricing](/pricing) page.
 - You see the fee for your session before you confirm it.
 
 Programmes for schools, colleges and organisations follow the cancellation and refund terms in their agreement with us.
