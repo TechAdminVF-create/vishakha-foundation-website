@@ -10,7 +10,7 @@ SITE = {
                    "career guidance, and emotional well-being programs for students, teachers, and parents.",
     "email": "hr@vishakhafoundation.in",
     "phones": [("+91 70166 48075", "+917016648075"), ("+91 88376 84460", "+918837684460")],
-    "website": "www.vishakhafoundation.in",   # note: vishakhafoundation.co.in is a different organisation
+    "website": "www.vishakhafoundation.co.in",   # confirmed by Shubhajit (registered with GoDaddy). Email stays on vishakhafoundation.in.
     "address": "Ahmedabad, India",
     # Grievance Officer, shown on Contact, Terms and Privacy. Leave email/phone as None to show "To be added".
     "grievance": {"name": "Mr Rajiv Verma", "email": None, "phone": None},
