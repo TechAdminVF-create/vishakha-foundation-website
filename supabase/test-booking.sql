@@ -1,7 +1,7 @@
 -- =============================================================================
 --  Test a booking: the emails and the video room (run in Supabase → SQL Editor)
 --
---  Creates one pretend 30-minute VIDEO booking with Naveen as the expert,
+--  Creates one pretend 45-minute VIDEO booking with Naveen as the expert,
 --  starting 10 minutes from now, so its video room is already open.
 --  The expert email goes to Naveen's registered email; the client email goes
 --  to the address you put in place of YOUR-EMAIL (an inbox you can open).
@@ -19,7 +19,7 @@ with s as (
   insert into public.slots (expert_id, starts_at, ends_at, status)
   select id,
          date_trunc('minute', now()) + interval '10 minutes',
-         date_trunc('minute', now()) + interval '40 minutes',
+         date_trunc('minute', now()) + interval '55 minutes',
          'booked'
   from public.experts where slug = 'naveen-mandhotra'
   returning *
@@ -33,7 +33,7 @@ from s
 returning id, starts_at;
 
 -- If this stops with "Naveen already has a time that overlaps", he has an open
--- time in the next 40 minutes: remove it in the Expert Portal, or try later.
+-- time in the next 55 minutes: remove it in the Expert Portal, or try later.
 
 
 -- ---------------------------------------------------------------- clean-up --

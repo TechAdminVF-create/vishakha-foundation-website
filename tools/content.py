@@ -86,12 +86,13 @@ POLICY_UPDATED = "21 December 2026"
 # ---------------------------------------------------------------- Prices (/pricing, expert cards, profiles, booking)
 # Session types: video call (the expert's fee) and voice call (VOICE_DISCOUNT less). Chat sessions were dropped in Dec 2026.
 VOICE_DISCOUNT = 200
-SESSION_LENGTH = "30–35 minutes"
+SESSION_MINUTES = 45   # every session is 45 minutes (decided 21 Dec 2026; was 30–35). Keep in step with supabase/setup.sql.
+SESSION_LENGTH = f"{SESSION_MINUTES} minutes"
 PRICING = {
     "hero": ("Pricing", "Simple, per-session fees. You see the price before you book."),
     "how": [("video", "Video call", "The expert's session fee. Face to face over secure video."),
             ("phone-call", "Voice call", "₹200 less than a video session. Just your voice, no camera needed."),
-            ("clock", "30–35 minutes", "Every session is one-to-one and lasts 30 to 35 minutes.")],
+            ("clock", "45 minutes", "Every session is one-to-one and lasts 45 minutes.")],
     "table_title": "Fees by expert",
     "table_lead": "Fees are per session, in Indian rupees (₹). Choose an expert to see their profile or book.",
     "more_note": "Fees for our other team members will be added soon. For any of them, please <a href=\"/contact\">contact us</a>.",
@@ -118,7 +119,7 @@ EXPERT_LOGIN = {
 EXPERT_PORTAL = {
     "pw_notice": "You're still using the password the admin set up for you. Please choose your own.",
     "help": "Need a booking moved or cancelled, or something changed on your public profile? Contact the admin.",
-    "add_note": "Clients can book these times. Sessions are at most 35 minutes. Times closer than 2 hours away are hidden from clients.",
+    "add_note": "Clients can book these times. Every session is 45 minutes. Times closer than 2 hours away are hidden from clients.",
 }
 
 # ---------------------------------------------------------------- Contact page
@@ -352,7 +353,7 @@ SERVICES_HUB = {
                    "Pick a time that suits you", "Confidential, always"],
     "modes": [("video", "Video call", "Face to face over secure video, the closest thing to meeting in person."),
               ("phone-call", "Voice call", "Just your voice, no camera needed. Good if your internet isn't strong. ₹200 less than a video session.")],
-    "price_note": "Every session is 30–35 minutes. Fees depend on the expert.",
+    "price_note": "Every session is 45 minutes. Fees depend on the expert.",
     "org_eyebrow": "For organisations",
     "org_title": "Programmes for the people you look after",
     "org_lead": "Choose your organisation to see what we offer. Each page has a short form to request a proposal.",

@@ -17,7 +17,7 @@
   var MODES = { video: ["Video call", "video"], phone: ["Voice call", "phone-call"] };
   var STATUS = { confirmed: ["Confirmed", "ok"], completed: ["Completed", "done"], cancelled: ["Cancelled", "off"], no_show: ["Didn't attend", "off"] };
   var NOTICE_HOURS = 2;   /* keep in step with public.booking_notice() in supabase/setup.sql */
-  var MAX_LEN = 35;       /* longest session allowed; the database refuses anything longer */
+  var SESSION_MIN = window.VF_SESSION_MINUTES || 45;   /* every session is this long; the database accepts nothing else */
   var EARLY_MIN = 15;     /* the video room opens this many minutes before a session (see session-join) */
   var PREFS = "vf_expert_add_prefs";
 
@@ -224,7 +224,7 @@
   var addForm = $("[data-add-form]");
   function plan() {
     var f = addForm, date = f.date.value, from = f.from.value, to = f.to.value, weeks = +f.repeat.value || 1;
-    var len = Math.min(+f.len.value || 30, MAX_LEN);
+    var len = SESSION_MIN;
     var step = len + (+f.gap.value || 0);
     if (!date) return { error: "Please choose a date." };
     var startMin = +from.slice(0, 2) * 60 + +from.slice(3), endMin = +to.slice(0, 2) * 60 + +to.slice(3);
@@ -260,16 +260,13 @@
     out.textContent = text;
   }
   ["change", "input"].forEach(function (ev) { addForm.addEventListener(ev, preview); });
-  addForm.len.addEventListener("change", savePrefs);
   addForm.gap.addEventListener("change", savePrefs);
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ len: addForm.len.value, gap: addForm.gap.value })); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem(PREFS, JSON.stringify({ gap: addForm.gap.value })); } catch (e) { /* storage blocked */ }
   }
   function loadPrefs() {
     var p = null;
     try { p = JSON.parse(localStorage.getItem(PREFS)); } catch (e) { /* storage blocked */ }
-    var len = String((p && p.len) || (me && me.session_minutes <= MAX_LEN && me.session_minutes) || 30);
-    if (addForm.len.querySelector('option[value="' + len + '"]')) addForm.len.value = len;
     if (p && p.gap && addForm.gap.querySelector('option[value="' + p.gap + '"]')) addForm.gap.value = p.gap;
   }
 

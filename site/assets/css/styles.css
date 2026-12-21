@@ -1508,3 +1508,4 @@ a.choice { color: inherit; }
 .s-date.s-tbc .icon { font-size: 22px; color: var(--teal); }
 .s-date.s-tbc span { font-size: 10px; letter-spacing: .04em; text-align: center; }
 .slot-hint a[href^="tel:"] { white-space: nowrap; }
+.field input.is-fixed { background: var(--bg-soft); color: var(--ink); font-weight: 600; cursor: default; }
