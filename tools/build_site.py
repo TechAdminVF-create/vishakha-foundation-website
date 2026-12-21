@@ -82,7 +82,7 @@ def header(active):
     return f"""
 <header class="site-header" data-header>
   <nav class="container nav" aria-label="Primary">
-    <a class="brand" href="/"><img src="/assets/images/brand/logo.png" alt="" width="76" height="76"><span>{SITE['name']}</span></a>
+    <a class="brand" href="/"><img src="/assets/images/brand/logo-wings-160.png" alt="" width="58" height="44"><span>{SITE['name']}</span></a>
     <ul class="nav-links">{links}</ul>
     <div class="nav-actions">
       <a class="btn btn-lime btn-sm" href="/book">Book a Session</a>
@@ -136,7 +136,7 @@ def footer():
 <footer class="site-footer">
   <div class="container footer-main">
     <div class="footer-about">
-      <a class="footer-brand" href="/"><img src="/assets/images/brand/logo.png" alt="" width="56" height="56"><span>{SITE['name']}</span></a>
+      <a class="footer-brand" href="/"><img src="/assets/images/brand/logo-wings-160.png" alt="" width="50" height="38"><span>{SITE['name']}</span></a>
       <h2 class="footer-title">{FOOTER['about_title']}</h2>
       <p>{FOOTER['about'].format(**numbers)}</p>
       <p class="footer-note">{FOOTER['disclaimer']}</p>
@@ -183,14 +183,16 @@ def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, n
 <meta property="og:description" content="{esc(SITE['description'])}">
 <meta property="og:image" content="/assets/images/hero/hero-workshop.jpg">
 <meta name="theme-color" content="#065b5e">
-<link rel="icon" href="/assets/images/brand/logo.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/brand/icon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/images/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/OpenSans-Variable.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/css/styles.css">
 <noscript><style>.splash{{display:none}}.reveal{{opacity:1;transform:none}}</style></noscript>{extra_head}
 </head>
 <body data-forms="{SITE['forms']}">
 {SPRITE}
-<div class="splash" aria-hidden="true"><img src="/assets/images/brand/logo.png" alt=""></div>
+<div class="splash" aria-hidden="true"><img src="/assets/images/brand/logo-wings.webp" alt="" width="520" height="391"></div>
 {header(active)}
 <main id="main">
 {body}
@@ -1041,7 +1043,7 @@ def read_posts():
         a = meta.get("author", "team")
         if a == "team":
             name, role = BLOG["team_author"]
-            av = '<span class="by-avatar logo"><img src="/assets/images/brand/logo.png" alt=""></span>'
+            av = '<span class="by-avatar logo"><img src="/assets/images/brand/logo-wings-160.png" alt=""></span>'
         else:
             e = E[a]
             name, role = e["name"], e["role"]
