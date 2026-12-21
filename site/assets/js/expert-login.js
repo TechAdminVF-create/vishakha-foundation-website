@@ -14,7 +14,7 @@
   var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   var params = new URLSearchParams(location.search);
   var next = params.get("next") || "";
-  if (!/^\/expert\//.test(next)) next = PORTAL;   /* only ever send people on to the portal */
+  if (!/^\/(expert|session)\//.test(next)) next = PORTAL;   /* only ever send people on to the portal or a session */
 
   function show(step) {
     $$(".auth-step", card).forEach(function (el) { el.hidden = el.getAttribute("data-step") !== step; });

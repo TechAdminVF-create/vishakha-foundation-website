@@ -52,12 +52,18 @@ create table if not exists public.experts (
   email           text not null unique
                   check (email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
   active          boolean not null default true,
-  session_minutes integer not null default 50
-                  check (session_minutes between 15 and 180),
+  session_minutes integer not null default 30
+                  check (session_minutes between 15 and 35),
   modes           text[] not null default array['video', 'phone', 'chat']
                   check (modes <@ array['video', 'phone', 'chat'] and cardinality(modes) > 0),
   created_at      timestamptz not null default now()
 );
+
+-- Default session length: 30 minutes (experts can pick 30 or 35 when adding times).
+update public.experts set session_minutes = 30 where session_minutes > 35;
+alter table public.experts alter column session_minutes set default 30;
+alter table public.experts drop constraint if exists experts_session_minutes_check;
+alter table public.experts add constraint experts_session_minutes_check check (session_minutes between 15 and 35);
 
 comment on table public.experts is
   'Experts approved by the tech admin. Only these emails can sign up for an expert login. '
@@ -148,11 +154,17 @@ create table if not exists public.slots (
               check (status in ('open', 'booked')),
   created_at  timestamptz not null default now(),
   constraint slots_valid_length
-    check (ends_at > starts_at and ends_at <= starts_at + interval '3 hours'),
+    check (ends_at > starts_at and ends_at <= starts_at + interval '35 minutes'),
   -- An expert can't have two slots that overlap.
   constraint slots_no_overlap
     exclude using gist (expert_id with =, tstzrange(starts_at, ends_at) with &&)
 );
+
+-- Sessions are at most 35 minutes (decided 21 Dec 2026). Applies to new and
+-- changed times; times added earlier are left as they are.
+alter table public.slots drop constraint if exists slots_valid_length;
+alter table public.slots add constraint slots_valid_length
+  check (ends_at > starts_at and ends_at <= starts_at + interval '35 minutes') not valid;
 
 comment on table public.slots is
   'Times an expert is free. Experts add and remove their own open slots; '

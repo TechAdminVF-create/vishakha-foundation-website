@@ -7,6 +7,9 @@
 // file → Deploy. Then open the function's details and switch OFF "Verify JWT" (the database calls it without a
 // login token). Secret needed (Edge Functions → Secrets): RESEND_API_KEY. Optional: SITE_URL.
 //
+// Video sessions link to the website's /session page, which lets in only the booking's client and expert
+// (see the session-join function).
+//
 // Safe to call more than once: before sending, it marks the booking as emailed (expert_emailed_at /
 // client_notified_at) only if it wasn't already, so each email goes out once. Anyone calling it can at most cause
 // the first, normal email for a real booking. It never reveals booking details in its response.
@@ -114,10 +117,10 @@ const small = (html: string) => `<p style="margin:0 0 10px;font-size:13.5px;line
 
 function joining(b: Row, forExpert: boolean): string {
   if (b.mode === "video") {
-    return b.zoom_join_url
-      ? `Join on Zoom: <a href="${esc(b.zoom_join_url)}" style="color:#065b5e">${esc(b.zoom_join_url)}</a>`
-      : forExpert ? "The Zoom link will follow by email and appear in your Expert Portal."
-                  : "We'll email you the video link before your session.";
+    const link = SITE_URL + "/session/?id=" + b.id;
+    return `Join the video session here: <a href="${link}" style="color:#065b5e;font-weight:bold">${link}</a><br>` +
+      `The room opens 15 minutes before the start time. ` +
+      (forExpert ? "Log in with your expert email to enter as the host." : "Log in with your registered mobile number to enter.");
   }
   if (b.mode === "phone") {
     return forExpert ? "Please call the client at the session time. Their number is in your Expert Portal."

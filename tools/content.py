@@ -87,7 +87,7 @@ EXPERT_LOGIN = {
 EXPERT_PORTAL = {
     "pw_notice": "You're still using the password the admin set up for you. Please choose your own.",
     "help": "Need a booking moved or cancelled, or something changed on your public profile? Contact the admin.",
-    "add_note": "Clients can book these times. Times closer than 2 hours away are hidden from clients.",
+    "add_note": "Clients can book these times. Sessions are at most 35 minutes. Times closer than 2 hours away are hidden from clients.",
 }
 
 # ---------------------------------------------------------------- Contact page

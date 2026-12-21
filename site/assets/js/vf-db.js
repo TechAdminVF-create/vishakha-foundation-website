@@ -20,6 +20,7 @@
      .insert(table, rows)            POST, returns the inserted rows
      .remove(table, query)           DELETE, returns the deleted rows
      .rpc(name, args)                call a database function
+     .fn(name, body)                 call an Edge Function; resolves { status, data }
    Every call returns a Promise. Failed calls reject with an Error whose .message is ready to show to people. */
 (function () {
   "use strict";
@@ -185,7 +186,26 @@
     select: function (table, query) { return asUser("/rest/v1/" + table + (query ? "?" + query : "")); },
     insert: function (table, rows) { return asUser("/rest/v1/" + table, { method: "POST", body: rows, prefer: "return=representation" }); },
     remove: function (table, query) { return asUser("/rest/v1/" + table + "?" + query, { method: "DELETE", prefer: "return=representation" }); },
-    rpc: function (name, args) { return asUser("/rest/v1/rpc/" + name, { method: "POST", body: args || {} }); }
+    rpc: function (name, args) { return asUser("/rest/v1/rpc/" + name, { method: "POST", body: args || {} }); },
+    /* Call an Edge Function as the logged-in person. Resolves with { status, data } whatever the status code, so the
+       page can show the function's own message. Rejects only when the server can't be reached. */
+    fn: function (name, body) {
+      return session().catch(function () { return null; }).then(function (s) {
+        var headers = { apikey: CFG.key, "Content-Type": "application/json" };
+        if (s) headers.Authorization = "Bearer " + s.access_token;
+        return fetch((CFG.url || "/sb") + "/functions/v1/" + name, {
+          method: "POST", headers: headers, body: JSON.stringify(body || {}), cache: "no-store"
+        }).then(function (res) {
+          return res.text().then(function (t) {
+            var data = {};
+            try { data = t ? JSON.parse(t) : {}; } catch (e) { data = {}; }
+            return { status: res.status, data: data };
+          });
+        }, function () {
+          throw new Error("We couldn't reach the server. Please check your internet connection and try again.");
+        });
+      });
+    }
   };
   window.VFDB = VFDB;
 })();

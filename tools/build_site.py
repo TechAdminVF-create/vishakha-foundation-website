@@ -718,6 +718,8 @@ def build_expert_portal():
               <div class="field full"><label for="at-date">Date</label><input id="at-date" name="date" type="date" required></div>
               <div class="field"><label for="at-from">From</label><select id="at-from" name="from">{from_opts}</select></div>
               <div class="field"><label for="at-to">To</label><select id="at-to" name="to">{to_opts}</select></div>
+              <div class="field"><label for="at-len">Session length</label><select id="at-len" name="len"><option value="30">30 minutes</option><option value="35">35 minutes</option></select></div>
+              <div class="field"><label for="at-gap">Break between</label><select id="at-gap" name="gap"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></div>
               <div class="field full"><label for="at-repeat">Repeat</label><select id="at-repeat" name="repeat">{repeat}</select></div>
             </div>
             <p class="add-preview" data-add-preview aria-live="polite"></p>
@@ -746,6 +748,27 @@ def build_expert_portal():
     head = f"\n<script>window.VF_EXPERT_INFO = {json.dumps(info)};</script>"
     page("expert/index.html", "Expert Portal — Vishakha Foundation", body, scripts=["/assets/js/expert-portal.js"],
          extra_head=head, noindex=True, db=True)
+
+
+def build_session():
+    tel_label, tel = SITE["phones"][0]
+    body = f"""
+<section class="session-page teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container">
+    <div class="session-card" data-session-card aria-live="polite">
+      <span class="icon-tile">{ic("video")}</span>
+      <p class="eyebrow">Video session</p>
+      <h1 data-title>Getting your room ready…</h1>
+      <p class="session-text" data-text>Just a moment.</p>
+      <p class="session-count" data-count hidden></p>
+      <div class="session-actions" data-actions></div>
+      <p class="session-help">Trouble joining? Call <a href="tel:{tel}">{tel_label}</a>. Allow camera and microphone when your browser asks.</p>
+      <p class="session-safe">We are not an emergency service. If you feel unsafe, call Tele-MANAS on <a href="tel:14416">14416</a> (free, 24x7) or <a href="tel:112">112</a>.</p>
+    </div>
+  </div>
+</section>"""
+    page("session/index.html", "Your Session — Vishakha Foundation", body, scripts=["/assets/js/session.js"], noindex=True, db=True)
 
 
 def proposal_form(idp, org=None):
@@ -1226,7 +1249,7 @@ def build_404():
 
 if __name__ == "__main__":
     for fn in (build_home, build_about, build_services, build_org_pages, build_contact, build_book, build_login, build_account,
-               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_404):
+               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
     print("Built", sum(1 for _ in OUT.rglob("*.html")), "pages into", OUT)

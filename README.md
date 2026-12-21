@@ -17,6 +17,7 @@ site/                 the website itself (this is what gets deployed)
   assets/js/vf-db.js         connection to Supabase (logins, reads/writes, database functions) via /sb/
   assets/js/expert-login.js  /expert-login: email + password, forgot password, new password from a reset link
   assets/js/expert-portal.js /expert: sessions, availability, add/remove open times, change password
+  assets/js/session.js       /session/?id=…: lets the booking's client or expert into its private video room
   assets/images/...          same folder layout as the original /images/
   assets/fonts/              Open Sans (self-hosted, OFL licence)
   assets/videos/             hero-1080p.mp4 + hero-720p.mp4 (home hero loop)
@@ -31,6 +32,7 @@ supabase/
   setup.sql           database tables, access rules and booking function (paste into Supabase SQL Editor; safe to re-run)
   add-experts.sql     template for approving an expert's email for an expert login
   functions/booking-emails/index.ts   Edge Function: emails the expert and client when a booking is saved
+  functions/session-join/index.ts     Edge Function: makes the Daily.co room for a booking and a personal pass to enter it
   test-booking.sql    creates (and cleans up) a pretend booking to test the booking emails
   email-templates/    branded Supabase Auth emails (reset password)
 SITE-STRUCTURE.md     page-by-page map of the existing site
@@ -74,7 +76,7 @@ Only the Project URL and the publishable key (`sb_publishable_…`) belong in th
 
 **Expert portal (live).** Experts log in at `/expert-login` with their approved email and the password the admin set,
 and land on `/expert`: upcoming and past sessions with the client's details, their open times by day, an "Add available
-times" form (date, from–to, repeat weekly; 50-minute sessions with a 10-minute break), and Change password. Times are
+times" form (date, from–to, session length 30 or 35 minutes, a 5/10/15-minute break, repeat weekly), and Change password. Times are
 India time. The site talks to Supabase only through `/sb/…` on its own domain (a rewrite in `vercel.json`), so a block on
 `supabase.co` by an Indian ISP doesn't break it. "Earliest available" on the Experts page and profiles comes from
 `next_available()`. Auth emails go out through Resend (custom SMTP, set up 21 Dec) from `no-reply@notifications.vishakhafoundation.co.in`
@@ -85,8 +87,18 @@ India time. The site talks to Supabase only through `/sb/…` on its own domain 
 Function (deployed from the dashboard, "Verify JWT" off, secret `RESEND_API_KEY`). It emails the expert (time, session
 type, client name, age, concern; contact details and the client's note stay in the portal) and the client if they gave
 an email (time, expert, how to join, reschedule contact, helpline). Each email is sent once: the booking is marked
-(`expert_emailed_at`, `client_notified_at`) before sending and un-marked if the send fails. If Zoom adds a
-`zoom_join_url`, both emails include it.
+(`expert_emailed_at`, `client_notified_at`) before sending and un-marked if the send fails. Video bookings link both people
+to `/session/?id=<booking id>`.
+
+**Session length.** Every counselling session is 30–35 minutes. The database refuses an open time longer than 35
+minutes (`slots_valid_length`); each expert picks 30 or 35 in the portal (remembered on their device).
+
+**Video sessions (Daily.co).** `/session/?id=…` asks the `session-join` Edge Function (deployed from the dashboard,
+"Verify JWT" off, secret `DAILY_API_KEY`) for a way in. It checks that the person logged in is the booking's client or
+its expert, then creates one private room per booking (`vf-<booking id>`, Mumbai region, max 3 people, no recording) and
+a personal pass for them; the expert's pass makes them the host. The room opens 15 minutes before the start and closes
+15 minutes after the end, then everyone is removed. Before it opens the page counts down and enters by itself.
+Daily's free tier is 10,000 participant-minutes a month (a 30-minute session with two people uses 60).
 
 `/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
 

@@ -17,7 +17,9 @@
   var MODES = { video: ["Video call", "video"], phone: ["Phone call", "phone"], chat: ["Chat session", "message-square"] };
   var STATUS = { confirmed: ["Confirmed", "ok"], completed: ["Completed", "done"], cancelled: ["Cancelled", "off"], no_show: ["Didn't attend", "off"] };
   var NOTICE_HOURS = 2;   /* keep in step with public.booking_notice() in supabase/setup.sql */
-  var BREAK_MIN = 10;     /* gap between back-to-back sessions when adding a range of times */
+  var MAX_LEN = 35;       /* longest session allowed; the database refuses anything longer */
+  var EARLY_MIN = 15;     /* the video room opens this many minutes before a session (see session-join) */
+  var PREFS = "vf_expert_add_prefs";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -116,9 +118,10 @@
     if (b.client_email) contact.push('<a href="mailto:' + esc(b.client_email) + '">' + icon("mail") + esc(b.client_email) + "</a>");
     if (contact.length) details.push("<li><b>Contact</b><span class=\"s-contact\">" + contact.join("") + "</span></li>");
     if (!past && b.status === "confirmed") {
+      var opens = s.getTime() - EARLY_MIN * 60e3;
       var join = b.mode === "video"
-        ? (b.zoom_join_url ? '<a class="btn btn-teal btn-sm" href="' + esc(b.zoom_join_url) + '" target="_blank" rel="noopener">' + icon("video") + "Open Zoom meeting</a>"
-                           : '<span class="s-note">' + icon("video") + "The Zoom link will appear here and in your email once Zoom is connected.</span>")
+        ? '<a class="btn btn-teal btn-sm" href="/session/?id=' + encodeURIComponent(b.id) + '" target="_blank" rel="noopener">' + icon("video") + "Join video session</a>" +
+          (Date.now() < opens ? '<span class="s-note">The room opens at ' + esc(F.time.format(new Date(opens))) + "</span>" : "")
         : b.mode === "phone" ? '<span class="s-note">' + icon("phone") + "Please call the client at the session time.</span>"
         : '<span class="s-note">' + icon("message-square") + "Chat details will be shared before the session.</span>";
       details.push('<li class="s-join">' + join + "</li>");
@@ -188,7 +191,7 @@
     var from = at(dayKey(new Date()), "00:00").toISOString();
     return Promise.all([
       DB.select("slots", "select=id,starts_at,ends_at,status&expert_id=eq." + me.id + "&starts_at=gte." + encodeURIComponent(from) + "&order=starts_at.asc"),
-      DB.select("bookings", "select=id,starts_at,ends_at,mode,status,concern,note,client_name,client_phone,client_email,client_age,zoom_join_url" +
+      DB.select("bookings", "select=id,starts_at,ends_at,mode,status,concern,note,client_name,client_phone,client_email,client_age" +
                             "&expert_id=eq." + me.id + "&order=starts_at.asc")
     ]).then(function (r) {
       slots = r[0] || [];
@@ -222,8 +225,8 @@
   var addForm = $("[data-add-form]");
   function plan() {
     var f = addForm, date = f.date.value, from = f.from.value, to = f.to.value, weeks = +f.repeat.value || 1;
-    var len = (me && me.session_minutes) || 50;
-    var step = Math.ceil((len + BREAK_MIN) / 5) * 5;
+    var len = Math.min(+f.len.value || 30, MAX_LEN);
+    var step = len + (+f.gap.value || 0);
     if (!date) return { error: "Please choose a date." };
     var startMin = +from.slice(0, 2) * 60 + +from.slice(3), endMin = +to.slice(0, 2) * 60 + +to.slice(3);
     if (endMin <= startMin) return { error: "Please choose a To time later than the From time." };
@@ -254,10 +257,22 @@
       var last = at(addDays(p.date, 7 * (p.weeks - 1)), p.starts[0]);
       text += " The same times every " + F.weekday.format(first) + " until " + F.day.format(last) + ": " + p.rows.length + " in all.";
     }
-    text += " Each session is " + p.len + " minutes" + (p.starts.length > 1 ? ", with a " + (p.step - p.len) + "-minute break in between." : ".");
+    text += " Each session is " + p.len + " minutes" + (p.starts.length > 1 && p.step > p.len ? ", with a " + (p.step - p.len) + "-minute break in between." : ".");
     out.textContent = text;
   }
   ["change", "input"].forEach(function (ev) { addForm.addEventListener(ev, preview); });
+  addForm.len.addEventListener("change", savePrefs);
+  addForm.gap.addEventListener("change", savePrefs);
+  function savePrefs() {
+    try { localStorage.setItem(PREFS, JSON.stringify({ len: addForm.len.value, gap: addForm.gap.value })); } catch (e) { /* storage blocked */ }
+  }
+  function loadPrefs() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(PREFS)); } catch (e) { /* storage blocked */ }
+    var len = String((p && p.len) || (me && me.session_minutes <= MAX_LEN && me.session_minutes) || 30);
+    if (addForm.len.querySelector('option[value="' + len + '"]')) addForm.len.value = len;
+    if (p && p.gap && addForm.gap.querySelector('option[value="' + p.gap + '"]')) addForm.gap.value = p.gap;
+  }
 
   addForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -363,6 +378,7 @@
       }
       me = rows[0];
       renderHead(s.user || {});
+      loadPrefs();
       preview();
       return load().then(function () {
         $("[data-loading]").hidden = true;
