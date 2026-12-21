@@ -54,7 +54,6 @@
     over_email_send_rate_limit: "Too many emails were requested. Please wait a few minutes and try again.",
     email_address_not_authorized: "Password reset by email isn't switched on yet. Please contact the admin to reset your password.",
     session_expired: "Your session has ended. Please log in again.",
-    otp_expired: "That link has expired or was already used. Please ask the admin for a new invite, or use \"Forgot password?\".",
     refresh_token_not_found: "Your session has ended. Please log in again.",
     "23P01": "This overlaps a time you've already added.",
     "23505": "You've already added this time.",
@@ -170,6 +169,7 @@
          doesn't depend on Supabase's Site URL setting, and email scanners that only open the link can't use it up;
        - #access_token=... or #error=... (Supabase's own links, e.g. password reset): the result is in the # part. */
     fromLink: function () {
+      var LINK_EXPIRED = "That link has expired or was already used. Please ask the admin for a new invite, or use \"Forgot password?\".";
       var q = new URLSearchParams(location.search), th = q.get("token_hash"), kind = q.get("type");
       if (th && /^(invite|recovery|magiclink|signup|email)$/.test(kind || "")) {
         q.delete("token_hash"); q.delete("type");
@@ -177,7 +177,9 @@
         return call("/auth/v1/verify", { method: "POST", body: { type: kind, token_hash: th } }).then(function (data) {
           var s = keep(data);
           return { type: kind, user: s.user };
-        }, function (err) { return { error: err.message }; });
+        }, function (err) {   /* an expired or used link has its own message (otp_expired also means a wrong WhatsApp code) */
+          return { error: err.code === "otp_expired" || /expired|invalid/i.test(err.raw || "") ? LINK_EXPIRED : err.message };
+        });
       }
       var h = location.hash.replace(/^#/, "");
       if (!/(^|&)(access_token|error)=/.test(h)) return Promise.resolve(null);
@@ -185,7 +187,7 @@
       history.replaceState(null, "", location.pathname + location.search);
       if (p.get("error")) {
         var expired = p.get("error_code") === "otp_expired";
-        return Promise.resolve({ error: expired ? "That link has expired or was already used. Please ask for a new one."
+        return Promise.resolve({ error: expired ? LINK_EXPIRED
                                                 : (p.get("error_description") || "That link didn't work. Please ask for a new one.").replace(/\+/g, " ") });
       }
       var s = keep({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token"),
