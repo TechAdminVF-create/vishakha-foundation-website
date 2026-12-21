@@ -65,14 +65,16 @@ export async function ensureRoom(bookingId: string, nbf: number, exp: number): P
   const created = await daily("/rooms", "POST", {
     name,
     privacy: "private",
+    // Only settings that work on Daily's free plan without a card on file. Not set on purpose:
+    //  - max_participants: a paid-plan setting; rooms using it ask for a payment method. Not needed,
+    //    because the room is private and only the booking's client and expert ever get a pass.
+    //  - geo: Daily already uses the servers nearest the first person to join (Mumbai for India).
     properties: {
       nbf, exp, eject_at_room_exp: true,
-      max_participants: 3,          // expert + client, plus slack for a quick reconnect
       enable_prejoin_ui: true,      // camera / microphone check before entering
       enable_chat: true,
       enable_screenshare: true,
-      enable_knocking: false,
-      geo: "ap-south-1",            // Mumbai
+      enable_knocking: false,       // nobody without a pass can ask to be let in
       lang: "en",
     },
   });

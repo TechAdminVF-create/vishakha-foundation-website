@@ -95,7 +95,7 @@ minutes (`slots_valid_length`); each expert picks 30 or 35 in the portal (rememb
 
 **Video sessions (Daily.co).** `/session/?id=…` asks the `session-join` Edge Function (deployed from the dashboard,
 "Verify JWT" off, secret `DAILY_API_KEY`) for a way in. It checks that the person logged in is the booking's client or
-its expert, then creates one private room per booking (`vf-<booking id>`, Mumbai region, max 3 people, no recording) and
+its expert, then creates one private room per booking (`vf-<booking id>`, no recording; only settings that work on Daily's free plan without a card, so no `max_participants` or `geo`) and
 a personal pass for them; the expert's pass makes them the host. The room opens 15 minutes before the start and closes
 15 minutes after the end, then everyone is removed. Before it opens the page counts down and enters by itself.
 Daily's free tier is 10,000 participant-minutes a month (a 30-minute session with two people uses 60).
