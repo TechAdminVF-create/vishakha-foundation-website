@@ -57,7 +57,7 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 ## Prices
 
-Sessions are one-to-one, 30–35 minutes, by **video call** or **voice call** (chat sessions were dropped in Dec 2026).
+Sessions are one-to-one, 45 minutes, by **video call** or **voice call** (chat sessions were dropped in Dec 2026).
 Each expert's video fee is `fee=` on their entry in `EXPERTS` (`tools/content.py`); a voice call costs `VOICE_DISCOUNT`
 (₹200) less. Experts with `fee=None` show "On request" and aren't listed on `/pricing`. Fees appear on `/pricing`, the
 expert cards and profiles, and each step of `/book`. Rescheduling and refund rules are in
@@ -84,7 +84,7 @@ Only the Project URL and the publishable key (`sb_publishable_…`) belong in th
 
 **Expert portal (live).** Experts log in at `/expert-login` with their approved email and the password the admin set,
 and land on `/expert`: upcoming and past sessions with the client's details, their open times by day, an "Add available
-times" form (date, from–to, session length 30 or 35 minutes, a 5/10/15-minute break, repeat weekly), and Change password. Times are
+times" form (date, from–to, 45-minute sessions with a 5/10/15-minute break, repeat weekly), and Change password. Times are
 India time. The site talks to Supabase only through `/sb/…` on its own domain (a rewrite in `vercel.json`), so a block on
 `supabase.co` by an Indian ISP doesn't break it. "Earliest available" on the Experts page and profiles comes from
 `next_available()`. Auth emails go out through Resend (custom SMTP, set up 21 Dec) from `no-reply@notifications.vishakhafoundation.co.in`
@@ -98,8 +98,10 @@ an email (time, expert, how to join, reschedule contact, helpline). Each email i
 (`expert_emailed_at`, `client_notified_at`) before sending and un-marked if the send fails. Video bookings link both people
 to `/session/?id=<booking id>`.
 
-**Session length.** Every counselling session is 30–35 minutes. The database refuses an open time longer than 35
-minutes (`slots_valid_length`); each expert picks 30 or 35 in the portal (remembered on their device).
+**Session length.** Every counselling session is 45 minutes (`SESSION_MINUTES` in `tools/content.py`; it was 30–35
+until 21 Dec 2026). The database accepts only 45-minute open times (`slots_valid_length`), and the portal adds only
+45-minute times. `supabase/sessions-45.sql` moves an existing database over: open times become 45 minutes where
+nothing is in the way, and the rest are removed.
 
 **Video sessions (Daily.co).** `/session/?id=…` asks the `session-join` Edge Function (deployed from the dashboard,
 "Verify JWT" off, secret `DAILY_API_KEY`) for a way in. It checks that the person logged in is the booking's client or
@@ -114,7 +116,7 @@ Daily's free tier is 10,000 participant-minutes a month (a 30-minute session wit
 times at least 2 hours away (`booking_notice()`), and only the session types the expert offers. Choosing a time sends
 a request, which the team confirms by call or email. An expert with no open times online (anyone not yet in the
 database) can still be requested with "Request a time", and so can anyone if the times can't be loaded.
-`supabase/fix-long-times.sql` shortens open times longer than 35 minutes that were added before the 30–35-minute rule.
+Times of another length can't be booked: `supabase/sessions-45.sql` sets them to 45 minutes.
 
 To go live, replace the `backend` object at the top of `site/assets/js/auth.js` with calls to a real OTP service and database. The rest of the site only talks to `window.VFAuth`. Sending OTP SMS in India also needs DLT registration (sender ID and message template) with your SMS provider. Update the "Your account" paragraph in `tools/legal/privacy.md` when accounts move to a server.
 

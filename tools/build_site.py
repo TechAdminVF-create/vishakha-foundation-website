@@ -784,7 +784,7 @@ def build_expert_portal():
               <div class="field full"><label for="at-date">Date</label><input id="at-date" name="date" type="date" required></div>
               <div class="field"><label for="at-from">From</label><select id="at-from" name="from">{from_opts}</select></div>
               <div class="field"><label for="at-to">To</label><select id="at-to" name="to">{to_opts}</select></div>
-              <div class="field"><label for="at-len">Session length</label><select id="at-len" name="len"><option value="30">30 minutes</option><option value="35">35 minutes</option></select></div>
+              <div class="field"><label for="at-len">Session length</label><input id="at-len" class="is-fixed" value="{SESSION_MINUTES} minutes" readonly aria-readonly="true"></div>
               <div class="field"><label for="at-gap">Break between</label><select id="at-gap" name="gap"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></div>
               <div class="field full"><label for="at-repeat">Repeat</label><select id="at-repeat" name="repeat">{repeat}</select></div>
             </div>
@@ -811,7 +811,7 @@ def build_expert_portal():
   </div>
 </section>
 <div class="toast" data-toast role="status" aria-live="polite" hidden></div>"""
-    head = f"\n<script>window.VF_EXPERT_INFO = {json.dumps(info)};</script>"
+    head = f"\n<script>window.VF_EXPERT_INFO = {json.dumps(info)};window.VF_SESSION_MINUTES = {SESSION_MINUTES};</script>"
     page("expert/index.html", "Expert Portal — Vishakha Foundation", body, scripts=["/assets/js/expert-portal.js"],
          extra_head=head, noindex=True, db=True)
 

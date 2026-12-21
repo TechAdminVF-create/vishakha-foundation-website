@@ -12,7 +12,7 @@ In these Terms, "you" means anyone who visits our website or uses our services, 
 
 Our services ("Services") include:
 
-- one-to-one counselling and therapy sessions of 30 to 35 minutes, by video call or voice call, and session packages;
+- one-to-one counselling and therapy sessions of 45 minutes, by video call or voice call, and session packages;
 - psychometric assessments, aptitude tests and the reports based on them;
 - career guidance;
 - workshops, webinars, seminars and training for students, parents, teachers and staff;

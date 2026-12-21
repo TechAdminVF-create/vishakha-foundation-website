@@ -52,18 +52,18 @@ create table if not exists public.experts (
   email           text not null unique
                   check (email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
   active          boolean not null default true,
-  session_minutes integer not null default 30
-                  check (session_minutes between 15 and 35),
+  session_minutes integer not null default 45
+                  check (session_minutes = 45),
   modes           text[] not null default array['video', 'phone']
                   check (modes <@ array['video', 'phone'] and cardinality(modes) > 0),
   created_at      timestamptz not null default now()
 );
 
--- Default session length: 30 minutes (experts can pick 30 or 35 when adding times).
-update public.experts set session_minutes = 30 where session_minutes > 35;
-alter table public.experts alter column session_minutes set default 30;
+-- Every session is 45 minutes (decided 21 Dec 2026; was 30–35).
 alter table public.experts drop constraint if exists experts_session_minutes_check;
-alter table public.experts add constraint experts_session_minutes_check check (session_minutes between 15 and 35);
+update public.experts set session_minutes = 45 where session_minutes is distinct from 45;
+alter table public.experts alter column session_minutes set default 45;
+alter table public.experts add constraint experts_session_minutes_check check (session_minutes = 45);
 
 -- Session types: video call and voice call ('phone'). Chat sessions were dropped in Dec 2026.
 update public.experts set modes = array_remove(modes, 'chat') where 'chat' = any (modes);
@@ -161,17 +161,17 @@ create table if not exists public.slots (
               check (status in ('open', 'booked')),
   created_at  timestamptz not null default now(),
   constraint slots_valid_length
-    check (ends_at > starts_at and ends_at <= starts_at + interval '35 minutes'),
+    check (ends_at = starts_at + interval '45 minutes'),
   -- An expert can't have two slots that overlap.
   constraint slots_no_overlap
     exclude using gist (expert_id with =, tstzrange(starts_at, ends_at) with &&)
 );
 
--- Sessions are at most 35 minutes (decided 21 Dec 2026). Applies to new and
--- changed times; times added earlier are left as they are.
+-- Every session is 45 minutes. Applies to new and changed times straight away; older times are
+-- brought into line after the bookings table below, then the rule is checked on every row.
 alter table public.slots drop constraint if exists slots_valid_length;
 alter table public.slots add constraint slots_valid_length
-  check (ends_at > starts_at and ends_at <= starts_at + interval '35 minutes') not valid;
+  check (ends_at = starts_at + interval '45 minutes') not valid;
 
 comment on table public.slots is
   'Times an expert is free. Experts add and remove their own open slots; '
@@ -224,6 +224,30 @@ alter table public.bookings add constraint bookings_mode_check check (mode in ('
 create index if not exists bookings_expert_idx
   on public.bookings (expert_id, starts_at desc);
 
+
+-- Every session is 45 minutes (decided 21 Dec 2026; was 30–35). Open times from now on are set to
+-- 45 minutes where nothing else of the expert's is in the way, and removed where something is (the
+-- expert adds them again in the portal). Booked times keep their length. Once no time of another
+-- length is left, the rule covers every row, old ones included.
+update public.slots s
+   set ends_at = s.starts_at + interval '45 minutes'
+ where s.status = 'open'
+   and s.starts_at > now()
+   and s.ends_at <> s.starts_at + interval '45 minutes'
+   and not exists (
+     select 1 from public.slots o
+      where o.expert_id = s.expert_id and o.id <> s.id
+        and tstzrange(o.starts_at, o.ends_at) && tstzrange(s.starts_at, s.starts_at + interval '45 minutes'));
+delete from public.slots s
+ where s.status = 'open'
+   and s.ends_at <> s.starts_at + interval '45 minutes'
+   and not exists (select 1 from public.bookings b where b.slot_id = s.id);
+do $$
+begin
+  if not exists (select 1 from public.slots where ends_at <> starts_at + interval '45 minutes') then
+    alter table public.slots validate constraint slots_valid_length;
+  end if;
+end $$;
 
 -- -------------------------------------------------------- booking functions --
 
