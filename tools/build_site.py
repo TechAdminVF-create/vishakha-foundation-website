@@ -1129,7 +1129,7 @@ def build_book():
             <button class="btn btn-teal" type="button" aria-pressed="false">Select</button></div>
           <div class="slots"><div class="dates" role="tablist" aria-label="Choose a date"></div>
             <p class="slot-hint">Please select a date first</p><ul class="times"></ul>
-            <p class="slot-note">Time slots shown are placeholders. We'll confirm your final time by call or email.</p></div>
+            <p class="slot-note">These are the expert's open times, in Indian time (IST). Choosing one sends a request: our team confirms your session by call or email.</p></div>
         </li>""" for k, t, d in modes)
     body = f"""{page_hero("Book Your Session", "Fix a one-on-one, confidential session with a Vishakha Foundation expert.")}
 <section class="section section-page">
@@ -1200,8 +1200,9 @@ def build_book():
   </div>
 </section>"""
     head = (f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};"
-            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};</script>")
-    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True)
+            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
+    # db=True: the dates and times come from the experts' open slots in the database.
+    page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True, db=True)
 
 
 def tags_for(e):

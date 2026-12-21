@@ -110,6 +110,12 @@ Daily's free tier is 10,000 participant-minutes a month (a 30-minute session wit
 
 `/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
 
+**Booking times are real.** `/book` shows each expert's open times from the database (`slots`, in IST): only open
+times at least 2 hours away (`booking_notice()`), and only the session types the expert offers. Choosing a time sends
+a request, which the team confirms by call or email. An expert with no open times online (anyone not yet in the
+database) can still be requested with "Request a time", and so can anyone if the times can't be loaded.
+`supabase/fix-long-times.sql` shortens open times longer than 35 minutes that were added before the 30–35-minute rule.
+
 To go live, replace the `backend` object at the top of `site/assets/js/auth.js` with calls to a real OTP service and database. The rest of the site only talks to `window.VFAuth`. Sending OTP SMS in India also needs DLT registration (sender ID and message template) with your SMS provider. Update the "Your account" paragraph in `tools/legal/privacy.md` when accounts move to a server.
 
 ## Preview locally

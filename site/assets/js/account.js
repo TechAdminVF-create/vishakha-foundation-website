@@ -24,7 +24,8 @@
   function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function parse(iso) { var p = String(iso).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-  function isPast(b) { return b.status === "completed" || b.status === "cancelled" || parse(b.date) < today(); }
+  function isPast(b) { return b.status === "completed" || b.status === "cancelled" || (!!b.date && parse(b.date) < today()); }
+  function sortKey(b) { return b.at || (b.date || "9999") + " " + b.time; }   /* requests with no time yet go last */
   function initials(n) { return (n || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
 
   /* Header */
@@ -39,18 +40,19 @@
   /* Sessions */
   function title(b) { return (MODES[b.mode] || [b.mode])[0] + " with " + (b.expert ? b.expert.name : "the best available expert"); }
   function card(b, past) {
-    var d = parse(b.date), mode = MODES[b.mode] || [b.mode, "calendar"];
+    var d = b.date ? parse(b.date) : null, mode = MODES[b.mode] || [b.mode, "calendar"];
     var st = STATUS[past && b.status === "requested" ? "lapsed" : b.status] || STATUS.requested;
     var ex = b.expert && experts[b.expert.slug];
     var mail = "mailto:" + helpEmail + "?subject=" + encodeURIComponent("Reschedule or cancel: " + title(b) + ", " +
-               d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + b.time);
+               (d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + b.time : "time to be arranged"));
     var actions = past
       ? '<a class="btn btn-outline btn-sm" href="/book' + (b.expert ? "?expert=" + encodeURIComponent(b.expert.slug) : "") + '">' + icon("rotate-ccw") + "Book again</a>"
       : (b.status === "confirmed" ? '<span class="s-note">' + icon("mail") + "Joining details come by email before the session</span>" : "") +
         '<a class="link-btn" href="' + mail + '">Reschedule or cancel</a>';
     return '<li class="session' + (b.sample ? " is-sample" : "") + '">' +
-      '<div class="s-date"><span>' + d.toLocaleDateString("en-GB", { month: "short" }) + "</span><b>" + d.getDate() + "</b><span>" +
-        d.toLocaleDateString("en-GB", { weekday: "short" }) + "</span></div>" +
+      (d ? '<div class="s-date"><span>' + d.toLocaleDateString("en-GB", { month: "short" }) + "</span><b>" + d.getDate() + "</b><span>" +
+             d.toLocaleDateString("en-GB", { weekday: "short" }) + "</span></div>"
+         : '<div class="s-date s-tbc">' + icon("calendar-clock") + "<span>Time TBC</span></div>") +
       '<div class="s-main"><p class="s-title">' + esc(title(b)) + (b.sample ? ' <span class="sample-tag">Sample</span>' : "") + "</p>" +
         '<p class="s-meta">' + (ex && ex.photo ? '<img class="s-avatar" src="' + esc(ex.photo) + '" alt="">' : "") +
         icon("clock") + esc(b.time) + '<span class="dot" aria-hidden="true"></span>' + icon(mode[1]) + esc(mode[0]) + "</p></div>" +
@@ -67,8 +69,8 @@
   }
   function render() {
     return A.bookings().then(function (list) {
-      var up = list.filter(function (b) { return !isPast(b); }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
-      var past = list.filter(isPast).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+      var up = list.filter(function (b) { return !isPast(b); }).sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b)); });
+      var past = list.filter(isPast).sort(function (a, b) { return sortKey(b).localeCompare(sortKey(a)); });
       $$("[data-count=all]").forEach(function (e) { e.textContent = list.length; });
       $$("[data-count=upcoming]").forEach(function (e) { e.textContent = up.length; });
       $$("[data-count=past]").forEach(function (e) { e.textContent = past.length; });

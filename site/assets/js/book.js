@@ -1,13 +1,17 @@
 /* Vishakha Foundation — "Book a Session" multi-step flow.
    Steps: choose → match (concerns → suggested experts) → mode/date/time → details → done.
    "Select your expert" goes to /team, whose cards come back here as /book?expert=<slug>.
-   URL shortcuts: /book?expert=<slug> (opens the mode step) and /book?match=auto (opens the match step). */
+   URL shortcuts: /book?expert=<slug> (opens the mode step) and /book?match=auto (opens the match step).
+
+   Dates and times are the experts' real open times from the database (shown in IST). Choosing one sends a request,
+   which the team confirms by call or email. An expert with no open times online can still be requested
+   ("Request a time"), and so can anyone if the times can't be loaded. */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var experts = window.VF_EXPERTS || [], AREAS = window.VF_AREAS || {};
-  var state = { expert: null, cameFrom: "choose", mode: null, date: null, time: null };
+  var state = { expert: null, cameFrom: "choose", mode: null, slot: null, flex: false, candidates: null };
   var MODES = { video: "Video Call", phone: "Voice Call" };
   /* Prices: a video session is the expert's fee; a voice call is VF_VOICE_DISCOUNT less. */
   var DISCOUNT = window.VF_VOICE_DISCOUNT || 0;
@@ -16,15 +20,17 @@
     return "\u20B9" + (head ? head.replace(/\B(?=(\d{2})+$)/g, ",") + "," : "") + tail;
   }
   function priceFor(e, mode) { return e && e.fee ? (mode === "phone" ? e.fee - DISCOUNT : e.fee) : null; }
-  function feeRange(mode) {  /* "Let us assign" — the price depends on the expert we assign */
-    var all = experts.map(function (e) { return priceFor(e, mode); }).filter(function (v) { return v; });
+  function rangeOf(list, mode) {
+    var all = list.map(function (e) { return priceFor(e, mode); }).filter(function (v) { return v; });
     if (!all.length) return null;
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
     return lo === hi ? inr(lo) : inr(lo) + "\u2013" + inr(hi);
   }
   function priceLabel(mode) {
     if (state.expert) { var p = priceFor(state.expert, mode); return p ? inr(p) : null; }
-    return feeRange(mode);
+    var list = pool();   /* "Let us assign": the experts whose times are shown, else every matching expert */
+    if (!list.length) list = state.candidates && state.candidates.length ? state.candidates : experts;
+    return rangeOf(list, mode);
   }
 
   function show(step) {
@@ -97,86 +103,183 @@
     results.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   more.addEventListener("click", function () { expanded = true; render(); });
-  $("[data-auto]").addEventListener("click", function () { state.expert = null; state.cameFrom = "match"; openMode(); });
+  $("[data-auto]").addEventListener("click", function () {
+    state.expert = null; state.cameFrom = "match";
+    state.candidates = ranked.length ? ranked.map(function (r) { return r.e; }) : null;
+    openMode();
+  });
 
-  /* Step: mode + date + time */
-  function openMode() {
-    var box = $("[data-chosen]");
-    if (state.expert) {
-      box.innerHTML = avatar(state.expert) + '<span><strong>' + state.expert.name + '</strong><small>' + state.expert.role + '</small></span>';
-      box.hidden = false;
-    } else { box.hidden = true; }
+  /* Step: mode + real open times */
+  var DB = window.VFDB && window.VFDB.ready ? window.VFDB : null, PHONE = window.VF_HELP_PHONE || "";
+  var TZ = (window.VF_SB || {}).tz || "Asia/Kolkata";
+  var F = {
+    day: new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }),
+    date: new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "short" }),
+    time: new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }),
+    key: new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })
+  };
+  var db = { ready: null, bySlug: {}, byId: {} };   /* experts as stored in the database: id and session types */
+  var slots = [], failed = false, loading = Promise.resolve();
+  function first(name) { return String(name || "").split(/\s+/).slice(0, /^Dr\.?$/.test(String(name).split(/\s+/)[0]) ? 2 : 1).join(" "); }
+  function loadExperts() {
+    if (!DB) return Promise.reject(new Error("no database"));
+    if (!db.ready) {
+      db.ready = DB.select("experts", "select=id,slug,modes").then(function (rows) {
+        (rows || []).forEach(function (r) { db.bySlug[r.slug] = r; db.byId[r.id] = r; });
+      }, function (err) { db.ready = null; throw err; });
+    }
+    return db.ready;
+  }
+  function pool() {   /* experts whose open times are shown: the chosen one, or (we assign) the matches / everyone */
+    if (state.expert) return [state.expert];
+    var list = state.candidates && state.candidates.length ? state.candidates : experts;
+    return list.filter(function (e) { return db.bySlug[e.slug]; });
+  }
+  function offers(e, mode) { var d = db.bySlug[e.slug]; return !d || !d.modes || d.modes.indexOf(mode) > -1; }
+  function loadSlots() {
+    var ids = pool().filter(function (e) { return db.bySlug[e.slug]; }).map(function (e) { return db.bySlug[e.slug].id; });
+    if (!ids.length) { slots = []; return Promise.resolve(); }
+    /* Only open, future times: an expert signed in on this browser would otherwise also see their booked ones. */
+    var now = new Date().toISOString(), until = new Date(Date.now() + 30 * 864e5).toISOString();
+    return DB.select("slots", "select=id,expert_id,starts_at,ends_at&status=eq.open&expert_id=in.(" + ids.join(",") + ")" +
+                     "&starts_at=gt." + encodeURIComponent(now) + "&starts_at=lt." + encodeURIComponent(until) + "&order=starts_at&limit=500")
+      .then(function (rows) { slots = rows || []; });
+  }
+  function setPrices() {
     $$(".mode").forEach(function (m) {
       var label = priceLabel(m.getAttribute("data-mode")), el = $("[data-price]", m);
       el.textContent = label || "Fee on request";
-      el.classList.toggle("is-range", !state.expert && !!label);
+      el.classList.toggle("is-range", !state.expert && !!label && label.indexOf("\u2013") > -1);
       el.classList.toggle("is-tba", !label);
       el.title = !state.expert && label ? "Depends on the expert we assign" : "";
     });
     var note = $("[data-price-note]");
     if (note) note.hidden = !!state.expert;
-    resetMode(); show("mode");
   }
-  function resetMode() {
-    state.mode = state.date = state.time = null;
-    $$(".mode").forEach(function (m) { m.classList.remove("is-selected"); var b = $(".mode-head .btn", m); b.innerHTML = "Select"; b.setAttribute("aria-pressed", "false"); });
+  function openMode() {
+    var box = $("[data-chosen]");
+    if (state.expert) {
+      box.innerHTML = avatar(state.expert) + '<span><strong>' + esc(state.expert.name) + '</strong><small>' + esc(state.expert.role) + '</small></span>';
+      box.hidden = false;
+    } else { box.hidden = true; }
+    $$(".mode").forEach(function (m) { m.classList.remove("is-off"); $(".mode-head .btn", m).disabled = false; });
+    resetMode(); setPrices(); show("mode");
+    slots = []; failed = false;
+    loading = loadExperts().then(loadSlots).catch(function () { failed = true; slots = []; }).then(function () {
+      setPrices();
+      $$(".mode").forEach(function (m) {   /* an expert who doesn't offer a session type can't be booked for it */
+        var mode = m.getAttribute("data-mode");
+        var can = failed || !pool().length || pool().some(function (e) { return offers(e, mode); });
+        m.classList.toggle("is-off", !can);
+        $(".mode-head .btn", m).disabled = !can;
+        if (!can) $(".mode-head .btn", m).textContent = "Not offered";
+      });
+      var sel = $(".mode.is-selected");
+      if (sel && sel.classList.contains("is-off")) resetMode();   /* picked before we knew it isn't offered */
+      else if (sel) drawDates(sel);
+    });
+    return loading;
+  }
+  function resetMode() {   /* clears the selection; a session type marked "Not offered" stays that way */
+    state.mode = null; state.slot = null; state.flex = false;
+    $$(".mode").forEach(function (m) {
+      m.classList.remove("is-selected");
+      var b = $(".mode-head .btn", m);
+      if (!m.classList.contains("is-off")) { b.innerHTML = "Select"; b.setAttribute("aria-pressed", "false"); }
+      $(".dates", m).innerHTML = ""; $(".times", m).innerHTML = "";
+    });
     updateContinue();
   }
-  var days = [], now = new Date();
-  for (var i = 1; i <= 7; i++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); days.push(d); }
-  var times = ["10:00 AM", "11:30 AM", "02:00 PM", "04:00 PM", "05:30 PM"];
-  function dayLabel(d) { return d.toLocaleDateString("en-GB", { weekday: "short" }); }
-  function dateLabel(d) { return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
-
-  $$(".mode").forEach(function (m) {
-    var dates = $(".dates", m), timesBox = $(".times", m), hint = $(".slot-hint", m);
-    dates.innerHTML = days.map(function (d, i) {
-      return '<button type="button" role="tab" aria-selected="false" data-i="' + i + '"><b>' + dayLabel(d) + '</b><small>' + dateLabel(d) + '</small></button>';
-    }).join("");
-    $(".mode-head .btn", m).addEventListener("click", function () {
-      resetMode(); state.mode = m.getAttribute("data-mode"); m.classList.add("is-selected");
-      var b = $(".mode-head .btn", m); b.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> Selected'; b.setAttribute("aria-pressed", "true");
-      $$("button", dates).forEach(function (x) { x.setAttribute("aria-selected", "false"); });
-      timesBox.innerHTML = ""; hint.textContent = "Please select a date first";
+  function flexOffer(hint, why) {
+    hint.innerHTML = why + " You can still send a request, and we'll call or email you to fix a time" +
+      (PHONE ? ', or call <a href="tel:' + esc(PHONE.replace(/[^+\d]/g, "")) + '">' + esc(PHONE) + "</a>" : "") + "." +
+      ' <button class="btn btn-outline btn-sm slot-flex" type="button" data-flex aria-pressed="false">Request a time</button>';
+    var b = $("[data-flex]", hint);
+    b.addEventListener("click", function () {
+      state.flex = true; b.setAttribute("aria-pressed", "true"); b.innerHTML = icon("check") + " Time to be arranged";
+      updateContinue();
     });
+  }
+  function drawDates(m) {
+    var mode = m.getAttribute("data-mode"), dates = $(".dates", m), timesBox = $(".times", m), hint = $(".slot-hint", m);
+    var mine = slots.filter(function (s) { var d = db.byId[s.expert_id]; return d && (!d.modes || d.modes.indexOf(mode) > -1); });
+    var days = [];
+    mine.forEach(function (s) { var k = F.key.format(new Date(s.starts_at)); if (days.indexOf(k) < 0) days.push(k); });
+    state.slot = null; state.flex = false; updateContinue();
+    timesBox.innerHTML = "";
+    var note = $(".slot-note", m); if (note) note.hidden = !days.length;   /* "These are the expert's open times" */
+    if (!days.length) {
+      dates.innerHTML = "";
+      flexOffer(hint, failed ? "We couldn't load open times just now."
+                             : state.expert ? esc(first(state.expert.name)) + " hasn't added open times online yet."
+                             : "No open times online in the next few weeks yet.");
+      return;
+    }
+    dates.innerHTML = days.slice(0, 21).map(function (k) {
+      var d = new Date(mine.filter(function (s) { return F.key.format(new Date(s.starts_at)) === k; })[0].starts_at);
+      return '<button type="button" role="tab" aria-selected="false" data-day="' + k + '"><b>' + F.day.format(d) + "</b><small>" + F.date.format(d) + "</small></button>";
+    }).join("");
+    hint.textContent = "Please select a date first";
     $$("button", dates).forEach(function (btn) {
       btn.addEventListener("click", function () {
         $$("button", dates).forEach(function (x) { x.setAttribute("aria-selected", String(x === btn)); });
-        state.date = days[+btn.getAttribute("data-i")]; state.time = null;
-        hint.textContent = "Choose a time that suits you";
-        timesBox.innerHTML = times.map(function (t) { return '<li><button type="button" aria-pressed="false">' + t + "</button></li>"; }).join("");
+        state.slot = null; updateContinue();
+        var day = btn.getAttribute("data-day");
+        var times = mine.filter(function (s) { return F.key.format(new Date(s.starts_at)) === day; });
+        hint.textContent = "Choose a time that suits you (IST)";
+        timesBox.innerHTML = times.map(function (s) {
+          var d = db.byId[s.expert_id], e = d && find(d.slug);
+          return '<li><button type="button" aria-pressed="false" data-slot="' + s.id + '">' + esc(F.time.format(new Date(s.starts_at))) +
+            (state.expert || !e ? "" : "<small>" + esc(first(e.name)) + "</small>") + "</button></li>";
+        }).join("");
         $$("button", timesBox).forEach(function (tb) {
           tb.addEventListener("click", function () {
             $$("button", timesBox).forEach(function (x) { x.setAttribute("aria-pressed", String(x === tb)); });
-            state.time = tb.textContent; updateContinue();
+            state.slot = slots.filter(function (s) { return s.id === tb.getAttribute("data-slot"); })[0] || null;
+            updateContinue();
           });
         });
-        updateContinue();
       });
     });
+  }
+  $$(".mode").forEach(function (m) {
+    $(".mode-head .btn", m).addEventListener("click", function () {
+      resetMode(); state.mode = m.getAttribute("data-mode"); m.classList.add("is-selected");
+      var b = $(".mode-head .btn", m); b.innerHTML = icon("check") + " Selected"; b.setAttribute("aria-pressed", "true");
+      $(".slot-hint", m).textContent = "Loading open times\u2026";
+      loading.then(function () { if (state.mode === m.getAttribute("data-mode")) drawDates(m); });
+    });
   });
-  function updateContinue() { $("[data-continue]").disabled = !(state.mode && state.date && state.time); }
+  function updateContinue() { $("[data-continue]").disabled = !(state.mode && (state.slot || state.flex)); }
 
+  function chosen() {   /* the expert the request is for: the one chosen, or the one whose time was picked */
+    if (state.expert) return state.expert;
+    var d = state.slot && db.byId[state.slot.expert_id];
+    return d ? find(d.slug) : null;
+  }
   $("[data-continue]").addEventListener("click", function () {
-    var when = state.date.toLocaleDateString("en-GB", { weekday: "short" }) + ", " + dateLabel(state.date);
-    var price = priceLabel(state.mode);
-    $("[data-summary]").textContent = MODES[state.mode] + (state.expert ? " with " + state.expert.name : "") +
-      (price ? " · " + price : "") + " · " + when + " · " + state.time;
+    var e = chosen(), start = state.slot ? new Date(state.slot.starts_at) : null;
+    var when = start ? F.day.format(start) + ", " + F.date.format(start) : "To be arranged";
+    var time = start ? F.time.format(start) + " IST" : "To be arranged";
+    var p = e ? priceFor(e, state.mode) : null, price = e ? (p ? inr(p) : null) : priceLabel(state.mode);
+    $("[data-summary]").textContent = MODES[state.mode] + (e ? " with " + e.name : "") + (price ? " \u00B7 " + price : "") +
+      " \u00B7 " + (start ? when + " \u00B7 " + time : "Time to be arranged");
     var f = $("[data-booking-form]");
-    f.elements.expert.value = state.expert ? state.expert.name : "Best available expert";
-    f.elements.mode.value = MODES[state.mode]; f.elements.date.value = when; f.elements.time.value = state.time;
-    f.elements.fee.value = price ? price + (state.expert ? "" : " (depends on the expert assigned)") : "On request";
+    f.elements.expert.value = e ? e.name : "Best available expert";
+    f.elements.mode.value = MODES[state.mode]; f.elements.date.value = when; f.elements.time.value = time;
+    f.elements.fee.value = price ? price + (e ? "" : " (depends on the expert assigned)") : "On request";
     f.setAttribute("data-mail-subject", "Session request: " + $("[data-summary]").textContent);
     show("details");
   });
   /* Sent: save the request to My Account (shown as "Awaiting confirmation"), then show the confirmation step.
      In email mode, also point to the email that just opened, which is how the team receives the request. */
-  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function finish(mailHref) {
-    var form = $("[data-booking-form]"), note = (form.elements.message || {}).value || "";
+    var form = $("[data-booking-form]"), note = (form.elements.message || {}).value || "", e = chosen();
+    var start = state.slot ? new Date(state.slot.starts_at) : null;
     var saved = window.VFAuth ? window.VFAuth.addBooking({
-      expert: state.expert ? { slug: state.expert.slug, name: state.expert.name } : null,
-      mode: state.mode, date: iso(state.date), time: state.time, note: note
+      expert: e ? { slug: e.slug, name: e.name } : null, mode: state.mode,
+      date: start ? F.key.format(start) : "", time: start ? F.time.format(start) : "To be arranged",
+      at: start ? state.slot.starts_at : null, note: note
     }) : Promise.resolve();
     var mail = $("[data-done-mail]");
     if (mail) { mail.hidden = !mailHref; if (mailHref) $("[data-mail-link]", mail).href = mailHref; }
