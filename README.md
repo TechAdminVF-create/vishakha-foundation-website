@@ -74,8 +74,9 @@ and land on `/expert`: upcoming and past sessions with the client's details, the
 times" form (date, from–to, repeat weekly; 50-minute sessions with a 10-minute break), and Change password. Times are
 India time. The site talks to Supabase only through `/sb/…` on its own domain (a rewrite in `vercel.json`), so a block on
 `supabase.co` by an Indian ISP doesn't break it. "Earliest available" on the Experts page and profiles comes from
-`next_available()`. Password-reset emails only reach people outside the Supabase team once a custom SMTP sender
-(Resend) is set up under Authentication → Emails; until then, the admin can delete and re-create a forgotten login.
+`next_available()`. Auth emails go out through Resend (custom SMTP, set up 21 Dec) from `no-reply@notifications.vishakhafoundation.co.in`
+(Tokyo region, DNS on GoDaddy). The branded password-reset email is `supabase/email-templates/reset-password.html`
+(paste into Authentication → Emails → Templates → Reset Password).
 
 `/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
 
