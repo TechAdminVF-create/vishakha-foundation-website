@@ -1,0 +1,40 @@
+-- =============================================================================
+--  Approve experts for an expert login (run in Supabase → SQL Editor)
+--
+--  1. For each expert you're onboarding, delete the "-- " at the start of their
+--     line and replace PUT-EMAIL-HERE with their registered email.
+--     Leave everyone else's line as it is.
+--  2. Click Run. Running a line again just updates that expert's email.
+--  3. Then create their login: Authentication → Users → Add user →
+--     Create new user → the same email, a password you choose, and tick
+--     "Auto Confirm User". Share the password with them privately.
+--
+--  The slug must stay exactly as written: it ties the login to the expert's
+--  page on the website (/team/<slug>).
+--
+--  To remove someone's access later (their past bookings are kept):
+--    update public.experts set active = false where slug = 'their-slug';
+-- =============================================================================
+
+-- insert into public.experts (slug, name, email) values ('khyati-nayak',           'Khyati Nayak',           'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('naveen-mandhotra',       'Naveen Mandhotra',       'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('devika-sharma',          'Dr. Devika Sharma',      'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('simran-solanki',         'Simran Solanki',         'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('manu-jain',              'Manu Jain',              'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('sravani-gaddi',          'Sravani Gaddi',          'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('muskan-taparia',         'Muskan Taparia',         'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('trivendra-kumar-sharma', 'Trivendra Kumar Sharma', 'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('abhishek-jindal',        'Abhishek Jindal',        'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('archana-patel',          'Archana Patel',          'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('dr-thirumangal',         'Dr. Thirumangal',        'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('deshbandhu-dadhich',     'Deshbandhu Dadhich',     'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('swati-sharma',           'Swati Sharma',           'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('neete-dave',             'Neete Dave',             'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('sargam-mittal',          'Sargam Mittal',          'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('walter-peter',           'Walter Peter',           'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('preeti-mehrotra',        'Preeti Mehrotra',        'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('kamlesh-pisalkar',       'Kamlesh Pisalkar',       'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('preet-pal',              'Preet Pal',              'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('kaushika-nagda',         'Kaushika Nagda',         'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('love',                   'Love',                   'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('bhranti-thaker',         'Bhranti Thaker',         'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;

@@ -24,6 +24,9 @@ tools/
   legal/*.md          text of the Terms of Service, Privacy Policy and Responsible Disclosure Policy pages
   blog/*.md           Blog articles (front matter + Markdown); add a file and rebuild to publish
   icons_sprite.svg    Lucide icons used on the site
+supabase/
+  setup.sql           database tables, access rules and booking function (paste into Supabase SQL Editor; safe to re-run)
+  add-experts.sql     template for approving an expert's email for an expert login
 SITE-STRUCTURE.md     page-by-page map of the existing site
 ```
 
@@ -54,6 +57,14 @@ The contact, booking and proposal ("Request a proposal" on the homepage) forms c
 A proper form backend, with submissions stored and notifications sent, is part of the planned dynamic version.
 
 ## Accounts (log in with mobile number + OTP)
+
+**Moving to Supabase (in progress).** The database is defined in `supabase/setup.sql`, hosted in Supabase's Mumbai region:
+`experts` (approved emails, never public), `profiles` (client details), `slots` (expert availability) and `bookings`.
+Row Level Security is on for every table; bookings are created only through `book_slot()`, which locks the slot so it
+can't be double-booked. A "Before User Created" auth hook (`hook_before_user_created`) lets clients sign up with a mobile
+number and allows an email login only for an approved, active expert. To onboard an expert: run their line in
+`supabase/add-experts.sql`, then create their login under Authentication → Users with "Auto Confirm User" ticked.
+Only the Project URL and the publishable key (`sb_publishable_…`) belong in the site's code; never commit a secret key.
 
 `/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
 
