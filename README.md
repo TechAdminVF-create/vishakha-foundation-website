@@ -132,6 +132,11 @@ Daily's free tier is 10,000 participant-minutes a month (a 30-minute session wit
   `RAZORPAY_WEBHOOK_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SEND_SMS_HOOK_SECRETS`. Expert fees are in
   `EXPERTS` (`tools/content.py`); the build writes `supabase/fees.sql` to copy them into the database.
 
+  **Go-live checks.** Opening `/sb/functions/v1/create-order` in a browser shows `{"payments": "live" | "test" | "off"}`
+  and `/sb/functions/v1/send-otp` shows whether the hook secret and WhatsApp settings are filled in (never the values).
+  `create-order` refuses test keys for bookings that come from www (`LIVE_SITE_HOSTS`), so the live site can never
+  confirm a session with a pretend payment.
+
 **Booking times are real in both modes.** In `"preview"`, `/book` shows each expert's open times from the database (`slots`, in IST): only open
 times at least 2 hours away (`booking_notice()`), and only the session types the expert offers. Choosing a time sends
 a request, which the team confirms by call or email. An expert with no open times online (anyone not yet in the
