@@ -130,6 +130,12 @@ Daily's free tier is 10,000 participant-minutes a month (a 30-minute session wit
   `RAZORPAY_WEBHOOK_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SEND_SMS_HOOK_SECRETS`. Expert fees are in
   `EXPERTS` (`tools/content.py`); the build writes `supabase/fees.sql` to copy them into the database.
 
+**Booking times are real in both modes.** In `"preview"`, `/book` shows each expert's open times from the database (`slots`, in IST): only open
+times at least 2 hours away (`booking_notice()`), and only the session types the expert offers. Choosing a time sends
+a request, which the team confirms by call or email. An expert with no open times online (anyone not yet in the
+database) can still be requested with "Request a time", and so can anyone if the times can't be loaded.
+`supabase/fix-long-times.sql` shortens open times longer than 35 minutes that were added before the 30–35-minute rule.
+
 ## Preview locally
 
 ```bash

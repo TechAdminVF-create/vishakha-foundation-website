@@ -161,11 +161,14 @@
     });
   }
   function loadSlots() {
-    var ids = pool().map(function (e) { return db.bySlug[e.slug].id; });
+    /* An expert who isn't in the database yet has no open times (rather than an error). */
+    var ids = pool().filter(function (e) { return db.bySlug[e.slug]; }).map(function (e) { return db.bySlug[e.slug].id; });
     slots = [];
     if (!ids.length) return Promise.resolve();
-    var until = new Date(Date.now() + 30 * 864e5).toISOString();
-    return DB.select("slots", "select=id,expert_id,starts_at,ends_at&expert_id=in.(" + ids.join(",") + ")&starts_at=lt." + encodeURIComponent(until) +
+    /* Only open, future times: an expert signed in on this browser would otherwise also see their booked ones. */
+    var now = new Date().toISOString(), until = new Date(Date.now() + 30 * 864e5).toISOString();
+    return DB.select("slots", "select=id,expert_id,starts_at,ends_at&status=eq.open&expert_id=in.(" + ids.join(",") + ")" +
+                     "&starts_at=gt." + encodeURIComponent(now) + "&starts_at=lt." + encodeURIComponent(until) +
                      "&order=starts_at&limit=500").then(function (rows) { slots = rows || []; });
   }
   function resetMode() {

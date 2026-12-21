@@ -18,7 +18,7 @@
     var s = String(Math.round(paise / 100)), head = s.slice(0, -3), tail = s.slice(-3);
     return "\u20B9" + (head ? head.replace(/\B(?=(\d{2})+$)/g, ",") + "," : "") + tail;
   }
-  function when(b) { return b.starts_at || (b.date + " " + b.time); }
+  function when(b) { return b.starts_at || b.at || (b.date || "9999") + " " + b.time; }   /* requests with no time yet go last */
   var helpEmail = ($("[data-help-email]") || {}).textContent || "";
 
   function esc(s) {
@@ -32,7 +32,8 @@
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function isPast(b) {
     if (b.status === "completed" || b.status === "cancelled" || b.status === "missed") return true;
-    return b.ends_at ? Date.parse(b.ends_at) < Date.now() : parse(b.date) < today();
+    if (b.ends_at) return Date.parse(b.ends_at) < Date.now();
+    return !!b.date && parse(b.date) < today();   /* a request with no time yet stays upcoming */
   }
   function initials(n) { return (n || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
 
@@ -48,11 +49,11 @@
   /* Sessions */
   function title(b) { return (MODES[b.mode] || [b.mode])[0] + " with " + (b.expert ? b.expert.name : "the best available expert"); }
   function card(b, past) {
-    var d = parse(b.date), mode = MODES[b.mode] || [b.mode, "calendar"];
+    var d = b.date ? parse(b.date) : null, mode = MODES[b.mode] || [b.mode, "calendar"];
     var st = STATUS[past && b.status === "requested" ? "lapsed" : b.status] || STATUS.requested;
     var ex = b.expert && experts[b.expert.slug];
     var mail = "mailto:" + helpEmail + "?subject=" + encodeURIComponent("Reschedule or cancel: " + title(b) + ", " +
-               d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + b.time);
+               (d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + b.time : "time to be arranged"));
     var join = "";
     if (!past && b.status === "confirmed") {
       join = b.starts_at && b.mode === "video"
@@ -69,8 +70,9 @@
         ? '<span class="s-note">' + icon("info") + "This time was taken before your payment arrived. We'll refund you in full.</span>"
         : join + paid + '<a class="link-btn" href="' + mail + '">Reschedule or cancel</a>';
     return '<li class="session' + (b.sample ? " is-sample" : "") + '">' +
-      '<div class="s-date"><span>' + d.toLocaleDateString("en-GB", { month: "short" }) + "</span><b>" + d.getDate() + "</b><span>" +
-        d.toLocaleDateString("en-GB", { weekday: "short" }) + "</span></div>" +
+      (d ? '<div class="s-date"><span>' + d.toLocaleDateString("en-GB", { month: "short" }) + "</span><b>" + d.getDate() + "</b><span>" +
+             d.toLocaleDateString("en-GB", { weekday: "short" }) + "</span></div>"
+         : '<div class="s-date s-tbc">' + icon("calendar-clock") + "<span>Time TBC</span></div>") +
       '<div class="s-main"><p class="s-title">' + esc(title(b)) + (b.sample ? ' <span class="sample-tag">Sample</span>' : "") + "</p>" +
         '<p class="s-meta">' + (ex && ex.photo ? '<img class="s-avatar" src="' + esc(ex.photo) + '" alt="">' : "") +
         icon("clock") + esc(b.time) + '<span class="dot" aria-hidden="true"></span>' + icon(mode[1]) + esc(mode[0]) + "</p></div>" +

@@ -1141,7 +1141,7 @@ def build_book():
              ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation, and it costs {inr(VOICE_DISCOUNT)} less than video. Confidentiality is guaranteed.")]
     live = SITE.get("accounts") == "live"
     slot_note = ("These are the expert's real open times, in Indian time (IST). Your time is held for 10 minutes while you pay."
-                 if live else "Time slots shown are placeholders. We'll confirm your final time by call or email.")
+                 if live else "These are the expert's open times, in Indian time (IST). Choosing one sends a request: our team confirms your session by call or email.")
     mode_html = "".join(f"""
         <li class="mode" data-mode="{k}">
           <div class="mode-head"><p class="mode-price" data-price>&#8377; &mdash;</p>
@@ -1249,8 +1249,9 @@ def build_book():
 </section>"""
     head = (f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};"
             f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
+    # db=True: the dates and times come from the experts' open slots in the database (both modes).
     page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book-live.js" if live else "/assets/js/book.js"],
-         extra_head=head, gate="auth", noindex=True)
+         extra_head=head, gate="auth", noindex=True, db=True)
 
 
 def tags_for(e):
