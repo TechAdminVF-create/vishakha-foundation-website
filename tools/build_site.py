@@ -437,40 +437,50 @@ def build_about():
 
 
 def build_services():
+    H = SERVICES_HUB
+    points = "".join(f"<li>{ic('check')}<span>{t}</span></li>" for t in H["ind_points"])
+    modes = "".join(f'<li><span class="icon-tile">{ic(i)}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, t, d in H["modes"])
+    orgs = ""
+    for o in ORG_PAGES:
+        src, alt = o["photos"][0]
+        chips = "".join(f"<li>{t}</li>" for _, t, _, _ in o["services"][:3])
+        orgs += f"""
+      <li><a class="org-card" href="/services/{o['slug']}">
+        <span class="org-card-img"><img src="{src}" alt="{esc(alt)}" loading="lazy"></span>
+        <span class="org-card-body"><h3>{o['title']}</h3><span class="org-card-aud">{o['audience']}</span>
+          <span class="org-card-text">{o['intro']}</span><ul class="org-chips">{chips}</ul>
+          <span class="org-card-link">Explore {o['title']} {ic("arrow-right")}</span></span></a></li>"""
     progs = "".join(f"""
-    <li class="program reveal"><div class="program-media"><div class="blob-photo"><img src="/assets/images/services/{img}" alt="" loading="lazy"></div></div>
-      <div><h2>{t}</h2><p>{d}</p></div></li>""" for img, t, d in PROGRAMS)
-    cards = ""
-    for t, dur, d, checks, feat in SESSIONS:
-        badge = '<span class="badge">Most chosen</span>' if feat else ""
-        btn = "btn-lime" if feat else "btn-outline"
-        lis = "".join(f"<li>{ic('check')}<span>{c}</span></li>" for c in checks)
-        cards += f"""
-      <li class="price-card{' featured' if feat else ''}">{badge}<h3>{t}</h3><p class="dur">{dur}</p>
-        <span class="price-dash" aria-label="Price not listed"></span><p class="price-note">Pricing on request</p>
-        <p class="desc">{d}</p><ul class="checks">{lis}</ul><a class="btn {btn}" href="/book">Book a session</a></li>"""
-    pills = "".join(f'<li><span class="icon-tile">{ic(i)}</span>{t}</li>' for i, t, _ in WHY_US)
-    body = f"""{page_hero("Our Programs", "Structured programs for schools and organisations, plus individual counselling sessions — explore what's available and how to get started.")}
-<section class="section"><div class="container"><ul class="programs">{progs}</ul></div></section>
+      <li class="prog-card"><span class="prog-img"><img src="/assets/images/services/{img}" alt="" loading="lazy"></span>
+        <h3>{t}</h3><p>{d}</p></li>""" for img, t, d in PROGRAMS)
+    title, text = H["hero"]
+    body = f"""{page_hero(title, text, eyebrow=None, cls="tight")}
+<section class="section">
+  <div class="container ind-split">
+    <div class="ind-text reveal">
+      <p class="eyebrow">{H['ind_eyebrow']}</p>
+      <h2 class="h2">{H['ind_title']}</h2><span class="bar"></span>
+      <p class="ind-lead">{H['ind_text']}</p>
+      <ul class="ind-points">{points}</ul>
+      <div class="ind-actions"><a class="btn btn-teal" href="/book">Book a session {ic("arrow-right")}</a>
+        <a class="btn btn-outline" href="/team">Meet our experts</a></div>
+    </div>
+    <ul class="mode-list reveal">{modes}</ul>
+  </div>
+  <div class="container"><p class="notice">Sessions are not an emergency service. If you or someone you know needs immediate support, call Tele-MANAS on <a href="tel:14416">14416</a> (free, 24×7) or the emergency number <a href="tel:112">112</a>.</p></div>
+</section>
 <section class="section section-soft">
-  <div class="container">{section_head("One-To-One", "Individual Sessions", "Prefer a one-to-one conversation? Choose the format that suits you.")}
-    <ul class="pricing reveal">{cards}</ul>
-    <p class="notice">Sessions are not an emergency service. If you or someone you know needs immediate support, contact Tele-MANAS on <a href="tel:14416">14416</a> (toll-free, 24×7) or the nearest hospital.</p>
+  <div class="container">{section_head(H['org_eyebrow'], H['org_title'], H['org_lead'])}
+    <ul class="org-grid reveal">{orgs}</ul>
   </div>
 </section>
-<section class="proposal teal-surface">
-  <div class="container reveal"><h2>Programs for schools and institutions</h2><span class="bar"></span>
-    <p>Our programs are delivered as structured engagements with schools, colleges and organisations. Scope, duration and cost are agreed per institution.</p>
-    <a class="btn btn-lime" href="/contact">Request a proposal</a></div>
-</section>
 <section class="section">
-  <div class="container">{section_head("Why Us", "Why Choose Us")}
-    <p class="why-long reveal">{SERVICES_WHY}</p>
-    <ul class="why-pills reveal">{pills}</ul>
+  <div class="container">{section_head(None, H['prog_title'], H['prog_lead'])}
+    <ul class="prog-grid reveal">{progs}</ul>
   </div>
 </section>
 {cta_band()}"""
-    page("services/index.html", "Our Programs — Vishakha Foundation", body, active="/services")
+    page("services/index.html", "Our Services — Vishakha Foundation", body, active="/services")
 
 
 def person_fields():

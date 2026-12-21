@@ -308,6 +308,27 @@ ABOUT = {  # About page, from slides 20-23 of the website deck
 }
 
 # ---------------------------------------------------------------- Services
+# ---------------------------------------------------------------- Our Services (/services)
+# The hub behind "Our Services" in the header: Individuals, then Organisations (Schools / Colleges / Corporates, which
+# link to their own pages), then the programmes we run (PROGRAMS below).
+SERVICES_HUB = {
+    "hero": ("Our Services", "One-to-one support for individuals, and programmes for schools, colleges and organisations."),
+    "ind_eyebrow": "For individuals",
+    "ind_title": "One-to-one sessions",
+    "ind_text": "Talk privately with one of our psychologists or counsellors about stress, studies, relationships, work, "
+                "or anything else that's weighing on you.",
+    "ind_points": ["Choose your expert, or answer a few questions and we'll suggest the right one",
+                   "Pick a time that suits you", "Confidential, always"],
+    "modes": [("video", "Video call", "Face to face over secure video, the closest thing to meeting in person."),
+              ("phone", "Phone call", "Just your voice, no camera needed. Good if your internet isn't strong."),
+              ("message-square", "Chat session", "Prefer to write it out? Chat with your expert at a scheduled time.")],
+    "org_eyebrow": "For organisations",
+    "org_title": "Programmes for the people you look after",
+    "org_lead": "Choose your organisation to see what we offer. Each page has a short form to request a proposal.",
+    "prog_title": "Programmes we run",
+    "prog_lead": "Delivered in schools, colleges and organisations, and shaped around each one.",
+}
+
 PROGRAMS = [
     ("academic-reinforcement.jpg", "Academic Reinforcement Program",
      "Aptitude testing for students, teachers, and staff. These assessments help identify strengths, interests, and areas of growth, enabling informed career choices and professional development."),
