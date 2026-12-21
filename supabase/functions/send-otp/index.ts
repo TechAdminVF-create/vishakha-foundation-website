@@ -16,6 +16,9 @@
 //   WHATSAPP_PHONE_NUMBER_ID  the Phone number ID from the WhatsApp app's API Setup page
 //   WHATSAPP_TEMPLATE         (optional) template name, default login_code
 //   WHATSAPP_TEMPLATE_LANG    (optional) template language code, default en
+//
+// Status check: opening this function's address in a browser (GET) shows whether the hook secret and the
+// WhatsApp settings are filled in, and which template it will use. No token or secret is ever shown.
 
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
@@ -53,6 +56,14 @@ const reply = (body: Row, status = 200) =>
 const hookError = (status: number, message: string) => reply({ error: { http_code: status, message } }, status);
 
 export async function handle(req: Request, now = Date.now()): Promise<Response> {
+  if (req.method === "GET") {
+    return reply({
+      hook_secret: !!Deno.env.get("SEND_SMS_HOOK_SECRETS"),
+      whatsapp: !!(Deno.env.get("WHATSAPP_TOKEN") && Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")),
+      template: Deno.env.get("WHATSAPP_TEMPLATE") || "login_code",
+      language: Deno.env.get("WHATSAPP_TEMPLATE_LANG") || "en",
+    });
+  }
   if (req.method !== "POST") return hookError(405, "POST only");
   const raw = await req.text();
   const secrets = Deno.env.get("SEND_SMS_HOOK_SECRETS") || "";

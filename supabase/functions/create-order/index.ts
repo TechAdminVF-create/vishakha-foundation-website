@@ -13,6 +13,12 @@
 // Deploy: Supabase → Edge Functions → Deploy a new function → Via Editor → name it "create-order" → paste this
 // file → Deploy. Then switch OFF "Verify JWT" in its settings (this function checks the login itself).
 // Secrets (Edge Functions → Secrets): RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (test keys first, live keys later).
+// Optional: LIVE_SITE_HOSTS (comma-separated, default "www.vishakhafoundation.co.in,vishakhafoundation.co.in").
+//
+// Safety: test keys never take payments on the live website. A booking that comes from one of LIVE_SITE_HOSTS
+// while the keys are test keys is refused, so a real client can't get a confirmed session with a pretend payment.
+// Status check: opening this function's address in a browser (GET) shows {"payments": "live" | "test" | "off"}
+// and whether the webhook secret is set. No key or secret is ever shown.
 
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
@@ -58,7 +64,27 @@ const reply = (body: Row, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const text = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
+/** "live", "test" or "off", from the key id's prefix (rzp_live_ / rzp_test_). */
+export function paymentsMode(keyId: string, keySecret: string): string {
+  if (!keyId || !keySecret) return "off";
+  return keyId.startsWith("rzp_live_") ? "live" : "test";
+}
+/** Did this request come from the live website? Uses the browser's Origin, else its Referer. */
+export function fromLiveSite(req: Request): boolean {
+  const hosts = (Deno.env.get("LIVE_SITE_HOSTS") || "www.vishakhafoundation.co.in,vishakhafoundation.co.in")
+    .split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  for (const h of [req.headers.get("Origin"), req.headers.get("Referer")]) {
+    if (!h || h === "null") continue;
+    try { return hosts.indexOf(new URL(h).hostname.toLowerCase()) > -1; } catch (_) { /* not a URL */ }
+  }
+  return false;
+}
+
 export async function handle(req: Request): Promise<Response> {
+  if (req.method === "GET") {
+    const keyId = Deno.env.get("RAZORPAY_KEY_ID") || "", keySecret = Deno.env.get("RAZORPAY_KEY_SECRET") || "";
+    return reply({ payments: paymentsMode(keyId, keySecret), webhook_secret: !!Deno.env.get("RAZORPAY_WEBHOOK_SECRET") });
+  }
   if (req.method !== "POST") return reply({ error: "POST only" }, 405);
   const user = await currentUser(req.headers.get("Authorization") || "");
   if (!user || !user.id) return reply({ status: "login", error: "Please log in to book a session." }, 401);
@@ -70,7 +96,9 @@ export async function handle(req: Request): Promise<Response> {
   if (!MODES[mode]) return reply({ status: "unavailable", error: "Please choose a session type: video call or voice call." }, 400);
 
   const keyId = Deno.env.get("RAZORPAY_KEY_ID") || "", keySecret = Deno.env.get("RAZORPAY_KEY_SECRET") || "";
-  if (!keyId || !keySecret) {
+  const payMode = paymentsMode(keyId, keySecret);
+  if (payMode === "off" || (payMode === "test" && fromLiveSite(req))) {
+    if (payMode === "test") console.error("test Razorpay keys refused on the live website: add the live keys");
     return reply({ status: "payments_off", error: "Online payment isn't switched on yet. Please call or email us to book." }, 503);
   }
 
