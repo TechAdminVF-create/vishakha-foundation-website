@@ -335,6 +335,39 @@ begin
 end $$;
 
 
+-- ------------------------------------------------------------ booking emails --
+
+-- When a booking is saved, ask the booking-emails Edge Function to email the
+-- expert and the client. Only the booking's id is sent; the function looks up
+-- the rest itself and records when each email went out, so an email is never
+-- sent twice. If the request can't be queued, the booking is still saved.
+create extension if not exists pg_net;
+
+create or replace function private.notify_booking()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  begin
+    perform net.http_post(
+      url := 'https://fhnlpqvegzbwobptpwnh.supabase.co/functions/v1/booking-emails',
+      body := jsonb_build_object('booking_id', new.id),
+      headers := '{"Content-Type": "application/json"}'::jsonb
+    );
+  exception when others then
+    raise warning 'booking email request not queued for %: %', new.id, sqlerrm;
+  end;
+  return new;
+end $$;
+
+drop trigger if exists bookings_notify on public.bookings;
+create trigger bookings_notify
+  after insert on public.bookings
+  for each row execute function private.notify_booking();
+
+
 -- ------------------------------------------------------------- access rules --
 
 alter table public.experts  enable row level security;
@@ -427,7 +460,8 @@ revoke all on function
   public.book_slot(uuid, text, text, text),
   public.next_available(),
   public.my_expert(),
-  public.hook_before_user_created(jsonb)
+  public.hook_before_user_created(jsonb),
+  private.notify_booking()
   from public, anon, authenticated;
 
 grant execute on function public.booking_notice()          to anon, authenticated;
@@ -436,6 +470,12 @@ grant execute on function private.my_expert_id()           to anon, authenticate
 grant execute on function public.next_available()          to anon, authenticated;
 grant execute on function public.my_expert()               to authenticated;
 grant execute on function public.book_slot(uuid, text, text, text) to authenticated;
+
+-- The booking-emails Edge Function (project secret key = service_role) reads
+-- bookings and expert emails, and records when emails and Zoom links are done.
+grant usage on schema public to service_role;
+grant select on public.bookings, public.experts to service_role;
+grant update (expert_emailed_at, client_notified_at, zoom_meeting_id, zoom_join_url) on public.bookings to service_role;
 
 -- Only Supabase Auth may run the sign-up gatekeeper.
 grant usage on schema public to supabase_auth_admin;

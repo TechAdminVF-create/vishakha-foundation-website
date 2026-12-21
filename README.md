@@ -30,6 +30,9 @@ tools/
 supabase/
   setup.sql           database tables, access rules and booking function (paste into Supabase SQL Editor; safe to re-run)
   add-experts.sql     template for approving an expert's email for an expert login
+  functions/booking-emails/index.ts   Edge Function: emails the expert and client when a booking is saved
+  test-booking.sql    creates (and cleans up) a pretend booking to test the booking emails
+  email-templates/    branded Supabase Auth emails (reset password)
 SITE-STRUCTURE.md     page-by-page map of the existing site
 ```
 
@@ -77,6 +80,13 @@ India time. The site talks to Supabase only through `/sb/…` on its own domain 
 `next_available()`. Auth emails go out through Resend (custom SMTP, set up 21 Dec) from `no-reply@notifications.vishakhafoundation.co.in`
 (Tokyo region, DNS on GoDaddy). The branded password-reset email is `supabase/email-templates/reset-password.html`
 (paste into Authentication → Emails → Templates → Reset Password).
+
+**Booking emails.** A trigger on `bookings` (in `setup.sql`) sends the new booking's id to the `booking-emails` Edge
+Function (deployed from the dashboard, "Verify JWT" off, secret `RESEND_API_KEY`). It emails the expert (time, session
+type, client name, age, concern; contact details and the client's note stay in the portal) and the client if they gave
+an email (time, expert, how to join, reschedule contact, helpline). Each email is sent once: the booking is marked
+(`expert_emailed_at`, `client_notified_at`) before sending and un-marked if the send fails. If Zoom adds a
+`zoom_join_url`, both emails include it.
 
 `/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
 
