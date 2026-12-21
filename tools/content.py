@@ -19,7 +19,7 @@ SITE = {
     "legal": {"proprietor": "Khyati Nayak", "constitution": "Sole proprietorship",
               "gstin": "24HNWPK7932M1ZZ", "udyam": "UDYAM-GJ-01-0454119"},
     # Grievance Officer, shown on Contact, Terms and Privacy. Leave email/phone as None to show "To be added".
-    "grievance": {"name": "Mr Rajiv Verma", "email": None, "phone": None},
+    "grievance": {"name": "Mr Rajiv Verma", "email": "admin.vishakhafoundation@gmail.com", "phone": "+91 79862 86612"},
     # Where security researchers send reports (Responsible Disclosure Policy). Swap for e.g. security@... when it exists.
     "security_email": "hr@vishakhafoundation.in",
     "year": "2026",
