@@ -191,7 +191,7 @@
     return Promise.all([
       DB.select("slots", "select=id,starts_at,ends_at,status&expert_id=eq." + me.id + "&starts_at=gte." + encodeURIComponent(from) + "&order=starts_at.asc"),
       DB.select("bookings", "select=id,starts_at,ends_at,mode,status,concern,note,client_name,client_phone,client_email,client_age" +
-                            "&expert_id=eq." + me.id + "&order=starts_at.asc")
+                            "&expert_id=eq." + me.id + "&status=not.in.(pending_payment,expired,refund_due)&order=starts_at.asc")
     ]).then(function (r) {
       slots = r[0] || [];
       bookings = r[1] || [];
