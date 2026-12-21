@@ -293,7 +293,7 @@
     var left = Math.max(60, Math.floor((Date.parse(d.hold_expires_at) - Date.now()) / 1000));
     var rzp = new window.Razorpay({
       key: d.key_id, order_id: d.order_id, amount: d.amount, currency: d.currency,
-      name: "Vishakha Foundation", description: d.description, image: location.origin + "/assets/images/brand/logo.png",
+      name: "Vishakha Foundation", description: d.description, image: location.origin + "/assets/images/brand/logo-square.png",
       prefill: d.prefill, notes: { booking_id: d.booking_id }, theme: { color: "#065b5e" }, timeout: left,
       handler: function (p) { confirmPaid(d, p, label); },
       modal: {
