@@ -37,14 +37,21 @@ def inr(n):
     return "₹" + (re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head) + "," if head else "") + tail
 
 
+def modes_of(e):
+    """Session types the expert offers: video always; voice when they have a voice call fee (or no fee set yet)."""
+    return e.get("modes") or (["video", "phone"] if e.get("voice_fee") or not e.get("fee") else ["video"])
+
+
 def fees(e):
-    """(video, voice call) fee in rupees for one session, or None if the expert's fee isn't set yet."""
-    return (e["fee"], e["fee"] - VOICE_DISCOUNT) if e.get("fee") else None
+    """(video, voice call) fee in rupees for one session, voice None if they don't offer voice calls; None if the fee isn't set yet."""
+    return (e["fee"], e.get("voice_fee") if "phone" in modes_of(e) else None) if e.get("fee") else None
 
 
 def fee_text(e):
     f = fees(e)
-    return f"{inr(f[0])} video · {inr(f[1])} voice" if f else '<span class="tba">On request</span>'
+    if not f:
+        return '<span class="tba">On request</span>'
+    return f"{inr(f[0])} video · {inr(f[1])} voice" if f[1] else f"{inr(f[0])} video"
 
 
 # ------------------------------------------------------------------ layout
@@ -635,7 +642,7 @@ def build_pricing():
             continue
         rows += f"""
         <tr><th scope="row"><a class="pr-expert" href="/team/{e['slug']}">{avatar(e)}<span><strong>{e['name']}</strong><small>{e['role']}</small></span></a></th>
-          <td data-label="Video call">{inr(f[0])}</td><td data-label="Voice call">{inr(f[1])}</td>
+          <td data-label="Video call">{inr(f[0])}</td><td data-label="Voice call">{inr(f[1]) if f[1] else '<span class="tba">Not offered</span>'}</td>
           <td class="pr-book"><a class="btn btn-teal btn-sm" href="/book?expert={e['slug']}">Book</a></td></tr>"""
     org_links = "".join(f'<a href="/services/{o["slug"]}">{o["title"]}{ic("arrow-right")}</a>' for o in ORG_PAGES)
     title, text = P["hero"]
@@ -1131,6 +1138,7 @@ def build_book():
     def strength(e, words):  # how many of the expert's expertise lines (or role) mention an area
         return sum(any(w in line.lower() for w in words) for line in e.get("expertise", []) + [e["role"]])
     data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e), years=e.get("years"), fee=e.get("fee"),
+                 voice_fee=e.get("voice_fee"), modes=modes_of(e),
                  languages=e.get("languages") or [], tags={k: strength(e, words) for k, _, words in EXPERTISE_AREAS if strength(e, words)})
             for e in EXPERTS]
     areas = [(k, label) for k, label, _ in EXPERTISE_AREAS if any(k in d["tags"] for d in data)]
@@ -1138,7 +1146,7 @@ def build_book():
     langs = sorted({l for e in EXPERTS for l in (e.get("languages") or [])}, key=lambda l: (l not in ("English", "Hindi"), l))
     lang_opts = "".join(f"<option>{l}</option>" for l in langs)
     modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
-             ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation, and it costs {inr(VOICE_DISCOUNT)} less than video. Confidentiality is guaranteed.")]
+             ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation. Confidentiality is guaranteed.")]
     live = SITE.get("accounts") == "live"
     slot_note = ("These are the expert's real open times, in Indian time (IST). Your time is held for 10 minutes while you pay."
                  if live else "These are the expert's open times, in Indian time (IST). Choosing one sends a request: our team confirms your session by call or email.")
@@ -1248,7 +1256,7 @@ def build_book():
   </div>
 </section>"""
     head = (f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};"
-            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
+            f"window.VF_HELP_PHONE = {json.dumps(SITE['phones'][0][0])};</script>")
     # db=True: the dates and times come from the experts' open slots in the database (both modes).
     page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book-live.js" if live else "/assets/js/book.js"],
          extra_head=head, gate="auth", noindex=True, db=True)
@@ -1333,7 +1341,7 @@ def build_profiles():
         fee_panel = ""
         if f:
             fee_rows = "".join(f'<li><span class="fee-mode">{ic(i)}<span><strong>{t}</strong><small>{SESSION_LENGTH}</small></span></span>'
-                               f'<span class="fee-amt">{inr(v)}</span></li>' for i, t, v in (("video", "Video call", f[0]), ("phone-call", "Voice call", f[1])))
+                               f'<span class="fee-amt">{inr(v)}</span></li>' for i, t, v in (("video", "Video call", f[0]), ("phone-call", "Voice call", f[1])) if v)
             fee_panel = (f'<ul class="fee-list">{fee_rows}</ul><p class="fee-note">Per session. '
                          f'<a href="/pricing">All fees</a> · <a href="/cancellation-refund">Cancellation &amp; Refund Policy</a></p>')
 
@@ -1373,23 +1381,28 @@ def build_404():
 
 
 def write_fees_sql():
-    """supabase/fees.sql: the experts' fees for the database, so prices charged match the prices shown."""
-    rows = ",\n".join(f"  ('{e['slug']}', {e['fee']})" for e in EXPERTS if e.get("fee"))
+    """supabase/fees.sql: the experts' fees and session types for the database, so prices charged match the prices shown."""
+    def row(e):
+        voice = e.get("voice_fee") if "phone" in modes_of(e) else None
+        modes = ", ".join(f"'{m}'" for m in modes_of(e))
+        return f"  ('{e['slug']}', {e['fee']}::integer, {voice if voice else 'null'}::integer, array[{modes}]::text[])"
+    rows = ",\n".join(row(e) for e in EXPERTS if e.get("fee"))
     (ROOT / "supabase" / "fees.sql").write_text(f"""-- =============================================================================
 --  Session fees (generated from tools/content.py: run python3 tools/build_site.py)
 --
---  Run in Supabase → SQL Editor after changing a fee. Sets each expert's fee
---  for a video session in rupees; a voice call costs {VOICE_DISCOUNT} less. Experts not
---  yet in the experts table are skipped.
+--  Run in Supabase → SQL Editor after changing a fee. Sets each expert's fee in
+--  rupees for a video call (fee) and a voice call (voice_fee), and the session
+--  types they offer. No voice_fee = video calls only. Experts not yet in the
+--  experts table are skipped.
 -- =============================================================================
 
-update public.experts e set fee = v.fee
+update public.experts e set fee = v.fee, voice_fee = v.voice_fee, modes = v.modes
 from (values
 {rows}
-) as v(slug, fee)
+) as v(slug, fee, voice_fee, modes)
 where e.slug = v.slug;
 
-select slug, fee from public.experts order by slug;
+select slug, fee, voice_fee, modes from public.experts order by slug;
 """)
 
 

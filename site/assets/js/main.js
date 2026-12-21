@@ -273,3 +273,14 @@
     }).catch(function () { /* keep the placeholder */ });
   });
 })();
+
+/* Expert email links (invite, password reset) that land on another page, such as the home page when Supabase
+   sends people to its Site URL, are passed on to the expert log-in page, which knows what to do with them. */
+(function () {
+  var p = location.pathname;
+  if (/^\/expert-login\/?$/.test(p)) return;
+  var h = location.hash, q = new URLSearchParams(location.search);
+  var hashLink = /(^#|&)(access_token|error_code)=/.test(h) && /type=(invite|recovery|magiclink|signup)|error_code=/.test(h);
+  var queryLink = q.get("token_hash") && /^(invite|recovery|magiclink|signup)$/.test(q.get("type") || "");
+  if (hashLink || queryLink) location.replace("/expert-login/" + (queryLink ? location.search : "") + h);
+})();

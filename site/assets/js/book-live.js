@@ -12,7 +12,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var experts = window.VF_EXPERTS || [], AREAS = window.VF_AREAS || {};
-  var DISCOUNT = window.VF_VOICE_DISCOUNT || 0, PHONE = window.VF_HELP_PHONE || "";
+  var PHONE = window.VF_HELP_PHONE || "";
   var TZ = (window.VF_SB || {}).tz || "Asia/Kolkata";
   var F = {
     day: new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }),
@@ -36,9 +36,14 @@
     return "\u20B9" + (head ? head.replace(/\B(?=(\d{2})+$)/g, ",") + "," : "") + tail;
   }
   function find(slug) { return experts.filter(function (e) { return e.slug === slug; })[0] || null; }
+  /* Each expert's own fees: video (fee) and voice call (voice_fee), from the database (what is charged), else the website. */
   function feeOf(e) { var d = e && db.bySlug[e.slug]; return (d && d.fee) || (e && e.fee) || null; }
-  function priceFor(e, mode) { var f = feeOf(e); return f ? (mode === "phone" ? f - DISCOUNT : f) : null; }
-  function offers(e, mode) { var d = e && db.bySlug[e.slug]; return !d || !d.modes || d.modes.indexOf(mode) > -1; }
+  function voiceFeeOf(e) { var d = e && db.bySlug[e.slug]; return d ? (d.voice_fee || null) : ((e && e.voice_fee) || null); }
+  function priceFor(e, mode) { return mode === "phone" ? (feeOf(e) ? voiceFeeOf(e) : null) : feeOf(e); }
+  function offers(e, mode) {
+    var d = e && db.bySlug[e.slug], modes = (d && d.modes) || (e && e.modes);
+    return !modes || modes.indexOf(mode) > -1;
+  }
   function pool() {   /* experts whose times are shown: the chosen one, or (we assign) the matches / everyone with a fee */
     if (state.expert) return [state.expert];
     var list = state.candidates && state.candidates.length ? state.candidates : experts;
@@ -58,7 +63,7 @@
   }
   function loadExperts() {
     if (!db.ready) {
-      db.ready = DB.select("experts", "select=id,slug,name,fee,modes,session_minutes").then(function (rows) {
+      db.ready = DB.select("experts", "select=id,slug,name,fee,voice_fee,modes,session_minutes").then(function (rows) {
         (rows || []).forEach(function (r) { db.bySlug[r.slug] = r; db.byId[r.id] = r; });
       });
     }
@@ -87,8 +92,8 @@
     var e = r.e, main = form.elements.main.value, also = form.elements.also.value;
     var tags = [main, also].filter(function (k, i, a) { return k && a.indexOf(k) === i && e.tags[k]; })
       .map(function (k) { return '<span class="mi-tag">' + icon("check") + esc(AREAS[k]) + "</span>"; }).join("");
-    var fee = feeOf(e);
-    var facts = [fee ? icon("indian-rupee") + inr(fee) + " video \u00B7 " + inr(fee - DISCOUNT) + " voice" : "",
+    var fee = feeOf(e), vfee = voiceFeeOf(e);
+    var facts = [fee ? icon("indian-rupee") + inr(fee) + " video" + (vfee ? " \u00B7 " + inr(vfee) + " voice" : "") : "",
                  e.years ? icon("briefcase") + esc(e.years) : "", e.languages.length ? icon("languages") + esc(e.languages.join(", ")) : ""]
       .filter(Boolean).map(function (f) { return "<span>" + f + "</span>"; }).join("");
     return '<li class="match-item">' + avatar(e) +

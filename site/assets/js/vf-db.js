@@ -178,16 +178,31 @@
     recover: function (email, redirectTo) {
       return call("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo), { method: "POST", body: { email: email } });
     },
-    /* After a password-reset (or other) email link, Supabase sends people back with the result in the address
-       bar's # part. Store the session it carries, tidy the address bar, and say what kind of link it was. */
+    /* After an email link, store the session it carries, tidy the address bar, and say what kind of link it was.
+       Two kinds of link arrive here:
+       - ?token_hash=...&type=invite (our invite email): the page checks the one-time token itself, so the link
+         doesn't depend on Supabase's Site URL setting, and email scanners that only open the link can't use it up;
+       - #access_token=... or #error=... (Supabase's own links, e.g. password reset): the result is in the # part. */
     fromLink: function () {
+      var LINK_EXPIRED = "That link has expired or was already used. Please ask the admin for a new invite, or use \"Forgot password?\".";
+      var q = new URLSearchParams(location.search), th = q.get("token_hash"), kind = q.get("type");
+      if (th && /^(invite|recovery|magiclink|signup|email)$/.test(kind || "")) {
+        q.delete("token_hash"); q.delete("type");
+        history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+        return call("/auth/v1/verify", { method: "POST", body: { type: kind, token_hash: th } }).then(function (data) {
+          var s = keep(data);
+          return { type: kind, user: s.user };
+        }, function (err) {   /* an expired or used link has its own message (otp_expired also means a wrong WhatsApp code) */
+          return { error: err.code === "otp_expired" || /expired|invalid/i.test(err.raw || "") ? LINK_EXPIRED : err.message };
+        });
+      }
       var h = location.hash.replace(/^#/, "");
       if (!/(^|&)(access_token|error)=/.test(h)) return Promise.resolve(null);
       var p = new URLSearchParams(h);
       history.replaceState(null, "", location.pathname + location.search);
       if (p.get("error")) {
         var expired = p.get("error_code") === "otp_expired";
-        return Promise.resolve({ error: expired ? "That link has expired or was already used. Please ask for a new one."
+        return Promise.resolve({ error: expired ? LINK_EXPIRED
                                                 : (p.get("error_description") || "That link didn't work. Please ask for a new one.").replace(/\+/g, " ") });
       }
       var s = keep({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token"),

@@ -227,12 +227,16 @@ create index if not exists bookings_expert_idx
 
 -- ----------------------------------------------------------------- payments --
 
--- Fees. experts.fee is the expert's fee in rupees for one video session; a
--- voice call costs voice_discount() less. Prices are worked out here, never
--- taken from the browser. Fill fees in with fees.sql.
+-- Fees. experts.fee is the expert's fee in rupees for one video session, and
+-- experts.voice_fee their fee for one voice call: each expert sets both
+-- (Profiles.xlsx, Dec 2026). No voice_fee = no voice calls. Prices are worked
+-- out here, never taken from the browser. Fill fees in with fees.sql.
 alter table public.experts add column if not exists fee integer
   check (fee is null or fee between 100 and 100000);
+alter table public.experts add column if not exists voice_fee integer
+  check (voice_fee is null or voice_fee between 100 and 100000);
 
+-- No longer used for prices (each expert has their own voice_fee); kept so nothing that still asks breaks.
 create or replace function public.voice_discount()
 returns integer
 language sql immutable
@@ -475,7 +479,11 @@ begin
     raise exception 'This expert''s fee isn''t set yet. Please contact us to book.';
   end if;
 
-  v_fee := case when p_mode = 'phone' then v_expert.fee - public.voice_discount() else v_expert.fee end;
+  if p_mode = 'phone' and v_expert.voice_fee is null then
+    raise exception 'This expert''s voice call fee isn''t set yet. Please choose a video call or contact us to book.';
+  end if;
+
+  v_fee := case when p_mode = 'phone' then v_expert.voice_fee else v_expert.fee end;
 
   select phone into v_phone from auth.users where id = p_client;
 
@@ -627,7 +635,7 @@ grant usage on schema public to anon, authenticated;
 grant usage on schema private to anon, authenticated;
 
 -- experts: anyone may read the public columns of active experts (never email).
-grant select (id, slug, name, active, session_minutes, modes, fee) on public.experts to anon, authenticated;
+grant select (id, slug, name, active, session_minutes, modes, fee, voice_fee) on public.experts to anon, authenticated;
 drop policy if exists experts_public_read on public.experts;
 create policy experts_public_read on public.experts
   for select to anon, authenticated

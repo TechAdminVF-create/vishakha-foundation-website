@@ -118,8 +118,12 @@
   /* Start: a reset link, an existing session, or the log-in form. */
   DB.fromLink().then(function (link) {
     if (link && link.error) { show("login"); note(link.error, "warn"); return; }
-    if (link && link.type === "recovery") {
+    if (link && (link.type === "recovery" || link.type === "invite")) {
       $("[data-email-label]", card).textContent = (link.user && link.user.email) || "your account";
+      if (link.type === "invite") {   /* first visit from the invite email: same step, a welcome instead of "new" */
+        $('[data-step="newpw"] h2', card).textContent = "Welcome! Choose your password";
+        $('[data-step="newpw"] button[type=submit]', card).textContent = "Set password and continue";
+      }
       show("newpw");
       return;
     }

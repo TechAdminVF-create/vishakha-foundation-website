@@ -1,24 +1,26 @@
 -- =============================================================================
 --  Session fees (generated from tools/content.py: run python3 tools/build_site.py)
 --
---  Run in Supabase → SQL Editor after changing a fee. Sets each expert's fee
---  for a video session in rupees; a voice call costs 200 less. Experts not
---  yet in the experts table are skipped.
+--  Run in Supabase → SQL Editor after changing a fee. Sets each expert's fee in
+--  rupees for a video call (fee) and a voice call (voice_fee), and the session
+--  types they offer. No voice_fee = video calls only. Experts not yet in the
+--  experts table are skipped.
 -- =============================================================================
 
-update public.experts e set fee = v.fee
+update public.experts e set fee = v.fee, voice_fee = v.voice_fee, modes = v.modes
 from (values
-  ('khyati-nayak', 2000),
-  ('naveen-mandhotra', 2000),
-  ('devika-sharma', 1500),
-  ('simran-solanki', 2000),
-  ('manu-jain', 1500),
-  ('sravani-gaddi', 900),
-  ('muskan-taparia', 1200),
-  ('trivendra-kumar-sharma', 1100),
-  ('abhishek-jindal', 800),
-  ('archana-patel', 700)
-) as v(slug, fee)
+  ('khyati-nayak', 2000::integer, 1800::integer, array['video', 'phone']::text[]),
+  ('naveen-mandhotra', 2000::integer, 1800::integer, array['video', 'phone']::text[]),
+  ('devika-sharma', 1000::integer, 800::integer, array['video', 'phone']::text[]),
+  ('simran-solanki', 2000::integer, 1500::integer, array['video', 'phone']::text[]),
+  ('manu-jain', 1500::integer, 1200::integer, array['video', 'phone']::text[]),
+  ('sravani-gaddi', 1000::integer, 900::integer, array['video', 'phone']::text[]),
+  ('muskan-taparia', 1200::integer, 1000::integer, array['video', 'phone']::text[]),
+  ('trivendra-kumar-sharma', 1100::integer, 1100::integer, array['video', 'phone']::text[]),
+  ('abhishek-jindal', 800::integer, 500::integer, array['video', 'phone']::text[]),
+  ('archana-patel', 700::integer, 500::integer, array['video', 'phone']::text[]),
+  ('sargam-mittal', 2000::integer, null::integer, array['video']::text[])
+) as v(slug, fee, voice_fee, modes)
 where e.slug = v.slug;
 
-select slug, fee from public.experts order by slug;
+select slug, fee, voice_fee, modes from public.experts order by slug;
