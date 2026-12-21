@@ -21,6 +21,14 @@ SITE = {
     #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
     #   "netlify" - posts to Netlify Forms (only works when the site is hosted on Netlify)
     "forms": "email",
+    # Database and logins (Supabase, Mumbai region). "url" is this site's own /sb/ path, which vercel.json forwards to
+    # the project, so browsers never contact supabase.co directly. "key" is the PUBLISHABLE key, which is meant to be
+    # public. Never put a secret key (sb_secret_...) here.
+    "supabase": {"url": "/sb", "key": "sb_publishable_GLDSNwgzqqTNEz-L24KDtQ_uDDPuOD8",
+                 "project": "https://fhnlpqvegzbwobptpwnh.supabase.co"},
+    # Times on the expert portal and "Earliest available" are shown and entered in this time zone:
+    # (IANA name, short label, offset from UTC). India has no daylight saving, so the offset is fixed.
+    "timezone": ("Asia/Kolkata", "IST", "+05:30"),
 }
 
 NAV = [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog")]
@@ -66,8 +74,20 @@ POLICY_UPDATED = "21 December 2026"
 
 # ---------------------------------------------------------------- Expert Log In (placeholder until the portal is built)
 EXPERT_LOGIN = {
-    "title": "The expert portal is on its way",
-    "text": "We're setting up secure sign-in for our psychologists and counsellors. Until it's ready, please contact the team for anything you need.",
+    "title": "Expert Portal",
+    "lead": "For Vishakha Foundation psychologists and counsellors. Log in with the email you registered with us.",
+    "points": [
+        ("calendar-plus", "Share your availability", "Add the times you're free, and clients can book them."),
+        ("calendar-check", "See every booking", "Upcoming and past sessions, with the client's details and concern."),
+        ("lock-keyhole", "Approved experts only", "Only emails approved by our team can log in."),
+    ],
+    "no_access": "New to the team? Ask the admin to approve your email and set up your login.",
+}
+
+EXPERT_PORTAL = {
+    "pw_notice": "You're still using the password the admin set up for you. Please choose your own.",
+    "help": "Need a booking moved or cancelled, or something changed on your public profile? Contact the admin.",
+    "add_note": "Clients can book these times. Times closer than 2 hours away are hidden from clients.",
 }
 
 # ---------------------------------------------------------------- Contact page

@@ -144,8 +144,13 @@ GATES = {
 }
 
 
-def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, noindex=False):
+def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, noindex=False, db=False):
+    """db=True loads the database connection (vf-db.js) with its settings, before the page's own scripts."""
     gate_js = GATES.get(gate, "")
+    if db:
+        sb = SITE["supabase"]
+        extra_head += f'\n<script>window.VF_SB = {json.dumps({"url": sb["url"], "key": sb["key"], "tz": SITE["timezone"][0], "tzOffset": SITE["timezone"][2]})};</script>'
+        scripts = ["/assets/js/vf-db.js"] + list(scripts)
     robots = '\n<meta name="robots" content="noindex">' if noindex else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -590,22 +595,147 @@ def build_policies():
         page(f"{slug}/index.html", f"{title} — Vishakha Foundation", body)
 
 
+def pw_field(idp, name, auto, label):
+    return f"""<label class="auth-label" for="{idp}">{label}</label>
+        <div class="pw-field"><input id="{idp}" name="{name}" type="password" autocomplete="{auto}" required>
+          <button class="pw-toggle" type="button" data-pw-toggle aria-label="Show password" aria-pressed="false">{ic("eye")}{ic("eye-off")}</button></div>"""
+
+
 def build_expert_login():
-    body = f"""{page_hero("Expert Log In", "For Vishakha Foundation psychologists and counsellors.", eyebrow="Expert Portal", cls="compact")}
-<section class="section">
-  <div class="container">
-    <div class="portal-card reveal">
-      <span class="icon-tile">{ic("lock-keyhole")}</span>
-      <h2>{EXPERT_LOGIN['title']}</h2>
-      <p>{EXPERT_LOGIN['text']}</p>
-      <div class="portal-actions">
-        <a class="btn btn-teal" href="mailto:{SITE['email']}?subject=Expert%20portal">{ic("mail")}Email the team</a>
-        <a class="btn btn-outline" href="/">Back to home</a>
+    L = EXPERT_LOGIN
+    points = "".join(f'<li><span class="pt-icon">{ic(i)}</span><span><strong>{t}</strong>{d}</span></li>' for i, t, d in L["points"])
+    body = f"""
+<section class="auth-page teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container auth-grid">
+    <div class="auth-intro">
+      <p class="eyebrow">For our experts</p>
+      <h1>{L['title']}</h1>
+      <p class="auth-lead">{L['lead']}</p>
+      <ul class="auth-points">{points}</ul>
+    </div>
+    <div class="auth-card" data-expert-card>
+      <p class="form-note" data-note role="status" hidden></p>
+      <form class="auth-step" data-step="login" novalidate>
+        <h2>Expert log in</h2>
+        <p class="auth-sub">Use the email you registered with {SITE['name']}.</p>
+        <label class="auth-label" for="ex-email">Email</label>
+        <input class="auth-input" id="ex-email" name="email" type="email" autocomplete="username" required>
+        {pw_field("ex-pw", "password", "current-password", "Password")}
+        <p class="field-error" data-error role="alert"></p>
+        <button class="btn btn-teal btn-block" type="submit">Log in {ic("arrow-right")}</button>
+        <p class="auth-alt"><button class="link-btn" type="button" data-go="forgot">Forgot password?</button></p>
+        <p class="auth-fine">{L['no_access']}</p>
+      </form>
+      <form class="auth-step" data-step="forgot" novalidate hidden>
+        <button class="back-btn" type="button" data-go="login">{ic("arrow-left")}Back to log in</button>
+        <h2>Reset your password</h2>
+        <p class="auth-sub">Enter your registered email and we'll send you a link to choose a new password.</p>
+        <label class="auth-label" for="ex-reset">Email</label>
+        <input class="auth-input" id="ex-reset" name="email" type="email" autocomplete="username" required>
+        <p class="field-error" data-error role="alert"></p>
+        <button class="btn btn-teal btn-block" type="submit">Email me a reset link</button>
+      </form>
+      <div class="auth-step auth-done" data-step="sent" hidden>
+        <span class="icon-tile">{ic("mail")}</span>
+        <h2>Check your email</h2>
+        <p class="auth-sub">If <strong data-sent-to></strong> is a registered expert email, a link to reset your password is on its way. It may take a few minutes; check your spam folder too.</p>
+        <button class="btn btn-outline btn-block" type="button" data-go="login">Back to log in</button>
       </div>
+      <form class="auth-step" data-step="newpw" novalidate hidden>
+        <h2>Choose a new password</h2>
+        <p class="auth-sub">For <strong data-email-label></strong>. Use at least 8 characters, mixing letters and numbers.</p>
+        {pw_field("ex-new", "password", "new-password", "New password")}
+        {pw_field("ex-confirm", "confirm", "new-password", "Type it again")}
+        <p class="field-error" data-error role="alert"></p>
+        <button class="btn btn-teal btn-block" type="submit">Save and continue {ic("arrow-right")}</button>
+      </form>
     </div>
   </div>
 </section>"""
-    page("expert-login/index.html", "Expert Log In — Vishakha Foundation", body, extra_head='\n<meta name="robots" content="noindex">')
+    page("expert-login/index.html", "Expert Log In — Vishakha Foundation", body, scripts=["/assets/js/expert-login.js"], noindex=True, db=True)
+
+
+def build_expert_portal():
+    P = EXPERT_PORTAL
+    tel_label, tel = SITE["phones"][0]
+    info = {e["slug"]: {"photo": photo(e), "role": e["role"]} for e in EXPERTS}
+    tabs = [("upcoming", "Upcoming"), ("past", "Past"), ("availability", "Availability")]
+    tab_btns = "".join(
+        f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{"true" if n == 0 else "false"}"'
+        f'{"" if n == 0 else " tabindex=\"-1\""} data-tab="{k}">{label} <span data-count="{k}">0</span></button>'
+        for n, (k, label) in enumerate(tabs))
+    panels = "".join(f'<div class="tab-panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" data-panel="{k}"{"" if n == 0 else " hidden"}></div>'
+                     for n, (k, _) in enumerate(tabs))
+    times = [f"{h:02d}:{m:02d}" for h in range(6, 24) for m in (0, 30)]
+    def label(t):
+        h, m = map(int, t.split(":"))
+        return f"{(h - 1) % 12 + 1}:{m:02d} {'AM' if h < 12 else 'PM'}"
+    from_opts = "".join(f'<option value="{t}"{" selected" if t == "10:00" else ""}>{label(t)}</option>' for t in times[:-1])
+    to_opts = "".join(f'<option value="{t}"{" selected" if t == "13:00" else ""}>{label(t)}</option>' for t in times[1:])
+    repeat = "".join(f'<option value="{v}">{t}</option>' for v, t in
+                     [(1, "Just this date"), (2, "Every week for 2 weeks"), (4, "Every week for 4 weeks"),
+                      (8, "Every week for 8 weeks"), (12, "Every week for 12 weeks")])
+    body = f"""
+<section class="account-hero teal-surface">
+  <span class="glow"></span><span class="glow g2"></span>
+  <div class="container account-head">
+    <div class="account-id"><span class="initials" data-avatar aria-hidden="true">{ic("user")}</span>
+      <div><p class="eyebrow">Expert Portal</p><h1 data-hello>Welcome</h1><p class="account-phone" data-email></p></div></div>
+    <div class="account-actions"><a class="btn btn-lime" data-profile-link href="/team" target="_blank" rel="noopener">{ic("external-link")}My public profile</a>
+      <button class="btn btn-outline-light" type="button" data-signout>{ic("log-out")}Log out</button></div>
+  </div>
+</section>
+<section class="section account-body">
+  <div class="container">
+    <p class="portal-loading" data-loading>{ic("clock")}Loading your portal…</p>
+    <div data-portal hidden>
+      <div class="notice-banner" data-pw-notice hidden>{ic("key-round")}<p>{P['pw_notice']}</p><button class="link-btn" type="button" data-open-pw>Change password</button></div>
+      <ul class="account-stats">
+        <li><span class="stat-icon">{ic("calendar-check")}</span><span><b data-count="upcoming">0</b>Upcoming sessions</span></li>
+        <li><span class="stat-icon">{ic("calendar-plus")}</span><span><b data-count="open">0</b>Open times clients can book</span></li>
+        <li><span class="stat-icon">{ic("history")}</span><span><b data-count="past">0</b>Past sessions</span></li>
+      </ul>
+      <div class="account-grid">
+        <div class="sessions-card">
+          <div class="tabs" role="tablist" aria-label="Your sessions and availability">{tab_btns}</div>
+          {panels}
+        </div>
+        <aside class="profile-panel">
+          <form class="add-times" data-add-form novalidate>
+            <h2>Add available times</h2>
+            <div class="form-grid">
+              <div class="field full"><label for="at-date">Date</label><input id="at-date" name="date" type="date" required></div>
+              <div class="field"><label for="at-from">From</label><select id="at-from" name="from">{from_opts}</select></div>
+              <div class="field"><label for="at-to">To</label><select id="at-to" name="to">{to_opts}</select></div>
+              <div class="field full"><label for="at-repeat">Repeat</label><select id="at-repeat" name="repeat">{repeat}</select></div>
+            </div>
+            <p class="add-preview" data-add-preview aria-live="polite"></p>
+            <p class="field-error" data-error role="alert"></p>
+            <button class="btn btn-teal btn-block" type="submit">{ic("plus")}Add these times</button>
+            <p class="add-note">{P['add_note']} All times are India time ({SITE['timezone'][1]}).</p>
+          </form>
+          <div class="help-box account-box">
+            <h3>Your login</h3>
+            <p class="acct-email" data-acct-email></p>
+            <button class="link-btn" type="button" data-open-pw>{ic("key-round")}Change password</button>
+            <form class="pw-form" data-pw-form novalidate hidden>
+              {pw_field("pf-new", "password", "new-password", "New password")}
+              {pw_field("pf-confirm", "confirm", "new-password", "Type it again")}
+              <p class="field-error" data-error role="alert"></p>
+              <div class="form-row-actions"><button class="btn btn-teal btn-sm" type="submit">Save password</button><button class="btn btn-outline btn-sm" type="button" data-cancel-pw>Cancel</button></div>
+            </form>
+            <p class="acct-help">{P['help']} <a href="tel:{tel}">{tel_label}</a> · <a href="mailto:{SITE['email']}">{SITE['email']}</a></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>"""
+    head = f"\n<script>window.VF_EXPERT_INFO = {json.dumps(info)};</script>"
+    page("expert/index.html", "Expert Portal — Vishakha Foundation", body, scripts=["/assets/js/expert-portal.js"],
+         extra_head=head, noindex=True, db=True)
 
 
 def proposal_form(idp, org=None):
@@ -988,9 +1118,14 @@ def expert_facts(e):
             ("calendar-check", "Earliest available", e.get("next_available"))], tba
 
 
+def next_hook(e, label, value):
+    """Wrap the "Earliest available" value so main.js can replace it with the expert's next open time."""
+    return f'<span data-next="{e["slug"]}">{value}</span>' if label == "Earliest available" else value
+
+
 def expert_card(e, order):
     facts, tba = expert_facts(e)
-    lis = "".join(f'<li>{ic(i)}<span><b>{k}</b>{v or tba}</span></li>' for i, k, v in facts)
+    lis = "".join(f'<li>{ic(i)}<span><b>{k}</b>{next_hook(e, k, v or tba)}</span></li>' for i, k, v in facts)
     summary = " · ".join(e["expertise"][:3]) if e.get("expertise") else PLACEHOLDER_SUMMARY
     search = " ".join([e["name"], e["role"]] + e.get("expertise", [])).lower()
     return f"""
@@ -1026,13 +1161,13 @@ def build_team():
   </div>
 </section>
 {cta_band()}"""
-    page("team/index.html", "Our Experts — Vishakha Foundation", body)
+    page("team/index.html", "Our Experts — Vishakha Foundation", body, db=True)
 
 
 def build_profiles():
     for e in EXPERTS:
         facts, tba = expert_facts(e)
-        dl = "".join(f"<div>{ic(i)}<div><dt>{k}</dt><dd>{v or tba}</dd></div></div>" for i, k, v in facts)
+        dl = "".join(f"<div>{ic(i)}<div><dt>{k}</dt><dd>{next_hook(e, k, v or tba)}</dd></div></div>" for i, k, v in facts)
         about = "".join(f"<p>{p}</p>" for p in e.get("about", PLACEHOLDER_ABOUT))
         mine = set(tags_for(e))
         others = [x for x in EXPERTS if x["slug"] != e["slug"]]
@@ -1070,7 +1205,7 @@ def build_profiles():
     <aside class="panel similar"><h2>Similar Experts</h2><ul>{sim}</ul></aside>
   </div>
 </div>"""
-        page(f"team/{e['slug']}/index.html", f"{e['name']} — Vishakha Foundation", body)
+        page(f"team/{e['slug']}/index.html", f"{e['name']} — Vishakha Foundation", body, db=True)
 
 
 def build_404():
@@ -1081,7 +1216,7 @@ def build_404():
 
 if __name__ == "__main__":
     for fn in (build_home, build_about, build_services, build_org_pages, build_contact, build_book, build_login, build_account,
-               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_404):
+               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_404):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
     print("Built", sum(1 for _ in OUT.rglob("*.html")), "pages into", OUT)

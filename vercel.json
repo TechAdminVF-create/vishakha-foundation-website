@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "site",
+  "rewrites": [
+    { "source": "/sb/:path*", "destination": "https://fhnlpqvegzbwobptpwnh.supabase.co/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -10,6 +13,10 @@
     {
       "source": "/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    },
+    {
+      "source": "/sb/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     }
   ]
 }

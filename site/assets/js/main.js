@@ -248,4 +248,28 @@
       sorted.forEach(function (c) { list.appendChild(c); });
     });
   }
+
+  /* Earliest available (Experts page and profiles): each expert's next open time, from the database. Experts
+     without open times keep "To be added". vf-db.js loads after this file, so wait until every script has run. */
+  document.addEventListener("DOMContentLoaded", function () {
+    var hooks = document.querySelectorAll("[data-next]");
+    var DB = window.VFDB;
+    if (!hooks.length || !DB || !DB.ready) return;
+    var tz = (window.VF_SB || {}).tz || "Asia/Kolkata";
+    var dayF = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" });
+    var timeF = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    var keyF = new Intl.DateTimeFormat("en-CA", { timeZone: tz });
+    DB.rpc("next_available").then(function (rows) {
+      var next = {};
+      (rows || []).forEach(function (r) { next[r.slug] = new Date(r.next_at); });
+      var today = keyF.format(new Date()), tomorrow = keyF.format(new Date(Date.now() + 864e5));
+      Array.prototype.forEach.call(hooks, function (el) {
+        var d = next[el.getAttribute("data-next")];
+        if (!d || isNaN(d)) return;
+        var k = keyF.format(d);
+        el.textContent = (k === today ? "Today" : k === tomorrow ? "Tomorrow" : dayF.format(d)) + ", " + timeF.format(d);
+        el.classList.add("is-live");
+      });
+    }).catch(function () { /* keep the placeholder */ });
+  });
 })();

@@ -14,6 +14,9 @@ site/                 the website itself (this is what gets deployed)
   assets/css/styles.css      all styling (colours/fonts at the top)
   assets/js/main.js          header, splash, animations, modals, video player, forms, team search
   assets/js/book.js          the multi-step booking flow
+  assets/js/vf-db.js         connection to Supabase (logins, reads/writes, database functions) via /sb/
+  assets/js/expert-login.js  /expert-login: email + password, forgot password, new password from a reset link
+  assets/js/expert-portal.js /expert: sessions, availability, add/remove open times, change password
   assets/images/...          same folder layout as the original /images/
   assets/fonts/              Open Sans (self-hosted, OFL licence)
   assets/videos/             hero-1080p.mp4 + hero-720p.mp4 (home hero loop)
@@ -65,6 +68,14 @@ can't be double-booked. A "Before User Created" auth hook (`hook_before_user_cre
 number and allows an email login only for an approved, active expert. To onboard an expert: run their line in
 `supabase/add-experts.sql`, then create their login under Authentication → Users with "Auto Confirm User" ticked.
 Only the Project URL and the publishable key (`sb_publishable_…`) belong in the site's code; never commit a secret key.
+
+**Expert portal (live).** Experts log in at `/expert-login` with their approved email and the password the admin set,
+and land on `/expert`: upcoming and past sessions with the client's details, their open times by day, an "Add available
+times" form (date, from–to, repeat weekly; 50-minute sessions with a 10-minute break), and Change password. Times are
+India time. The site talks to Supabase only through `/sb/…` on its own domain (a rewrite in `vercel.json`), so a block on
+`supabase.co` by an Indian ISP doesn't break it. "Earliest available" on the Experts page and profiles comes from
+`next_available()`. Password-reset emails only reach people outside the Supabase team once a custom SMTP sender
+(Resend) is set up under Authentication → Emails; until then, the admin can delete and re-create a forgotten login.
 
 `/login` (log in or sign up), `/account` (profile and booked, upcoming and past sessions) and the booking gate are built as a **front-end preview**. No SMS is sent: the one-time code appears on screen, and the profile and bookings are kept in the visitor's own browser (localStorage). Booking a session requires being logged in.
 
