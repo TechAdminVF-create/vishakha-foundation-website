@@ -12,7 +12,7 @@ In these Terms, "you" means anyone who visits our website or uses our services, 
 
 Our services ("Services") include:
 
-- one-to-one counselling and therapy sessions by video call, phone call or chat, and session packages;
+- one-to-one counselling and therapy sessions of 30 to 35 minutes, by video call or voice call, and session packages;
 - psychometric assessments, aptitude tests and the reports based on them;
 - career guidance;
 - workshops, webinars, seminars and training for students, parents, teachers and staff;
@@ -73,7 +73,9 @@ For online sessions, please join from a private, quiet place with a stable conne
 
 ## 9. Rescheduling, cancellations and missed sessions
 
-- **Rescheduling or cancelling:** please let us know at least 24 hours before the session starts. We will offer you another time, with the same expert wherever possible.
+Our [Cancellation & Refund Policy](/cancellation-refund) sets out these rules in full. In short:
+
+- **Rescheduling or cancelling:** please let us know at least 24 hours before the session starts. We will offer you another time, with the same expert wherever possible, or a full refund if you cancel.
 - **Late notice:** if you cancel or ask to reschedule with less than 24 hours' notice, we may treat the session as used. We consider genuine emergencies case by case.
 - **Missed sessions:** if you miss a session without telling us, we will offer you one new time. If you miss that one too, the session counts as used.
 - **Technical problems:** if a session cannot go ahead, or is cut short, because of a technical problem on either side that we accept as genuine, we will reschedule it at no extra cost.
@@ -81,7 +83,7 @@ For online sessions, please join from a private, quiet place with a stable conne
 
 ## 10. Fees and payment
 
-We tell you the fee for a session, package or programme in writing before you confirm it. Fees for organisations are set out in their agreement with us.
+Session fees depend on the expert and are listed on our [Pricing](/pricing) page; a voice call costs ₹200 less than a video session with the same expert. We tell you the fee for a session, package or programme before you confirm it. Fees for organisations are set out in their agreement with us.
 
 You can pay using the methods we share with you when you book, such as UPI or bank transfer. Payments made through a bank, card network, UPI app or payment gateway are also governed by that provider's terms. We do not see or store your full card details.
 
@@ -91,7 +93,7 @@ We may change our fees from time to time. A change will not affect a session or 
 
 ## 11. Refunds
 
-Fees are generally not refundable once a session has taken place or a package has been used. If you are unhappy with a service, please write to us at {{email}} within 7 days of the session. We review every request case by case and may offer a refund, a replacement session or another remedy.
+Refunds, including how and when they are paid, are covered in our [Cancellation & Refund Policy](/cancellation-refund). Fees are generally not refundable once a session has taken place or a package has been used. If you are unhappy with a service, please write to us at {{email}} within 7 days of the session. We review every request case by case and may offer a refund, a replacement session or another remedy.
 
 Nothing in this section limits any right you have under the Consumer Protection Act, 2019 or any other law.
 

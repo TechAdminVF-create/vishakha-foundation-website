@@ -78,9 +78,8 @@
       return;
     }
     if (d.status === "not_video") {
-      show(d.mode === "phone" ? "This is a phone session" : "This is a chat session",
-        d.mode === "phone" ? "There's no video room for this session. Your expert will call your registered mobile number at the session time."
-                           : "There's no video room for this session. Chat details are shared before the session.", "");
+      show("This is a voice call session",
+        "There's no video room for this session. Your expert will call your registered mobile number at the session time.", "");
       return;
     }
     if (d.status === "cancelled") { show("This session is no longer active", "It may have been cancelled or rescheduled. Please check your account or contact us.", ""); return; }

@@ -14,7 +14,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var me = null, slots = [], bookings = [], loadedAt = 0;
-  var MODES = { video: ["Video call", "video"], phone: ["Phone call", "phone"], chat: ["Chat session", "message-square"] };
+  var MODES = { video: ["Video call", "video"], phone: ["Voice call", "phone-call"] };
   var STATUS = { confirmed: ["Confirmed", "ok"], completed: ["Completed", "done"], cancelled: ["Cancelled", "off"], no_show: ["Didn't attend", "off"] };
   var NOTICE_HOURS = 2;   /* keep in step with public.booking_notice() in supabase/setup.sql */
   var MAX_LEN = 35;       /* longest session allowed; the database refuses anything longer */
@@ -122,8 +122,7 @@
       var join = b.mode === "video"
         ? '<a class="btn btn-teal btn-sm" href="/session/?id=' + encodeURIComponent(b.id) + '" target="_blank" rel="noopener">' + icon("video") + "Join video session</a>" +
           (Date.now() < opens ? '<span class="s-note">The room opens at ' + esc(F.time.format(new Date(opens))) + "</span>" : "")
-        : b.mode === "phone" ? '<span class="s-note">' + icon("phone") + "Please call the client at the session time.</span>"
-        : '<span class="s-note">' + icon("message-square") + "Chat details will be shared before the session.</span>";
+        : '<span class="s-note">' + icon("phone-call") + "Voice call: please call the client at the session time.</span>";
       details.push('<li class="s-join">' + join + "</li>");
     }
     return '<li class="session ex-session">' +

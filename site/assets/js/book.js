@@ -8,7 +8,24 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var experts = window.VF_EXPERTS || [], AREAS = window.VF_AREAS || {};
   var state = { expert: null, cameFrom: "choose", mode: null, date: null, time: null };
-  var MODES = { video: "Video Call", phone: "Phone Call", chat: "Chat Session" };
+  var MODES = { video: "Video Call", phone: "Voice Call" };
+  /* Prices: a video session is the expert's fee; a voice call is VF_VOICE_DISCOUNT less. */
+  var DISCOUNT = window.VF_VOICE_DISCOUNT || 0;
+  function inr(n) {
+    var s = String(Math.round(n)), head = s.slice(0, -3), tail = s.slice(-3);
+    return "\u20B9" + (head ? head.replace(/\B(?=(\d{2})+$)/g, ",") + "," : "") + tail;
+  }
+  function priceFor(e, mode) { return e && e.fee ? (mode === "phone" ? e.fee - DISCOUNT : e.fee) : null; }
+  function feeRange(mode) {  /* "Let us assign" — the price depends on the expert we assign */
+    var all = experts.map(function (e) { return priceFor(e, mode); }).filter(function (v) { return v; });
+    if (!all.length) return null;
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    return lo === hi ? inr(lo) : inr(lo) + "\u2013" + inr(hi);
+  }
+  function priceLabel(mode) {
+    if (state.expert) { var p = priceFor(state.expert, mode); return p ? inr(p) : null; }
+    return feeRange(mode);
+  }
 
   function show(step) {
     $$(".book-step").forEach(function (s) { s.hidden = s.getAttribute("data-step") !== step; });
@@ -44,7 +61,8 @@
     var e = r.e, main = form.elements.main.value, also = form.elements.also.value;
     var tags = [main, also].filter(function (k, i, a) { return k && a.indexOf(k) === i && e.tags[k]; })
       .map(function (k) { return '<span class="mi-tag">' + icon("check") + esc(AREAS[k]) + "</span>"; }).join("");
-    var facts = [e.years ? icon("briefcase") + esc(e.years) : "", e.languages.length ? icon("languages") + esc(e.languages.join(", ")) : ""]
+    var facts = [e.fee ? icon("indian-rupee") + inr(e.fee) + " video \u00B7 " + inr(e.fee - DISCOUNT) + " voice" : "",
+                 e.years ? icon("briefcase") + esc(e.years) : "", e.languages.length ? icon("languages") + esc(e.languages.join(", ")) : ""]
       .filter(Boolean).map(function (f) { return "<span>" + f + "</span>"; }).join("");
     return '<li class="match-item">' + avatar(e) +
       '<div class="mi-body"><strong>' + esc(e.name) + "</strong><small>" + esc(e.role) + "</small>" +
@@ -88,6 +106,15 @@
       box.innerHTML = avatar(state.expert) + '<span><strong>' + state.expert.name + '</strong><small>' + state.expert.role + '</small></span>';
       box.hidden = false;
     } else { box.hidden = true; }
+    $$(".mode").forEach(function (m) {
+      var label = priceLabel(m.getAttribute("data-mode")), el = $("[data-price]", m);
+      el.textContent = label || "Fee on request";
+      el.classList.toggle("is-range", !state.expert && !!label);
+      el.classList.toggle("is-tba", !label);
+      el.title = !state.expert && label ? "Depends on the expert we assign" : "";
+    });
+    var note = $("[data-price-note]");
+    if (note) note.hidden = !!state.expert;
     resetMode(); show("mode");
   }
   function resetMode() {
@@ -132,10 +159,13 @@
 
   $("[data-continue]").addEventListener("click", function () {
     var when = state.date.toLocaleDateString("en-GB", { weekday: "short" }) + ", " + dateLabel(state.date);
-    $("[data-summary]").textContent = MODES[state.mode] + (state.expert ? " with " + state.expert.name : "") + " · " + when + " · " + state.time;
+    var price = priceLabel(state.mode);
+    $("[data-summary]").textContent = MODES[state.mode] + (state.expert ? " with " + state.expert.name : "") +
+      (price ? " · " + price : "") + " · " + when + " · " + state.time;
     var f = $("[data-booking-form]");
     f.elements.expert.value = state.expert ? state.expert.name : "Best available expert";
     f.elements.mode.value = MODES[state.mode]; f.elements.date.value = when; f.elements.time.value = state.time;
+    f.elements.fee.value = price ? price + (state.expert ? "" : " (depends on the expert assigned)") : "On request";
     f.setAttribute("data-mail-subject", "Session request: " + $("[data-summary]").textContent);
     show("details");
   });

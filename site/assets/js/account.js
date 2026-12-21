@@ -10,7 +10,7 @@
 
   var experts = {};
   (window.VF_EXPERTS || []).forEach(function (e) { experts[e.slug] = e; });
-  var MODES = { video: ["Video call", "video"], phone: ["Phone call", "phone"], chat: ["Chat session", "message-square"] };
+  var MODES = { video: ["Video call", "video"], phone: ["Voice call", "phone-call"] };
   var STATUS = { requested: ["Awaiting confirmation", "pending"], confirmed: ["Confirmed", "ok"],
                  completed: ["Completed", "done"], cancelled: ["Cancelled", "off"], lapsed: ["Not confirmed", "off"] };
   var helpEmail = ($("[data-help-email]") || {}).textContent || "";
@@ -139,7 +139,7 @@
         function who(slug) { var e = experts[slug]; return e ? { slug: e.slug, name: e.name } : null; }
         return [{ mode: "video", expert: who("khyati-nayak"), date: day(3), time: "11:30 AM", status: "confirmed" },
                 { mode: "phone", expert: who("naveen-mandhotra"), date: day(-9), time: "04:00 PM", status: "completed" },
-                { mode: "chat", expert: who("swati-sharma"), date: day(-24), time: "05:30 PM", status: "completed" }]
+                { mode: "phone", expert: who("swati-sharma"), date: day(-24), time: "05:30 PM", status: "completed" }]
           .reduce(function (p, b) { return p.then(function () { return A.addBooking(Object.assign(b, { sample: true })); }); }, Promise.resolve());
       }).then(render);
     });

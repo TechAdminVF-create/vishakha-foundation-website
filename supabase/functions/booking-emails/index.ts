@@ -19,7 +19,7 @@ const REPLY_TO = "hr@vishakhafoundation.in";
 const HELP_PHONE = "+91 70166 48075";
 const TZ = "Asia/Kolkata";
 const SITE_URL = (Deno.env.get("SITE_URL") || "https://vishakha-foundation-website.vercel.app").replace(/\/$/, "");
-const MODES: Record<string, string> = { video: "Video call", phone: "Phone call", chat: "Chat session" };
+const MODES: Record<string, string> = { video: "Video call", phone: "Voice call" };
 
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
@@ -122,11 +122,8 @@ function joining(b: Row, forExpert: boolean): string {
       `The room opens 15 minutes before the start time. ` +
       (forExpert ? "Log in with your expert email to enter as the host." : "Log in with your registered mobile number to enter.");
   }
-  if (b.mode === "phone") {
-    return forExpert ? "Please call the client at the session time. Their number is in your Expert Portal."
-                     : "Your expert will call you on your registered mobile number at the session time.";
-  }
-  return "Chat details will be shared before the session.";
+  return forExpert ? "Please call the client at the session time. Their number is in your Expert Portal."
+                   : "Your expert will call you on your registered mobile number at the session time.";
 }
 
 function firstName(name: string): string {

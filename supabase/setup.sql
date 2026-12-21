@@ -54,8 +54,8 @@ create table if not exists public.experts (
   active          boolean not null default true,
   session_minutes integer not null default 30
                   check (session_minutes between 15 and 35),
-  modes           text[] not null default array['video', 'phone', 'chat']
-                  check (modes <@ array['video', 'phone', 'chat'] and cardinality(modes) > 0),
+  modes           text[] not null default array['video', 'phone']
+                  check (modes <@ array['video', 'phone'] and cardinality(modes) > 0),
   created_at      timestamptz not null default now()
 );
 
@@ -64,6 +64,13 @@ update public.experts set session_minutes = 30 where session_minutes > 35;
 alter table public.experts alter column session_minutes set default 30;
 alter table public.experts drop constraint if exists experts_session_minutes_check;
 alter table public.experts add constraint experts_session_minutes_check check (session_minutes between 15 and 35);
+
+-- Session types: video call and voice call ('phone'). Chat sessions were dropped in Dec 2026.
+update public.experts set modes = array_remove(modes, 'chat') where 'chat' = any (modes);
+update public.experts set modes = array['video', 'phone'] where cardinality(modes) = 0;
+alter table public.experts alter column modes set default array['video', 'phone'];
+alter table public.experts drop constraint if exists experts_modes_check;
+alter table public.experts add constraint experts_modes_check check (modes <@ array['video', 'phone'] and cardinality(modes) > 0);
 
 comment on table public.experts is
   'Experts approved by the tech admin. Only these emails can sign up for an expert login. '
@@ -184,7 +191,7 @@ create table if not exists public.bookings (
   starts_at          timestamptz not null,
   ends_at            timestamptz not null,
   mode               text not null
-                     check (mode in ('video', 'phone', 'chat')),
+                     check (mode in ('video', 'phone')),
   status             text not null default 'confirmed'
                      check (status in ('confirmed', 'completed', 'cancelled', 'no_show')),
   concern            text check (length(concern) <= 200),
@@ -210,6 +217,10 @@ create unique index if not exists bookings_one_per_slot
   on public.bookings (slot_id) where status <> 'cancelled';
 create index if not exists bookings_client_idx
   on public.bookings (client_id, starts_at desc);
+
+-- No new chat bookings (older rows, if any, are kept: NOT VALID skips them).
+alter table public.bookings drop constraint if exists bookings_mode_check;
+alter table public.bookings add constraint bookings_mode_check check (mode in ('video', 'phone')) not valid;
 create index if not exists bookings_expert_idx
   on public.bookings (expert_id, starts_at desc);
 
@@ -246,8 +257,8 @@ begin
     raise exception 'Please complete your profile before booking.';
   end if;
 
-  if p_mode is null or p_mode not in ('video', 'phone', 'chat') then
-    raise exception 'Please choose a session type: video, phone or chat.';
+  if p_mode is null or p_mode not in ('video', 'phone') then
+    raise exception 'Please choose a session type: video call or voice call.';
   end if;
 
   if (select count(*) from public.bookings b

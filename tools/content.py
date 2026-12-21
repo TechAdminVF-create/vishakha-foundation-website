@@ -31,11 +31,11 @@ SITE = {
     "timezone": ("Asia/Kolkata", "IST", "+05:30"),
 }
 
-NAV = [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog")]
+NAV = [("About", "/about"), ("Our Services", "/services"), ("Pricing", "/pricing"), ("Blog", "/blog")]
 
 # Drop-down under "Our Services" in the header (hover on desktop, tap the arrow on touch screens).
 SERVICES_MENU = {
-    "individuals": ("Individuals", "One-to-one sessions with our psychologists by video, phone or chat.", "Book a session"),
+    "individuals": ("Individuals", "One-to-one sessions with our psychologists by video or voice call.", "Book a session"),
     "orgs_label": "Organisations",
     "orgs_text": "Programmes for the people you look after.",
     "all": ("All services", "/services"),
@@ -46,7 +46,7 @@ FOOTER = {
     "about_title": "About Vishakha Foundation",
     # {sessions}, {assessments}, {webinars} are filled from STATS so the numbers stay in step with the counters.
     "about": "Vishakha Foundation brings qualified psychologists and counsellors to individuals, schools, colleges and organisations. "
-             "We offer one-to-one counselling by video, phone and chat, psychometric assessments, career guidance, and well-being "
+             "We offer one-to-one counselling by video and voice call, psychometric assessments, career guidance, and well-being "
              "workshops for students, parents, teachers and teams. We have conducted more than {sessions} counselling sessions, "
              "{assessments} psychometric assessments and {webinars} webinars and seminars, and we partner with schools including "
              "Jawahar Navodaya Vidyalayas.",
@@ -58,8 +58,8 @@ FOOTER = {
                "text": "For our psychologists and counsellors. Sign in to the Vishakha Foundation expert portal.",
                "button": "Expert Log In", "href": "/expert-login"},
     # Same order as YourDOST's footer row: site pages first, then the policies and Contact Us.
-    "links": [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog"),
-              ("Terms of Service", "/terms"), ("Privacy Policy", "/privacy"),
+    "links": [("About", "/about"), ("Our Services", "/services"), ("Pricing", "/pricing"), ("Blog", "/blog"),
+              ("Terms of Service", "/terms"), ("Privacy Policy", "/privacy"), ("Cancellation & Refund Policy", "/cancellation-refund"),
               ("Responsible Disclosure Policy", "/responsible-disclosure"), ("Contact Us", "/contact")],
 }
 
@@ -68,9 +68,30 @@ FOOTER = {
 POLICIES = [  # slug, title, icon, one-line summary (used in the "Other policies" cards)
     ("terms", "Terms of Service", "file-text", "The rules for using our website and services."),
     ("privacy", "Privacy Policy", "lock-keyhole", "What we collect, why, and the rights you have."),
+    ("cancellation-refund", "Cancellation & Refund Policy", "receipt-indian-rupee", "Rescheduling, cancelling and getting a refund."),
     ("responsible-disclosure", "Responsible Disclosure Policy", "shield-alert", "How to report a security issue to us."),
 ]
 POLICY_UPDATED = "21 December 2026"
+
+# ---------------------------------------------------------------- Prices (/pricing, expert cards, profiles, booking)
+# Session types: video call (the expert's fee) and voice call (VOICE_DISCOUNT less). Chat sessions were dropped in Dec 2026.
+VOICE_DISCOUNT = 200
+SESSION_LENGTH = "30–35 minutes"
+PRICING = {
+    "hero": ("Pricing", "Simple, per-session fees. You see the price before you book."),
+    "how": [("video", "Video call", "The expert's session fee. Face to face over secure video."),
+            ("phone-call", "Voice call", "₹200 less than a video session. Just your voice, no camera needed."),
+            ("clock", "30–35 minutes", "Every session is one-to-one and lasts 30 to 35 minutes.")],
+    "table_title": "Fees by expert",
+    "table_lead": "Fees are per session, in Indian rupees (₹). Choose an expert to see their profile or book.",
+    "more_note": "Fees for our other team members will be added soon. For any of them, please <a href=\"/contact\">contact us</a>.",
+    "org_title": "For schools, colleges and organisations",
+    "org_text": "Programmes, workshops and counselling support for institutions are priced per proposal, based on the number of "
+                "people, sessions and the support you need.",
+    "policy_title": "Rescheduling and refunds",
+    "policy_text": "Need to change your time? Tell us at least 24 hours before your session. Our Cancellation &amp; Refund Policy "
+                   "explains rescheduling, cancellations, missed sessions and refunds.",
+}
 
 # ---------------------------------------------------------------- Expert Log In (placeholder until the portal is built)
 EXPERT_LOGIN = {
@@ -320,8 +341,8 @@ SERVICES_HUB = {
     "ind_points": ["Choose your expert, or answer a few questions and we'll suggest the right one",
                    "Pick a time that suits you", "Confidential, always"],
     "modes": [("video", "Video call", "Face to face over secure video, the closest thing to meeting in person."),
-              ("phone", "Phone call", "Just your voice, no camera needed. Good if your internet isn't strong."),
-              ("message-square", "Chat session", "Prefer to write it out? Chat with your expert at a scheduled time.")],
+              ("phone-call", "Voice call", "Just your voice, no camera needed. Good if your internet isn't strong. ₹200 less than a video session.")],
+    "price_note": "Every session is 30–35 minutes. Fees depend on the expert.",
     "org_eyebrow": "For organisations",
     "org_title": "Programmes for the people you look after",
     "org_lead": "Choose your organisation to see what we offer. Each page has a short form to request a proposal.",
@@ -386,8 +407,10 @@ NAVEEN_ABOUT = [
 # Experts on /team, in this order. Each card shows experience, languages and earliest availability (None = "To be added").
 # expertise: shown as "Areas of expertise" on the profile and used for the Expertise filter (see EXPERTISE_AREAS).
 # Details for the eight experts in PROFILES.docx (Dec 2026); photos from the founders' WhatsApp messages.
+# fee: the expert's fee in rupees for one video session (PROFILES.docx; Khyati and Naveen from Shubhajit, 21 Dec 2026).
+# A voice call costs VOICE_DISCOUNT less. None = not set yet ("Fee on request" on the site, and not on the Pricing page).
 EXPERTS = [
-    dict(slug="khyati-nayak", name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
+    dict(slug="khyati-nayak", fee=2000, name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          years="7+ years", languages=None, next_available=None, sessions="2,500+ counselling sessions",
          expertise=["Psychological counselling", "Student support", "Career guidance", "Psychometric assessment",
                     "Emotional well-being", "Resilience and self-awareness"],
@@ -397,7 +420,7 @@ EXPERTS = [
                "She has conducted 2,500+ individual counselling sessions and runs workshops for students and parents on "
                "emotional well-being, resilience and informed decision-making. Her approach is empathetic, non-judgemental and practical.",
          chips=["7+ years of experience", "2,500+ counselling sessions"]),
-    dict(slug="naveen-mandhotra", name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
+    dict(slug="naveen-mandhotra", fee=2000, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          years="12+ years", languages=None, next_available=None, sessions="3,000+ counselling sessions",
          expertise=["Individual counselling", "Anxiety and depression", "Emotional regulation", "Relationship concerns",
                     "Academic and behavioural issues", "Personality assessment", "De-addiction", "Motivation, resilience and personal growth",
@@ -412,7 +435,7 @@ EXPERTS = [
                "Johnson & Johnson, P&G, Colgate and Schneider Electric.",
          chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"],
          card_chips=["12+ years of experience", "4,500+ workshops & sessions"]),  # shorter set for the home card
-    dict(slug="devika-sharma", name="Dr. Devika Sharma", role="Psychologist", photo=True,
+    dict(slug="devika-sharma", fee=1500, name="Dr. Devika Sharma", role="Psychologist", photo=True,
          years="9+ years", languages=["English", "Hindi", "Dogri"], next_available=None,
          expertise=["Anxiety and stress management", "Depression and mood-related concerns", "Behaviour modification",
                     "Guilt, self-blame and emotional regulation", "Marital and relationship counselling", "Substance use and addiction counselling"],
@@ -422,7 +445,7 @@ EXPERTS = [
                 "relationship concerns, and substance use and addiction counselling.",
                 "I believe in a client-centred approach, focusing on emotional well-being, positive behavioural change, and empowering "
                 "individuals to develop healthy coping strategies."]),
-    dict(slug="simran-solanki", name="Simran Solanki", role="Clinical Psychologist (RCI licensed)", photo=True,
+    dict(slug="simran-solanki", fee=2000, name="Simran Solanki", role="Clinical Psychologist (RCI licensed)", photo=True,
          years=None, languages=["English", "Hindi"], next_available=None,
          expertise=["Anxiety, overthinking and related disorders", "Depression and mood-related difficulties", "OCD and related disorders",
                     "Trauma, emotional distress and stress-related concerns", "Relationship difficulties and interpersonal conflicts",
@@ -436,7 +459,7 @@ EXPERTS = [
                 "trauma and stress, relationships, emotional regulation, self-esteem, life transitions and ADHD, and offers psychological "
                 "assessment and diagnostic evaluation.",
                 "Her therapeutic work includes individual psychotherapy, Cognitive Behavioural Therapy (CBT) and Dialectical Behaviour Therapy (DBT)."]),
-    dict(slug="manu-jain", name="Manu Jain", role="Psychologist", photo=True,
+    dict(slug="manu-jain", fee=1500, name="Manu Jain", role="Psychologist", photo=True,
          years=None, languages=["Hindi", "English"], next_available=None,
          expertise=["Anxiety", "Stress management", "Emotional regulation", "Relationship concerns", "Trauma-informed counselling"],
          education=["Master of Arts in Clinical Psychology", "Therapist Training Program"],
@@ -448,7 +471,7 @@ EXPERTS = [
                 "with life's challenges.",
                 "I don't believe therapy is about having all the answers; it's about having a space where you can begin to find your own. "
                 "Together, we can work towards greater self-understanding, acceptance and meaningful change."]),
-    dict(slug="sravani-gaddi", name="Sravani Gaddi", role="Psychological Counsellor", photo=True,
+    dict(slug="sravani-gaddi", fee=900, name="Sravani Gaddi", role="Psychological Counsellor", photo=True,
          years=None, languages=["Telugu", "Hindi", "English"], next_available=None,
          expertise=["Addiction counselling", "Relapse prevention", "Co-occurring stress or anxiety", "Resilience building"],
          education=["MSc Clinical and Health Psychology, Bangor University (UK)",
@@ -459,7 +482,7 @@ EXPERTS = [
                 "UK and India, I have supported young people and adults with emotional well-being, stress management, addiction recovery "
                 "and career guidance, using empathetic, evidence-informed behavioural and solution-focused strategies.",
                 "My goal is to create a safe, supportive space where clients feel heard and equipped to move forward with confidence."]),
-    dict(slug="muskan-taparia", name="Muskan Taparia", role="Counselling Psychologist", photo=True,
+    dict(slug="muskan-taparia", fee=1200, name="Muskan Taparia", role="Counselling Psychologist", photo=True,
          years=None, languages=["English", "Hindi", "Nepali"], next_available=None,
          expertise=["CBT-based interventions", "Behavioural management and interventions", "Emotional regulation and management",
                     "Child and adolescent mental health", "Stress, anxiety and emotional well-being"],
@@ -472,7 +495,7 @@ EXPERTS = [
                 "life transitions and difficult emotions.",
                 "You don't need to have everything figured out before reaching out. Sometimes a safe space to talk is the first step. I'm here "
                 "to listen and help you make sense of what you're experiencing, at your own pace."]),
-    dict(slug="trivendra-kumar-sharma", name="Trivendra Kumar Sharma", role="Counselling Psychologist", photo=True,
+    dict(slug="trivendra-kumar-sharma", fee=1100, name="Trivendra Kumar Sharma", role="Counselling Psychologist", photo=True,
          years="3 years", languages=["Hindi"], next_available=None,
          expertise=["Stress and anxiety management", "Relationship and marriage counselling", "Breakup recovery and relationship distress",
                     "Loneliness and emotional well-being", "Self-confidence and self-esteem", "Work-life balance", "Life transitions and adjustment",
@@ -488,7 +511,7 @@ EXPERTS = [
                 "heard, understood and supported.",
                 "My goal is to help clients develop emotional awareness, understand their thought and behaviour patterns, build healthier "
                 "coping strategies, improve their relationships and work towards meaningful personal growth and emotional well-being."]),
-    dict(slug="abhishek-jindal", name="Abhishek Jindal", role="Counsellor", photo=True,
+    dict(slug="abhishek-jindal", fee=800, name="Abhishek Jindal", role="Counsellor", photo=True,
          years="In private practice since 2023", languages=["English", "Hindi", "Punjabi"], next_available=None,
          expertise=["Child and adolescent counselling", "Career guidance and counselling", "Stress management and emotional regulation",
                     "Self-esteem and confidence building", "Academic, behavioural and interpersonal concerns", "Psychometric and aptitude assessment",
@@ -504,7 +527,7 @@ EXPERTS = [
                 "My approach is empathetic, client-centred and evidence-informed, using cognitive behavioural techniques and counselling "
                 "interventions tailored to each person. I aim to provide a safe, confidential and non-judgemental environment that promotes "
                 "emotional well-being, self-awareness, resilience and personal growth."]),
-    dict(slug="archana-patel", name="Archana Patel", role="Psychologist (Rehabilitation Psychology)", photo=True,
+    dict(slug="archana-patel", fee=700, name="Archana Patel", role="Psychologist (Rehabilitation Psychology)", photo=True,
          years=None, languages=["Hindi", "English"], next_available=None,
          expertise=["Emotional and psychological well-being", "Stress and anxiety management", "Self-esteem and confidence building",
                     "Family and parenting guidance", "Adjustment and behavioural concerns", "Academic and career guidance",
@@ -518,7 +541,7 @@ EXPERTS = [
                 "where people can openly express their concerns and work towards better emotional well-being.",
                 "I also have experience working with children with autism, ADHD and intellectual disabilities, focusing on their developmental, "
                 "behavioural and functional needs."]),
-] + [dict(slug=slug, name=name, role=role, photo=True, years=None, languages=None, next_available=None, expertise=[], education=[])
+] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
      for slug, name, role in [
          ("dr-thirumangal", "Dr. Thirumangal", "De-Addiction Expert"),
          ("deshbandhu-dadhich", "Deshbandhu Dadhich", "Educationist & Shiksha Bharati Puruskar Awardee"),

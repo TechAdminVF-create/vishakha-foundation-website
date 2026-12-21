@@ -53,7 +53,15 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 - Remove the `X-Robots-Tag: noindex` header block from `vercel.json`. It stops Google indexing this staging copy alongside the live site.
 - Decide how the forms should send (next section).
-- Fill in the Grievance Officer's email and phone (`SITE["grievance"]` in `tools/content.py`), and have a lawyer review the three policies in `tools/legal/`.
+- Fill in the Grievance Officer's email and phone (`SITE["grievance"]` in `tools/content.py`), and have a lawyer review the four policies in `tools/legal/`.
+
+## Prices
+
+Sessions are one-to-one, 30–35 minutes, by **video call** or **voice call** (chat sessions were dropped in Dec 2026).
+Each expert's video fee is `fee=` on their entry in `EXPERTS` (`tools/content.py`); a voice call costs `VOICE_DISCOUNT`
+(₹200) less. Experts with `fee=None` show "On request" and aren't listed on `/pricing`. Fees appear on `/pricing`, the
+expert cards and profiles, and each step of `/book`. Rescheduling and refund rules are in
+`tools/legal/cancellation-refund.md` (`/cancellation-refund`), which the Terms link to.
 
 ## Forms
 

@@ -30,6 +30,23 @@ def avatar(e, cls="avatar"):
     return f'<span class="{cls}">{inner}</span>'
 
 
+def inr(n):
+    """Rupees with Indian digit grouping: 2000 -> ₹2,000, 150000 -> ₹1,50,000."""
+    digits = str(int(n))
+    head, tail = digits[:-3], digits[-3:]
+    return "₹" + (re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head) + "," if head else "") + tail
+
+
+def fees(e):
+    """(video, voice call) fee in rupees for one session, or None if the expert's fee isn't set yet."""
+    return (e["fee"], e["fee"] - VOICE_DISCOUNT) if e.get("fee") else None
+
+
+def fee_text(e):
+    f = fees(e)
+    return f"{inr(f[0])} video · {inr(f[1])} voice" if f else '<span class="tba">On request</span>'
+
+
 # ------------------------------------------------------------------ layout
 def header(active):
     ind_t, ind_d, ind_cta = SERVICES_MENU["individuals"]
@@ -465,7 +482,8 @@ def build_services():
       <div class="ind-actions"><a class="btn btn-teal" href="/book">Book a session {ic("arrow-right")}</a>
         <a class="btn btn-outline" href="/team">Meet our experts</a></div>
     </div>
-    <ul class="mode-list reveal">{modes}</ul>
+    <div class="mode-wrap reveal"><ul class="mode-list">{modes}</ul>
+      <p class="mode-note">{ic("indian-rupee")}<span>{H['price_note']} <a href="/pricing">See all fees</a></span></p></div>
   </div>
   <div class="container"><p class="notice">Sessions are not an emergency service. If you or someone you know needs immediate support, call Tele-MANAS on <a href="tel:14416">14416</a> (free, 24×7) or the emergency number <a href="tel:112">112</a>.</p></div>
 </section>
@@ -581,6 +599,47 @@ def render_policy(slug):
     assert not left, f"{slug}: unfilled tokens {left}"
     intro, _, rest = html_out.partition("<h2")
     return intro, "<h2" + rest, [(t["id"], t["name"]) for t in md.toc_tokens]
+
+
+def build_pricing():
+    P = PRICING
+    how = "".join(f'<li class="reveal"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>' for i, t, d in P["how"])
+    rows = ""
+    for e in EXPERTS:
+        f = fees(e)
+        if not f:
+            continue
+        rows += f"""
+        <tr><th scope="row"><a class="pr-expert" href="/team/{e['slug']}">{avatar(e)}<span><strong>{e['name']}</strong><small>{e['role']}</small></span></a></th>
+          <td data-label="Video call">{inr(f[0])}</td><td data-label="Voice call">{inr(f[1])}</td>
+          <td class="pr-book"><a class="btn btn-teal btn-sm" href="/book?expert={e['slug']}">Book</a></td></tr>"""
+    org_links = "".join(f'<a href="/services/{o["slug"]}">{o["title"]}{ic("arrow-right")}</a>' for o in ORG_PAGES)
+    title, text = P["hero"]
+    body = f"""{page_hero(title, text, eyebrow=None, cls="tight")}
+<section class="section">
+  <div class="container"><ul class="price-how">{how}</ul></div>
+</section>
+<section class="section section-soft" id="fees">
+  <div class="container">{section_head(None, P['table_title'], P['table_lead'])}
+    <div class="price-table-wrap reveal">
+      <table class="price-table">
+        <thead><tr><th scope="col">Expert</th><th scope="col">{ic("video")}Video call</th><th scope="col">{ic("phone-call")}Voice call</th><th scope="col"><span class="sr-only">Book</span></th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
+    <p class="price-more">{P['more_note']}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container price-extra">
+    <div class="price-box reveal"><span class="icon-tile">{ic("building-2")}</span><h2>{P['org_title']}</h2><p>{P['org_text']}</p>
+      <div class="price-links">{org_links}</div></div>
+    <div class="price-box reveal"><span class="icon-tile">{ic("receipt-indian-rupee")}</span><h2>{P['policy_title']}</h2><p>{P['policy_text']}</p>
+      <div class="price-links"><a href="/cancellation-refund">Cancellation &amp; Refund Policy{ic("arrow-right")}</a><a href="/terms">Terms of Service{ic("arrow-right")}</a></div></div>
+  </div>
+</section>
+{cta_band()}"""
+    page("pricing/index.html", "Pricing — Vishakha Foundation", body, active="/pricing")
 
 
 def build_policies():
@@ -1036,7 +1095,7 @@ def build_blog():
 <section class="section">
   <div class="container article-wrap">
     <article class="prose">{x['html']}</article>
-    <aside class="article-cta"><div><h2>Want to talk to someone?</h2><p>Book a confidential session with one of our psychologists, by video, phone or chat.</p></div>
+    <aside class="article-cta"><div><h2>Want to talk to someone?</h2><p>Book a confidential session with one of our psychologists, by video or voice call.</p></div>
       <a class="btn btn-teal" href="/book">Book a session {ic("arrow-right")}</a></aside>
     <div class="author-box">{x['avatar']}<div><p class="eyebrow">Written by</p><h2>{x['author_name']}</h2><p>{x['author_role']}</p></div></div>
   </div>
@@ -1047,7 +1106,7 @@ def build_blog():
 def build_book():
     def strength(e, words):  # how many of the expert's expertise lines (or role) mention an area
         return sum(any(w in line.lower() for w in words) for line in e.get("expertise", []) + [e["role"]])
-    data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e), years=e.get("years"),
+    data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e), years=e.get("years"), fee=e.get("fee"),
                  languages=e.get("languages") or [], tags={k: strength(e, words) for k, _, words in EXPERTISE_AREAS if strength(e, words)})
             for e in EXPERTS]
     areas = [(k, label) for k, label, _ in EXPERTISE_AREAS if any(k in d["tags"] for d in data)]
@@ -1055,12 +1114,11 @@ def build_book():
     langs = sorted({l for e in EXPERTS for l in (e.get("languages") or [])}, key=lambda l: (l not in ("English", "Hindi"), l))
     lang_opts = "".join(f"<option>{l}</option>" for l in langs)
     modes = [("video", "Video Call", "A face-to-face session over secure video, so your expert can read body language and non-verbal cues. Confidentiality is guaranteed."),
-             ("phone", "Phone Call", "Choose this if your internet is not great. Your expert talks with you one-on-one over a phone line. Confidentiality is guaranteed."),
-             ("chat", "Chat Session", "Prefer to write it out? Chat privately with your expert at a scheduled time. Confidentiality is guaranteed.")]
+             ("phone", "Voice Call", f"Choose this if your internet is not great. Your expert calls you for a one-on-one conversation, and it costs {inr(VOICE_DISCOUNT)} less than video. Confidentiality is guaranteed.")]
     mode_html = "".join(f"""
         <li class="mode" data-mode="{k}">
-          <div class="mode-head"><p class="mode-price">&#8377; &mdash;</p>
-            <div><h3>{t}</h3><p class="dur">Duration to be added</p><p class="desc">{d}</p></div>
+          <div class="mode-head"><p class="mode-price" data-price>&#8377; &mdash;</p>
+            <div><h3>{t}</h3><p class="dur">{SESSION_LENGTH}</p><p class="desc">{d}</p></div>
             <button class="btn btn-teal" type="button" aria-pressed="false">Select</button></div>
           <div class="slots"><div class="dates" role="tablist" aria-label="Choose a date"></div>
             <p class="slot-hint">Please select a date first</p><ul class="times"></ul>
@@ -1107,6 +1165,7 @@ def build_book():
       <button class="back-btn" type="button" data-back-to="auto">{ic("arrow-left")}Back</button>
       <div class="chosen-expert" data-chosen hidden></div>
       <h2 class="step-title caps">Choose your mode of contact</h2>
+      <p class="price-note" data-price-note hidden>{ic("indian-rupee")}<span>Fees depend on the expert we assign, so a range is shown for each session type. We'll confirm the exact fee with your session time. <a href="/pricing" target="_blank" rel="noopener">See all fees</a></span></p>
       <ul class="modes">{mode_html}</ul>
       <div class="step-actions"><button class="btn btn-teal" type="button" data-continue disabled>Continue</button></div>
     </div>
@@ -1116,7 +1175,7 @@ def build_book():
         <h2>Almost there</h2><p class="summary" data-summary></p>
         <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-booking-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Session request">
           <input type="hidden" name="form-name" value="booking"><p hidden><label>Leave empty <input name="bot-field"></label></p>
-          <input type="hidden" name="expert"><input type="hidden" name="mode"><input type="hidden" name="date"><input type="hidden" name="time">
+          <input type="hidden" name="expert"><input type="hidden" name="mode"><input type="hidden" name="fee"><input type="hidden" name="date"><input type="hidden" name="time">
           <div class="form-grid">{person_fields()}
             <div class="field full"><label for="f-note">Anything you'd like your expert to know? (optional)</label><textarea id="f-note" name="message"></textarea></div>
           </div>
@@ -1133,7 +1192,8 @@ def build_book():
     </div>
   </div>
 </section>"""
-    head = f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};</script>"
+    head = (f"\n<script>window.VF_EXPERTS = {json.dumps(data)};window.VF_AREAS = {json.dumps(dict(areas))};"
+            f"window.VF_VOICE_DISCOUNT = {VOICE_DISCOUNT};</script>")
     page("book/index.html", "Book a Session — Vishakha Foundation", body, scripts=["/assets/js/book.js"], extra_head=head, gate="auth", noindex=True)
 
 
@@ -1144,11 +1204,11 @@ def tags_for(e):
 
 
 def expert_facts(e):
-    """The three facts shown for every expert: experience, languages, earliest available time."""
+    """The facts shown for every expert: session fee, experience, languages, earliest available time."""
     tba = '<span class="tba">To be added</span>'
     langs = ", ".join(e["languages"]) if e.get("languages") else None
-    return [("briefcase", "Experience", e.get("years")), ("languages", "Languages", langs),
-            ("calendar-check", "Earliest available", e.get("next_available"))], tba
+    return [("indian-rupee", "Session fee", fee_text(e)), ("briefcase", "Experience", e.get("years")),
+            ("languages", "Languages", langs), ("calendar-check", "Earliest available", e.get("next_available"))], tba
 
 
 def next_hook(e, label, value):
@@ -1212,6 +1272,13 @@ def build_profiles():
         education = ('<ul class="dot-list">' + "".join(f"<li>{esc(x)}</li>" for x in e["education"]) + "</ul>"
                      if e.get("education") else '<ul class="dot-list"><li class="tba">To be added</li></ul>')
         approaches = ('<ul class="skill-list">' + "".join(f"<li>{esc(x)}</li>" for x in e["approaches"]) + "</ul>") if e.get("approaches") else ""
+        f = fees(e)
+        fee_panel = ""
+        if f:
+            fee_rows = "".join(f'<li><span class="fee-mode">{ic(i)}<span><strong>{t}</strong><small>{SESSION_LENGTH}</small></span></span>'
+                               f'<span class="fee-amt">{inr(v)}</span></li>' for i, t, v in (("video", "Video call", f[0]), ("phone-call", "Voice call", f[1])))
+            fee_panel = (f'<ul class="fee-list">{fee_rows}</ul><p class="fee-note">Per session. '
+                         f'<a href="/pricing">All fees</a> · <a href="/cancellation-refund">Cancellation &amp; Refund Policy</a></p>')
 
         def panel(icon, title, inner):
             return f'<section class="panel reveal"><h2><span class="tile">{ic(icon)}</span>{title}</h2>{inner}</section>'
@@ -1231,6 +1298,7 @@ def build_profiles():
   <div class="profile-body">
     <div>
       {panel("sparkles", "Areas of Expertise", expertise)}
+      {panel("indian-rupee", "Session Fees", fee_panel) if fee_panel else ""}
       {panel("award", "About " + first, about)}
       {panel("heart-handshake", "Therapies &amp; Approaches", approaches) if approaches else ""}
       {panel("graduation-cap", "Education &amp; Training", education)}
@@ -1248,7 +1316,7 @@ def build_404():
 
 
 if __name__ == "__main__":
-    for fn in (build_home, build_about, build_services, build_org_pages, build_contact, build_book, build_login, build_account,
+    for fn in (build_home, build_about, build_services, build_pricing, build_org_pages, build_contact, build_book, build_login, build_account,
                build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')

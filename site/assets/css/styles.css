@@ -1392,3 +1392,75 @@ a.choice { color: inherit; }
   .article-cta { flex-direction: column; align-items: flex-start; }
   .prose { font-size: 16.5px; }
 }
+
+/* ---------------------------------------------------------------- Prices (Dec 2026) */
+/* booking: range shown when we assign the expert */
+.mode-price.is-range { font-size: 19px; line-height: 1.25; }
+.mode-price.is-tba { font-size: 15px; font-weight: 700; color: var(--muted); }
+.price-note { display: flex; align-items: flex-start; gap: 10px; margin: -28px 0 22px; padding: 14px 16px; border-radius: 14px; background: var(--lime-100); font-size: 14px; line-height: 1.5; color: var(--ink); }
+.price-note[hidden] { display: none; }
+.price-note .icon { flex: none; margin-top: 3px; color: var(--eyebrow); }
+.price-note a { font-weight: 800; color: var(--teal); text-decoration: underline; }
+
+/* services hub: note under the session types */
+.mode-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 14.5px; line-height: 1.5; color: var(--text); }
+.mode-note .icon { flex: none; margin-top: 3px; color: var(--eyebrow); }
+.mode-note a { font-weight: 800; color: var(--teal); text-decoration: underline; white-space: nowrap; }
+
+/* profile: Session Fees panel */
+.fee-list { display: grid; gap: 12px; }
+.fee-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: 16px; }
+.fee-mode { display: flex; align-items: center; gap: 12px; }
+.fee-mode > .icon { font-size: 20px; color: var(--teal); }
+.fee-mode strong { display: block; color: var(--ink); font-size: 16px; }
+.fee-mode small { display: block; font-size: 13.5px; color: var(--muted); }
+.fee-amt { font-size: 22px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.panel .fee-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.fee-note a { font-weight: 700; color: var(--teal); text-decoration: underline; }
+
+/* /pricing */
+.price-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.price-how li { padding: 30px 28px; background: var(--bg-soft); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.price-how .icon-tile { margin-bottom: 20px; }
+.price-how h3 { font-size: 20px; }
+.price-how p { margin-top: 8px; font-size: 15px; line-height: 1.55; }
+.price-table-wrap { max-width: 920px; margin: 0 auto; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+.price-table { width: 100%; border-collapse: collapse; }
+.price-table thead th { padding: 16px 22px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; text-align: left; }
+.price-table thead th .icon { margin-right: 8px; font-size: 16px; vertical-align: -3px; color: var(--lime); }
+.price-table td, .price-table tbody th { padding: 16px 22px; border-top: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.price-table td { font-size: 19px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.price-table tbody tr:hover { background: #f8fbfa; }
+.pr-expert { display: flex; align-items: center; gap: 14px; }
+.pr-expert .avatar { width: 48px; height: 48px; flex: none; }
+.pr-expert strong { display: block; font-size: 16px; color: var(--ink); }
+.pr-expert small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pr-expert:hover strong { color: var(--teal); text-decoration: underline; }
+.price-table .pr-book { text-align: right; }
+.price-more { max-width: 920px; margin: 20px auto 0; font-size: 14.5px; text-align: center; color: var(--text); }
+.price-more a { font-weight: 800; color: var(--teal); text-decoration: underline; }
+.price-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.price-box { padding: 34px 32px; background: var(--bg-soft); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.price-box .icon-tile { margin-bottom: 20px; }
+.price-box h2 { font-size: 22px; }
+.price-box p { margin-top: 10px; font-size: 15.5px; line-height: 1.6; }
+.price-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
+.price-links a { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--teal); }
+.price-links a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .price-how, .price-extra { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .fee-amt { font-size: 19px; }
+  /* the fee table becomes one card per expert */
+  .price-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .price-table, .price-table tbody, .price-table tr { display: block; }
+  .price-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 18px; border-top: 1px solid var(--border); }
+  .price-table tbody tr:first-child { border-top: 0; }
+  .price-table tbody th { grid-column: 1 / -1; padding: 0; border: 0; }
+  .price-table td { padding: 0; border: 0; font-size: 18px; }
+  .price-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .price-table .pr-book { grid-column: 1 / -1; text-align: left; }
+  .price-table .pr-book .btn { width: 100%; justify-content: center; }
+}
