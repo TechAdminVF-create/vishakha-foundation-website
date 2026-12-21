@@ -11,7 +11,13 @@ SITE = {
     "email": "hr@vishakhafoundation.in",
     "phones": [("+91 70166 48075", "+917016648075"), ("+91 88376 84460", "+918837684460")],
     "website": "www.vishakhafoundation.co.in",   # confirmed by Shubhajit (registered with GoDaddy). Email stays on vishakhafoundation.in.
-    "address": "Ahmedabad, India",
+    # Registered address, as on the GST and Udyam certificates (Dec 2026). "address_short" is for the footer.
+    "address": "B4, Shantikunj 2, Ashram Road, near Gayatri Mata Mandir, Nava Wadaj, Ahmedabad, Gujarat 380013",
+    "address_short": "B4, Shantikunj 2, Ashram Road, Nava Wadaj, Ahmedabad 380013",
+    # Legal details from the GST certificate (REG-06) and Udyam certificate. Vishakha Foundation is the trade name;
+    # the business is a sole proprietorship whose legal name is Khyati Nayak ("Nayak Khyati" on the GST certificate).
+    "legal": {"proprietor": "Khyati Nayak", "constitution": "Sole proprietorship",
+              "gstin": "24HNWPK7932M1ZZ", "udyam": "UDYAM-GJ-01-0454119"},
     # Grievance Officer, shown on Contact, Terms and Privacy. Leave email/phone as None to show "To be added".
     "grievance": {"name": "Mr Rajiv Verma", "email": None, "phone": None},
     # Where security researchers send reports (Responsible Disclosure Policy). Swap for e.g. security@... when it exists.

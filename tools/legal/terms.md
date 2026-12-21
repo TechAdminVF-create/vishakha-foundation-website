@@ -4,7 +4,7 @@ By using our website, requesting or attending a session, or taking part in one o
 
 ## 1. Who we are
 
-Vishakha Foundation ("Vishakha Foundation", "we", "us" or "our") is based in {{address}}. We bring qualified psychologists, counsellors and trainers ("experts") to individuals, families, schools, colleges and organisations.
+Vishakha Foundation ("Vishakha Foundation", "we", "us" or "our") is a sole proprietorship owned by {{proprietor}} (GSTIN {{gstin}}, Udyam registration {{udyam}}), with its registered office at {{address}}. We bring qualified psychologists, counsellors and trainers ("experts") to individuals, families, schools, colleges and organisations.
 
 In these Terms, "you" means anyone who visits our website or uses our services, including a parent or guardian acting for a child.
 

@@ -130,7 +130,8 @@ def footer():
     ex = FOOTER["expert"]
     reach = ([f'<a href="mailto:{SITE["email"]}">{ic("mail")}{SITE["email"]}</a>']
              + [f'<a href="tel:{tel}">{ic("phone")}{label}</a>' for label, tel in SITE["phones"]]
-             + [f'<span>{ic("map-pin")}{SITE["address"]}</span>'])
+             + [f'<span>{ic("map-pin")}{SITE["address_short"]}</span>'])
+    L = SITE["legal"]
     return f"""
 <footer class="site-footer">
   <div class="container footer-main">
@@ -148,7 +149,8 @@ def footer():
       <div class="footer-reach">{''.join(reach)}</div>
     </div>
   </div>
-  <div class="footer-bottom"><div class="container">&copy; {SITE['year']} {SITE['name']}. All rights reserved.</div></div>
+  <div class="footer-bottom"><div class="container">&copy; {SITE['year']} {SITE['name']}. All rights reserved.
+    <span class="footer-legal-id">{SITE['name']} is a sole proprietorship of {L['proprietor']} · GSTIN {L['gstin']}</span></div></div>
 </footer>"""
 
 
@@ -530,7 +532,9 @@ def grievance_rows():
 def build_contact():
     items = "".join(f"<li>{i}</li>" for i in contact_items())
     label1, tel1 = SITE["phones"][0]
-    address = info_rows([("Name", SITE["name"]), ("Address", SITE["address"]), ("Website", SITE["website"])])
+    L = SITE["legal"]
+    address = info_rows([("Name", SITE["name"]), ("Proprietor", L["proprietor"]), ("Address", SITE["address"]),
+                         ("GSTIN", L["gstin"]), ("Udyam", L["udyam"]), ("Website", SITE["website"])])
     body = f"""{page_hero(*CONTACT["hero"])}
 <section class="section">
   <div class="container help-grid">
@@ -546,7 +550,7 @@ def build_contact():
     </div>
     <div class="help-cards">
       <article class="info-card reveal"><span class="icon-tile">{ic("map-pin")}</span>
-        <div><h3>Postal Address</h3>{address}</div></article>
+        <div><h3>Registered Address</h3>{address}</div></article>
       <article class="info-card reveal"><span class="icon-tile">{ic("scale")}</span>
         <div><h3>For any escalations write to</h3>{info_rows(grievance_rows())}</div></article>
     </div>
@@ -586,6 +590,7 @@ def render_policy(slug):
     """Markdown in tools/legal/<slug>.md -> (intro html, body html, [(id, heading)]) with {{tokens}} filled from SITE."""
     mail = lambda a: f"[{a}](mailto:{a})"  # noqa: E731
     tokens = {"website": SITE["website"], "address": SITE["address"], "email": mail(SITE["email"]),
+              "proprietor": SITE["legal"]["proprietor"], "gstin": SITE["legal"]["gstin"], "udyam": SITE["legal"]["udyam"],
               "security_email": mail(SITE["security_email"]),
               "phone1": f"[{SITE['phones'][0][0]}](tel:{SITE['phones'][0][1]})"}
     text = (LEGAL_DIR / f"{slug}.md").read_text()

@@ -4,7 +4,7 @@ We handle personal data in line with Indian law, including the Information Techn
 
 ## 1. Who we are
 
-Vishakha Foundation ("we", "us" or "our") is based in {{address}}. We decide how and why your personal data is used for the purposes described in this policy.
+Vishakha Foundation ("we", "us" or "our") is a sole proprietorship owned by {{proprietor}} (GSTIN {{gstin}}, Udyam registration {{udyam}}), with its registered office at {{address}}. We decide how and why your personal data is used for the purposes described in this policy.
 
 ## 2. The information we collect
 

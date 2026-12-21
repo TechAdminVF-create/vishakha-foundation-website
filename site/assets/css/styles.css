@@ -1464,3 +1464,4 @@ a.choice { color: inherit; }
   .price-table .pr-book { grid-column: 1 / -1; text-align: left; }
   .price-table .pr-book .btn { width: 100%; justify-content: center; }
 }
+.footer-legal-id { display: block; margin-top: 4px; font-size: 12.5px; opacity: .8; }
