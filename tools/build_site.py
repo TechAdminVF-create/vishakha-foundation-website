@@ -332,10 +332,16 @@ def build_home():
     </div>
   </div>
 </div>""" for e in founders)
+    def blob(pic, alt):
+        return (f'<div class="blob-photo"><img src="{pic}" alt="{esc(alt)}" loading="lazy"></div>' if pic else
+                f'<div class="blob-photo placeholder" aria-hidden="true">{ic("user")}</div>')
     team = "".join(
-        (f'<li><div class="blob-photo"><img src="{pic}" alt="{esc(n)}, {esc(r)}" loading="lazy"></div>' if pic else
-         f'<li><div class="blob-photo placeholder" aria-hidden="true">{ic("user")}</div>')
-        + f'<p class="name">{esc(n)}</p><p class="role">{esc(r)}</p></li>' for n, r, pic in ADVISORS)
+        f'<li>{blob(pic, n + ", " + phrases[0])}<p class="name">{esc(n)}</p>'
+        f'<ul class="credentials">{"".join(f"<li>{esc(p)}</li>" for p in phrases)}</ul></li>'
+        for n, phrases, pic in ADVISORS)
+    home_team = "".join(
+        f'<li>{blob(pic, n + ", " + r)}<p class="name">{esc(n)}</p><p class="role">{esc(r)}</p></li>'
+        for n, r, pic in HOME_TEAM)
     logos = "".join(f'<li class="logo-card"><img src="/assets/images/affiliations/{f}" alt="{a}"></li>' for f, a, _ in AFFILIATIONS)
     logos_dup = logos.replace('<li class="logo-card">', '<li class="logo-card" aria-hidden="true">').replace(' alt="', ' alt="" data-alt="')
     quotes = "".join(f"""
@@ -358,6 +364,8 @@ def build_home():
 <section class="section">
   <div class="container">{section_head("The People", "Co-Founders")}
     <ul class="cofounders reveal">{fcards}</ul>
+    <h3 class="team-row-title reveal" id="team">Our Team</h3>
+    <ul class="advisors home-team reveal">{home_team}</ul>
   </div>
 </section>
 
@@ -442,9 +450,7 @@ def build_about():
 <section class="section">
   <div class="container story">
     <div class="story-head reveal"><p class="eyebrow">Our Story</p><h2>Why we began</h2><span class="bar"></span></div>
-    <div class="story-body reveal">{paras(ABOUT['story'])}
-      <p class="story-support">{ic("heart-handshake")}<span>{ABOUT['support']}</span></p>
-    </div>
+    <div class="story-body reveal">{paras(ABOUT['story'])}</div>
   </div>
 </section>
 

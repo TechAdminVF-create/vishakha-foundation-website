@@ -311,6 +311,9 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .value-card { display: block; perspective: 1000px; height: 276px; background: none; border: 0; padding: 0; width: 100%; text-align: center; }
 .value-inner { display: block; position: relative; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; }
 .value-card[aria-pressed="true"] .value-inner { transform: rotateY(180deg); }
+/* Like the old site: on a computer the card turns over as soon as the mouse is on it; on phones it turns on tap. */
+@media (hover: hover) and (pointer: fine) { .value-card:hover .value-inner { transform: rotateY(180deg); } }
+.value-card:focus-visible .value-inner { transform: rotateY(180deg); }
 .value-face { position: absolute; inset: 0; border-radius: var(--radius); backface-visibility: hidden; -webkit-backface-visibility: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
 .value-front { background: #fff; border: 1px solid var(--border); }
@@ -366,6 +369,11 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .advisors .blob-photo { width: 168px; height: 168px; border-width: 5px; }
 .advisors .name { font-size: 17px; font-weight: 800; color: var(--ink); }
 .advisors .role { font-size: 14.5px; color: #4d6361; line-height: 1.4; margin-top: 2px; }
+.advisors .credentials { margin-top: 6px; display: grid; gap: 5px; }
+.advisors .credentials li { width: auto; font-size: 14px; line-height: 1.4; color: #4d6361; }
+.advisors:not(.home-team) > li { width: 216px; }
+.team-row-title { text-align: center; font-size: clamp(22px, 2.2vw, 26px); color: var(--ink); margin: 72px 0 30px; }
+.home-team .blob-photo { width: 144px; height: 144px; }
 .blob-photo.placeholder { display: grid; place-items: center; color: #8aa3a0; background: #e3ecea; }
 .blob-photo.placeholder .icon { width: 42%; height: 42%; stroke-width: 1.6; }
 
@@ -1335,7 +1343,7 @@ a.choice { color: inherit; }
   .grid-4, .values, .experts, .pick-grid, .logo-grid, .team-row { grid-template-columns: 1fr; }
   .org-types { grid-template-columns: 1fr; }
   .advisors { gap: 30px 14px; }
-  .advisors li { width: calc(50% - 7px); }
+  .advisors > li, .advisors:not(.home-team) > li { width: calc(50% - 7px); }
   .advisors .blob-photo { width: 136px; height: 136px; }
   .glance-card { padding: 32px 26px; min-height: 0; }
   .cofounder-card { padding: 30px 22px 28px; }
