@@ -95,6 +95,7 @@ def header(active):
       <a class="btn btn-lime btn-sm" href="/book">Book a Session</a>
       {account}
     </div>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" data-theme-toggle>{ic("moon", "icon i-moon")}{ic("sun", "icon i-sun")}</button>
     <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">{ic("menu")}</button>
   </nav>
   <div class="mobile-menu">{mlinks}<div class="btns"><a class="btn btn-lime" href="/book">Book a Session</a>{account.replace(" btn-sm", "")}</div></div>
@@ -162,7 +163,7 @@ def footer():
 
 
 # Set before the page draws, so the header shows "My Account" or "Log In / Sign Up" without a flicker.
-HEAD_JS = '<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("vf_session"))document.documentElement.classList.add("authed")}catch(e){}</script>'
+HEAD_JS = '<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("vf_session"))document.documentElement.classList.add("authed");if(localStorage.getItem("vf_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>'
 # gate="auth": signed-out visitors go to log in first and come back after. gate="guest": signed-in visitors skip the login page.
 GATES = {
     "auth": '<script>try{if(!localStorage.getItem("vf_session"))location.replace("/login?next="+encodeURIComponent(location.pathname+location.search))}catch(e){}</script>',
@@ -195,6 +196,7 @@ def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, n
 <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/OpenSans-Variable.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/css/styles.css">
+<link rel="stylesheet" href="/assets/css/dark.css">
 <noscript><style>.splash{{display:none}}.reveal{{opacity:1;transform:none}}</style></noscript>{extra_head}
 </head>
 <body data-forms="{SITE['forms']}">
@@ -1332,6 +1334,8 @@ def build_404():
 
 
 if __name__ == "__main__":
+    import dark_theme
+    dark_theme.generate()  # first, so pages link the current dark.css version
     for fn in (build_home, build_about, build_services, build_pricing, build_org_pages, build_contact, build_book, build_login, build_account,
                build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404):
         fn()

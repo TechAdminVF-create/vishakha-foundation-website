@@ -117,13 +117,14 @@ body.is-loaded .splash { opacity: 0; visibility: hidden; }
   color: #fff; transition: background .3s ease, box-shadow .3s ease, color .3s ease;
 }
 .site-header.is-scrolled { background: #fff; color: var(--ink); box-shadow: 0 2px 16px rgba(12, 44, 46, .10); }
-.nav { display: flex; align-items: center; gap: 24px; height: var(--header-h); transition: height .3s ease; }
+.nav { display: flex; align-items: center; gap: 20px; height: var(--header-h); transition: height .3s ease; }
 .site-header.is-scrolled .nav { height: 80px; }
 .brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 26px; letter-spacing: -0.01em; color: inherit; }
 .brand img { width: 58px; height: 44px; transition: width .3s ease, height .3s ease; }
 .site-header.is-scrolled .brand { color: var(--ink); }
 .site-header.is-scrolled .brand img { width: 50px; height: 38px; }
-.nav-links { display: flex; gap: 32px; margin-left: auto; margin-right: auto; font-size: 15px; font-weight: 500; }
+.nav-links { display: flex; gap: 28px; margin-left: auto; margin-right: auto; font-size: 15px; font-weight: 500; }
+.brand span, .nav-links > li > a { white-space: nowrap; }
 .nav-links > li { position: relative; display: flex; align-items: center; }
 .nav-links > li > a { opacity: .95; position: relative; padding: 6px 0; }
 .nav-links > li > a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--lime); transform: scaleX(0); transition: transform .25s ease; }
@@ -165,6 +166,16 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .site-header:not(.is-scrolled) .nav-actions .btn-teal { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .6); }
 .site-header:not(.is-scrolled) .nav-actions .btn-teal:hover { background: rgba(255, 255, 255, .16); }
 .nav-toggle { display: none; margin-left: auto; background: none; border: 0; color: inherit; padding: 8px; }
+/* Dark mode button (sun in dark mode, moon in light mode). */
+.theme-toggle { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-left: 4px; padding: 0; border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .08); color: #fff;
+  transition: background-color .2s, border-color .2s, color .2s, transform .25s; }
+.theme-toggle:hover { background: rgba(255, 255, 255, .18); transform: rotate(-12deg); }
+.theme-toggle:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.theme-toggle .icon { font-size: 20px; }
+.theme-toggle .i-sun { display: none; }
+.site-header.is-scrolled .theme-toggle, .site-header.menu-open .theme-toggle { border-color: var(--border); background: #fff; color: var(--teal); }
+.site-header.is-scrolled .theme-toggle:hover, .site-header.menu-open .theme-toggle:hover { background: var(--lime-100); }
 .nav-toggle .icon { font-size: 28px; }
 .mobile-menu { display: none; }
 
@@ -1226,7 +1237,7 @@ a.choice { color: inherit; }
   .brand { font-size: 21px; gap: 10px; }
   .brand img { width: 50px; height: 38px; }
   .site-header.is-scrolled .brand img { width: 46px; height: 35px; }
-  .brand span, .nav-links a { white-space: nowrap; }
+  .brand span, .nav-links > li > a { white-space: nowrap; }
   .nav-links { gap: 20px; font-size: 14.5px; }
   .nav-actions { gap: 10px; }
   .nav-actions .btn { padding: 10px 14px; font-size: 14px; }
@@ -1244,7 +1255,8 @@ a.choice { color: inherit; }
 @media (max-width: 1000px) {
   :root { --header-h: 76px; }
   .nav-links, .nav-actions { display: none; }
-  .nav-toggle { display: grid; }
+  .nav-toggle { display: grid; margin-left: 6px; }
+  .theme-toggle { margin-left: auto; width: 40px; height: 40px; }
   .brand { font-size: 20px; }
   .brand img { width: 48px; height: 36px; }
   .site-header.is-scrolled .brand img { width: 46px; height: 35px; }
@@ -1497,3 +1509,28 @@ a.choice { color: inherit; }
 .s-date.s-tbc span { font-size: 10px; letter-spacing: .04em; text-align: center; }
 .slot-hint a[href^="tel:"] { white-space: nowrap; }
 .field input.is-fixed { background: var(--bg-soft); color: var(--ink); font-weight: 600; cursor: default; }
+
+/* Phones: brand, dark mode button and menu button share one line without touching. */
+@media (max-width: 480px) {
+  .site-header .nav { gap: 8px; padding-left: 16px; padding-right: 16px; }
+  .brand { font-size: 18px; gap: 9px; }
+  .brand img, .site-header.is-scrolled .brand img { width: 40px; height: 30px; }
+  .theme-toggle { width: 36px; height: 36px; }
+  .theme-toggle .icon { font-size: 18px; }
+  .nav-toggle { padding: 4px; margin-left: 2px; }
+  .nav-toggle .icon { font-size: 26px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 16.5px; gap: 7px; }
+  .brand img, .site-header.is-scrolled .brand img { width: 36px; height: 27px; }
+}
+@media (max-width: 340px) {
+  .brand { font-size: 15px; gap: 6px; }
+  .brand img, .site-header.is-scrolled .brand img { width: 32px; height: 24px; }
+  .theme-toggle { width: 34px; height: 34px; }
+}
+/* Switching theme: colours ease over instead of jumping. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-anim body, html.theme-anim body *, html.theme-anim body *::before, html.theme-anim body *::after {
+    transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important; }
+}

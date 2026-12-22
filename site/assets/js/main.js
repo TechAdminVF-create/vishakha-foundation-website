@@ -9,6 +9,29 @@
   if (document.readyState === "complete") hideSplash(); else window.addEventListener("load", hideSplash);
   setTimeout(function () { document.body.classList.add("is-loaded"); }, 2500); // safety net
 
+  /* Dark mode button: the choice is remembered on this device (the page sets it before painting). */
+  (function () {
+    var root = document.documentElement;
+    function apply(dark) {
+      if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+      $$("[data-theme-toggle]").forEach(function (b) {
+        b.setAttribute("aria-pressed", dark ? "true" : "false");
+        b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        b.title = dark ? "Light mode" : "Dark mode";
+      });
+      var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#071c1d" : "#065b5e");
+    }
+    apply(root.getAttribute("data-theme") === "dark");
+    $$("[data-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var dark = root.getAttribute("data-theme") !== "dark";
+        root.classList.add("theme-anim"); apply(dark);
+        try { localStorage.setItem("vf_theme", dark ? "dark" : "light"); } catch (e) {}
+        setTimeout(function () { root.classList.remove("theme-anim"); }, 450);
+      });
+    });
+  })();
+
   /* Header: solid background after scrolling. */
   var header = $("[data-header]");
   function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 40); }

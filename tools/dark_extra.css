@@ -1,0 +1,30 @@
+/* Dark theme: hand-tuned rules (appended to the generated dark.css). */
+html[data-theme="dark"] { color-scheme: dark; }
+
+/* Page: deep teal with soft teal and lime glows, so dark mode feels like the brand, not plain black. */
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 640px at 88% -6%, rgba(12, 120, 124, .34), transparent 62%),
+    radial-gradient(900px 560px at -12% 42%, rgba(152, 215, 98, .06), transparent 60%),
+    #071c1d;
+}
+html[data-theme="dark"] .section-soft {
+  background: linear-gradient(180deg, rgba(16, 50, 51, .9), rgba(10, 37, 38, .9));
+}
+
+/* Header after scrolling: frosted dark teal. */
+html[data-theme="dark"] .site-header.is-scrolled,
+html[data-theme="dark"] .site-header.menu-open {
+  background: rgba(9, 34, 35, .92); -webkit-backdrop-filter: saturate(140%) blur(10px); backdrop-filter: saturate(140%) blur(10px);
+  box-shadow: 0 1px 0 rgba(152, 215, 98, .12), 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+/* Splash: dark, so the logo doesn't flash white. */
+html[data-theme="dark"] .splash { background: #071c1d; }
+
+
+/* Dark mode button: sun in lime. */
+html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .i-sun { display: block; color: var(--lime); }
+html[data-theme="dark"] .site-header.is-scrolled .theme-toggle, html[data-theme="dark"] .site-header.menu-open .theme-toggle {
+  background: rgba(152, 215, 98, .1); border-color: rgba(152, 215, 98, .45); }
