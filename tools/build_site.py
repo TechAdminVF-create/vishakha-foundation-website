@@ -497,7 +497,6 @@ def build_services():
     <div class="mode-wrap reveal"><ul class="mode-list">{modes}</ul>
       <p class="mode-note">{ic("indian-rupee")}<span>{H['price_note']} <a href="/pricing">See all fees</a></span></p></div>
   </div>
-  <div class="container"><p class="notice">Sessions are not an emergency service. If you or someone you know needs immediate support, call Tele-MANAS on <a href="tel:14416">14416</a> (free, 24×7) or the emergency number <a href="tel:112">112</a>.</p></div>
 </section>
 <section class="section section-soft">
   <div class="container">{section_head(H['org_eyebrow'], H['org_title'], H['org_lead'])}
