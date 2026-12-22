@@ -591,7 +591,8 @@ EXPERTS = [
          # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
          ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
          ("kamlesh-pisalkar", "Kamlesh Pisalkar", "Clinical Psychologist"),
-         ("preet-pal", "Preet Pal", "Counsellor")]]
+         ("preet-pal", "Preet Pal", "Counsellor"),
+         ("jaspreet", "Jaspreet", "Counsellor")]]  # 23 Dec: photo from WhatsApp; role, bio, fee and email still to come
 
 # Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.
 EXPERTISE_AREAS = [
