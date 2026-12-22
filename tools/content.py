@@ -250,7 +250,6 @@ STATS = [  # icon, value, label, suffix. "+" counts fill their ring relative to 
 
 # Home: "Our Distinguished Advisors" (from "Changes we need to make.docx", 23 Dec 2026).
 # (name, [2-3 short phrases shown under the name], photo); photo None shows a placeholder until it arrives.
-# A fifth advisor will be added later.
 ADVISORS = [
     ("Dr. Thirumagal V", ["Global Master Trainer",
                           "Developed three Universal Treatment Curriculum courses on substance use disorders, published by the Colombo Plan"],
@@ -263,14 +262,7 @@ ADVISORS = [
      "/assets/images/team/deshbandhu-dadhich.jpg"),
     ("Walter Peter", ["Expressive Art Therapy Trainer"],
      "/assets/images/team/walter-peter.jpg"),
-]
-
-# Home: "Our Team", under the co-founders (as on the old site). (name, role, photo); photo None shows a placeholder.
-HOME_TEAM = [
-    ("Dr. Deshbandhu Dadhich", "Educationist", "/assets/images/team/deshbandhu-dadhich.jpg"),
-    ("Preeti Mehrotra", "Corporate Trainer", "/assets/images/team/preeti-mehrotra.jpg"),
-    ("Walter Peter", "Expressive Art Therapy Trainer", "/assets/images/team/walter-peter.jpg"),
-    ("Priyanka", "Corporate & POSH Trainer", None),  # photo to come
+    ("Name 5", ["To be added"], None),  # Shubhajit will send the fifth advisor later
 ]
 
 AFFILIATIONS = [  # file, alt, short label (About page)
@@ -595,8 +587,8 @@ EXPERTS = [
                 "work towards meaningful personal growth."]),
 ] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, voice_fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
      for slug, name, role in [
-         # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors / Our Team),
-         # Preeti Mehrotra (Our Team), Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
+         # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
+         # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
          ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
          ("kamlesh-pisalkar", "Kamlesh Pisalkar", "Clinical Psychologist"),
          ("preet-pal", "Preet Pal", "Counsellor")]]

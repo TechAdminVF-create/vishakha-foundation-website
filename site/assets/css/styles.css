@@ -371,9 +371,7 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .advisors .role { font-size: 14.5px; color: #4d6361; line-height: 1.4; margin-top: 2px; }
 .advisors .credentials { margin-top: 6px; display: grid; gap: 5px; }
 .advisors .credentials li { width: auto; font-size: 14px; line-height: 1.4; color: #4d6361; }
-.advisors:not(.home-team) > li { width: 216px; }
-.team-row-title { text-align: center; font-size: clamp(22px, 2.2vw, 26px); color: var(--ink); margin: 72px 0 30px; }
-.home-team .blob-photo { width: 144px; height: 144px; }
+.advisors > li { width: 196px; }
 .blob-photo.placeholder { display: grid; place-items: center; color: #8aa3a0; background: #e3ecea; }
 .blob-photo.placeholder .icon { width: 42%; height: 42%; stroke-width: 1.6; }
 
@@ -1343,7 +1341,7 @@ a.choice { color: inherit; }
   .grid-4, .values, .experts, .pick-grid, .logo-grid, .team-row { grid-template-columns: 1fr; }
   .org-types { grid-template-columns: 1fr; }
   .advisors { gap: 30px 14px; }
-  .advisors > li, .advisors:not(.home-team) > li { width: calc(50% - 7px); }
+  .advisors > li { width: calc(50% - 7px); }
   .advisors .blob-photo { width: 136px; height: 136px; }
   .glance-card { padding: 32px 26px; min-height: 0; }
   .cofounder-card { padding: 30px 22px 28px; }

@@ -339,9 +339,6 @@ def build_home():
         f'<li>{blob(pic, n + ", " + phrases[0])}<p class="name">{esc(n)}</p>'
         f'<ul class="credentials">{"".join(f"<li>{esc(p)}</li>" for p in phrases)}</ul></li>'
         for n, phrases, pic in ADVISORS)
-    home_team = "".join(
-        f'<li>{blob(pic, n + ", " + r)}<p class="name">{esc(n)}</p><p class="role">{esc(r)}</p></li>'
-        for n, r, pic in HOME_TEAM)
     logos = "".join(f'<li class="logo-card"><img src="/assets/images/affiliations/{f}" alt="{a}"></li>' for f, a, _ in AFFILIATIONS)
     logos_dup = logos.replace('<li class="logo-card">', '<li class="logo-card" aria-hidden="true">').replace(' alt="', ' alt="" data-alt="')
     quotes = "".join(f"""
@@ -364,8 +361,6 @@ def build_home():
 <section class="section">
   <div class="container">{section_head("The People", "Co-Founders")}
     <ul class="cofounders reveal">{fcards}</ul>
-    <h3 class="team-row-title reveal" id="team">Our Team</h3>
-    <ul class="advisors home-team reveal">{home_team}</ul>
   </div>
 </section>
 
