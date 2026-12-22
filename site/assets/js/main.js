@@ -104,8 +104,10 @@
   }
 
   /* Core value flip cards. */
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)");
   $$(".value-card").forEach(function (card) {
-    card.addEventListener("click", function () {
+    card.addEventListener("click", function (ev) {
+      if (ev.detail > 0 && canHover && canHover.matches) return;  // mouse: the card already turns over on hover
       card.setAttribute("aria-pressed", card.getAttribute("aria-pressed") === "true" ? "false" : "true");
     });
   });

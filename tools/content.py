@@ -244,13 +244,29 @@ STATS = [  # icon, value, label, suffix. "+" counts fill their ring relative to 
     ("star", 85, "of users find our services useful", "%"),
 ]
 
-# Home: "Our Distinguished Advisors". (name, designation, photo); photo None shows a placeholder until it arrives.
+# Home: "Our Distinguished Advisors" (from "Changes we need to make.docx", 23 Dec 2026).
+# (name, [2-3 short phrases shown under the name], photo); photo None shows a placeholder until it arrives.
+# A fifth advisor will be added later.
 ADVISORS = [
-    ("Preeti Mehrotra", "Career & Soft Skills Strategist", "/assets/images/team/preeti-mehrotra.jpg"),
-    ("Dr. Thirumangal", "De-Addiction Expert", "/assets/images/team/dr-thirumangal.jpg"),
-    ("Dr. Sumit", "Designation to be added", None),
-    ("Dr. Kamkant", "Designation to be added", None),
-    ("Name 4", "Designation to be added", None),
+    ("Dr. Thirumagal V", ["Global Master Trainer",
+                          "Developed three Universal Treatment Curriculum courses on substance use disorders, published by the Colombo Plan"],
+     "/assets/images/team/dr-thirumangal.jpg"),
+    ("Dr. Sumit Baksh", ["Consultant & Trainer",
+                         "International Peace Award for awareness drives",
+                         "Glory of India Award, presented by a former Governor of Tamil Nadu"],
+     None),  # photo to come on WhatsApp
+    ("Dr. Deshbandhu Dadhich", ["Educationist", "Shiksha Bharati Puraskar Awardee"],
+     "/assets/images/team/deshbandhu-dadhich.jpg"),
+    ("Walter Peter", ["Expressive Art Therapy Trainer"],
+     "/assets/images/team/walter-peter.jpg"),
+]
+
+# Home: "Our Team", under the co-founders (as on the old site). (name, role, photo); photo None shows a placeholder.
+HOME_TEAM = [
+    ("Dr. Deshbandhu Dadhich", "Educationist", "/assets/images/team/deshbandhu-dadhich.jpg"),
+    ("Preeti Mehrotra", "Corporate Trainer", "/assets/images/team/preeti-mehrotra.jpg"),
+    ("Walter Peter", "Expressive Art Therapy Trainer", "/assets/images/team/walter-peter.jpg"),
+    ("Priyanka", "Corporate & POSH Trainer", None),  # photo to come
 ]
 
 AFFILIATIONS = [  # file, alt, short label (About page)
@@ -302,16 +318,14 @@ GLANCE = {
 # ---------------------------------------------------------------- About
 ABOUT = {  # About page, from slides 20-23 of the website deck
     "title": ("Healthier minds, stronger people,", "kinder communities"),  # second part is set in italic lime
-    "intro": "Your Therapist, by Vishakha Foundation, works towards human development and a better quality of life across the lifespan. "
+    "intro": "Vishakha Foundation works towards human development and a better quality of life across the lifespan. "
              "We support individuals, students, schools, corporates, educators and communities through counselling, psychological support, "
              "career guidance, workshops and wellness programmes.",
-    "story": ["Your Therapist grew from a deeply personal experience. The loss of someone very close to us to suicide showed us how much "
+    "story": ["Vishakha Foundation grew from a deeply personal experience. The loss of someone very close to us to suicide showed us how much "
               "timely support, understanding, awareness and a safe space to seek help can matter.",
               "That experience inspired a commitment to build a place where people are heard without judgement, supported with compassion "
               "and guided towards healthier ways of coping with life’s challenges."],
-    # Shown under the story: the story mentions suicide, so the page points to help straight away.
-    "support": 'If you are going through a difficult time, you don’t have to wait for a session. Call Tele-MANAS on '
-               '<a href="tel:14416">14416</a> (free, 24x7), or <a href="tel:112">112</a> in an emergency.',
+    # The helpline box that sat under the story was removed (Shubhajit, 23 Dec): the footer on every page carries it.
     "beliefs": [  # (icon, short title, text from the deck)
         ("sprout", "More than solving problems",
          "Mental wellness is not only about addressing difficulties. It is also about prevention, awareness, growth, resilience and "
@@ -577,17 +591,11 @@ EXPERTS = [
                 "work towards meaningful personal growth."]),
 ] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, voice_fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
      for slug, name, role in [
-         ("dr-thirumangal", "Dr. Thirumangal", "De-Addiction Expert"),
-         ("deshbandhu-dadhich", "Deshbandhu Dadhich", "Educationist & Shiksha Bharati Puruskar Awardee"),
+         # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors / Our Team),
+         # Preeti Mehrotra (Our Team), Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
          ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
-         ("neete-dave", "Neete Dave", "Academic Advisor"),
-         ("walter-peter", "Walter Peter", "Expressive Art Therapist"),
-         ("preeti-mehrotra", "Preeti Mehrotra", "Career & Soft Skills Strategist"),
          ("kamlesh-pisalkar", "Kamlesh Pisalkar", "Clinical Psychologist"),
-         ("preet-pal", "Preet Pal", "Counsellor"),
-         ("kaushika-nagda", "Kaushika Nagda", "Pre-K Facilitator"),
-         ("love", "Love", "Counsellor"),
-         ("bhranti-thaker", "Bhranti Thaker", "Content Catalyst")]]
+         ("preet-pal", "Preet Pal", "Counsellor")]]
 
 # Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.
 EXPERTISE_AREAS = [
