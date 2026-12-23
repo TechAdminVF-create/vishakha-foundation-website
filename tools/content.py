@@ -32,8 +32,10 @@ SITE = {
     # are approved and set up in Supabase.
     "accounts": "live",
     # The admin page's address (www.vishakhafoundation.co.in/<admin_path>). Nothing on the website links to it.
-    # If you change it, change it in vercel.json too.
-    "admin_path": "vf-control-4827",
+    # If you change it, change it in vercel.json too. It asks only for a password: admin_login is the one login behind it
+    # in Supabase (it must also be the active email in private.admins).
+    "admin_path": "admin",
+    "admin_login": "admin.vishakhafoundation@gmail.com",
     # Database and logins (Supabase, Mumbai region). "url" is this site's own /sb/ path, which vercel.json forwards to
     # the project, so browsers never contact supabase.co directly. "key" is the PUBLISHABLE key, which is meant to be
     # public. Never put a secret key (sb_secret_...) here.

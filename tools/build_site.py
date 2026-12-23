@@ -1388,6 +1388,7 @@ def build_admin():
     sb = SITE["supabase"]
     data = {
         "db": {"url": sb["url"], "key": sb["key"], "tz": SITE["timezone"][0], "tzOffset": SITE["timezone"][2], "store": "vf_admin_session", "tab": True},
+        "login": SITE["admin_login"],
         "logo": asset("/assets/images/brand/logo-wings.webp"),
         "css": [asset("/assets/css/styles.css"), asset("/assets/css/dark.css")],
         "blog": blog_data(),

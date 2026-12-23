@@ -64,7 +64,7 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 ## Admin page and blog
 
 - The admin page shows bookings, experts' times and the activity record, and is where blog articles are written. Nothing on the public site links to it. Its address is `SITE["admin_path"]` in `tools/content.py`; if you change it, change it in `vercel.json` too, then rebuild.
-- Admins are the emails in `private.admins` in the database. Each needs a login with the same email in Supabase (Authentication → Users). To take access away, set `active` to false there.
+- It asks only for a password. Behind it is one login in Supabase, `SITE["admin_login"]`, which must be the active email in `private.admins`. Expert logins are refused. To replace a lost password, reset that user's password in Supabase.
 - Clients' names, contact details, concerns and notes never reach the page: the database functions in `supabase/admin.sql` don't return them.
 - Articles are stored in `public.posts`, their photos in the `blog` storage bucket. Everything typed or pasted passes through `tools/shared/clean-html.js`, both when it is saved and again when it is shown.
 

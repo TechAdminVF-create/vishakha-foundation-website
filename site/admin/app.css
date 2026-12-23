@@ -85,8 +85,6 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .pw .icon-btn { position: absolute; top: 2px; right: 2px; }
 .tick { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 18px; font-size: 14px; }
 .tick input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
-.gate .text-btn { display: block; margin: 16px auto 0; }
-.gate .help { margin-top: 12px; font-size: 14px; }
 .problem { margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--bad-line); border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: 14px; }
 
 /* ------------------------------------------------------------------ frame */

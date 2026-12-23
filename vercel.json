@@ -75,7 +75,7 @@
       ]
     },
     {
-      "source": "/vf-control-4827/:path*",
+      "source": "/admin/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",

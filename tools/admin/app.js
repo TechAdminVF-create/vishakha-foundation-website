@@ -109,32 +109,28 @@
     show(root, h`<div class="gate"><form novalidate>
       <img src="${DATA.logo}" alt="" width="520" height="391"><h1>Admin</h1>
       <div class="problem" role="alert" ${message ? "" : new Html("hidden")}>${message}</div>
-      <label class="field"><span>Email</span><input class="input" name="email" type="email" autocomplete="username" required></label>
       <label class="field"><span>Password</span><span class="pw"><input class="input" name="password" type="password" autocomplete="current-password" required>
         <button class="icon-btn" type="button" data-eye aria-label="Show password">${ic("eye")}</button></span></label>
       <label class="tick"><input type="checkbox" name="keep"><span>Keep me logged in on this device</span></label>
-      <button class="btn main">Log in</button>
-      <button class="text-btn" type="button" data-forgot>Forgot password?</button><p class="help" hidden>On the website's <a href="/expert-login/" target="_blank" rel="noopener noreferrer">Expert Log In</a> page, choose “Forgot password?” and enter your admin email. Open the link in the email and set a new password. That page then says you're not an expert, which is fine: come back here and log in.</p></form></div>`);
+      <button class="btn main">Log in</button></form></div>`);
     const form = $("form", root), box = $(".problem", root), btn = $(".btn.main", root);
     const say = (t) => { box.textContent = t; box.hidden = !t; };
     $("[data-eye]", root).onclick = (e) => eye(e.currentTarget);
-    $("[data-forgot]", root).onclick = (e) => { $(".help", root).hidden = false; e.currentTarget.hidden = true; };
-    form.email.focus();
+    form.password.focus();
     form.onsubmit = async (e) => {
       e.preventDefault();
-      const email = form.email.value.trim(), pw = form.password.value;
-      if (!/^\S+@\S+\.\S+$/.test(email)) { say("Enter your email address."); return form.email.focus(); }
-      if (!pw) { say("Enter your password."); return form.password.focus(); }
+      const pw = form.password.value;
+      if (!pw) { say("Enter the password."); return form.password.focus(); }
       btn.disabled = true; btn.textContent = "Logging in…"; say("");
       try {
         DB.keepOnDevice(form.keep.checked);
-        await DB.signIn(email, pw);
+        await DB.signIn(DATA.login, pw);   // one login for the admin page; people only type its password
         const me = await rpc("me", { p_login: true });
         if (!me) { await DB.signOut(); throw new Error("This login doesn't have admin access."); }
         enter(me);
       } catch (err) {
         if (err && err.code === "PGRST202") await DB.signOut();
-        say(explain(err)); btn.disabled = false; btn.textContent = "Log in";
+        say(/^invalid_/.test(err.code || "") ? "That password isn't right. Please try again." : explain(err)); btn.disabled = false; btn.textContent = "Log in";
         form.password.select();
       }
     };
@@ -216,7 +212,7 @@
   }
 
   function password() {
-    dialog("box", h`<form novalidate><h2>Change your password</h2>
+    dialog("box", h`<form novalidate><h2>Change the admin password</h2><p>Everyone who uses this page will need the new one.</p>
       <label class="field"><span>New password</span><span class="pw"><input class="input" name="a" type="password" autocomplete="new-password" autofocus><button class="icon-btn" type="button" data-eye aria-label="Show password">${ic("eye")}</button></span></label>
       <p class="hint">At least 12 characters. A few unrelated words with a number are strong and easy to remember.</p>
       <label class="field"><span>Type it again</span><input class="input" name="b" type="password" autocomplete="new-password"></label>
@@ -229,7 +225,7 @@
         if (form.a.value.length < 12) { say("Use at least 12 characters."); return form.a.focus(); }
         if (form.a.value !== form.b.value) { say("The two passwords don't match."); return form.b.focus(); }
         btn.disabled = true; say("");
-        try { await DB.updateUser({ password: form.a.value, data: { password_changed: true } }); end("ok"); toast("Your password was changed."); }
+        try { await DB.updateUser({ password: form.a.value, data: { password_changed: true } }); end("ok"); toast("The admin password was changed."); }
         catch (err) { say(explain(err)); btn.disabled = false; }
       };
     });
