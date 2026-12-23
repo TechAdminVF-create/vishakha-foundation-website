@@ -292,6 +292,9 @@ html[data-theme="dark"] .prose blockquote { color: #ecf5f2; }
 html[data-theme="dark"] .article-cta { background: #163522; }
 html[data-theme="dark"] .author-box { border: 1px solid #22494a; }
 html[data-theme="dark"] .author-box .by-avatar { background: #0a2526; }
+html[data-theme="dark"] .post-cover.has-photo { background: #0a2526; }
+html[data-theme="dark"] .article-photo img { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+html[data-theme="dark"] .prose figcaption { color: #94aaa6; }
 @media (max-width: 1000px) {
 html[data-theme="dark"] .mobile-menu { background: #0e2d2e; color: #ecf5f2; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48); }
 html[data-theme="dark"] .mobile-menu a:not(.btn) { border-bottom: 1px solid #22494a; }

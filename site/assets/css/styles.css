@@ -1221,6 +1221,28 @@ a.choice { color: inherit; }
 .author-box .eyebrow { margin-bottom: 2px; }
 .author-box h2 { font-size: 18px; }
 .author-box p:last-child { margin-top: 2px; font-size: 14.5px; }
+.post-cover.has-photo { background: var(--bg-soft); }
+.post-cover.has-photo::before { display: none; }
+.post-cover.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.article-hero.with-photo { padding-bottom: 190px; }
+.section.after-photo { padding-top: 0; }
+.article-photo { position: relative; z-index: 1; max-width: 940px; margin: -120px auto 52px; }
+.article-photo img { display: block; width: 100%; max-height: 560px; object-fit: cover; border-radius: 24px; box-shadow: 0 24px 60px rgba(3, 58, 60, .22); }
+.article-back { margin-top: 28px; }
+.prose figure { margin: 32px 0; }
+.prose figure img { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; border-radius: 18px; }
+.prose figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.6; text-align: center; color: var(--muted); }
+.prose hr { width: 72px; height: 4px; margin: 40px auto; border: 0; border-radius: 4px; background: var(--lime); }
+.prose h3 { margin-top: 30px; font-size: 19px; line-height: 1.4; }
+.prose h3 + * { margin-top: 10px; }
+.prose li > ul, .prose li > ol { margin-top: 8px; }
+.prose blockquote p + p { margin-top: 12px; }
+.prose a { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .article-hero.with-photo { padding-bottom: 120px; }
+  .article-photo { margin: -76px auto 36px; }
+  .article-photo img { border-radius: 18px; }
+}
 
 /* ---------- Reveal on scroll ---------- */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }

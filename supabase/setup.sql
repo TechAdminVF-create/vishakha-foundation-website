@@ -552,7 +552,7 @@ end $$;
 
 -- Runs before any new login is created (switch it on under Authentication →
 -- Hooks → "Before User Created"). Clients sign up with a mobile number.
--- An email login is allowed only for an approved, active expert.
+-- An email login is allowed only for an approved, active expert (or an admin, see admin.sql).
 create or replace function public.hook_before_user_created(event jsonb)
 returns jsonb
 language plpgsql
@@ -562,6 +562,7 @@ as $$
 declare
   v_email text := lower(trim(coalesce(event -> 'user' ->> 'email', '')));
   v_phone text := trim(coalesce(event -> 'user' ->> 'phone', ''));
+  v_admin boolean := false;
 begin
   if v_email = '' and v_phone <> '' then
     return '{}'::jsonb;
@@ -571,6 +572,14 @@ begin
     select 1 from public.experts e where e.email = v_email and e.active
   ) then
     return '{}'::jsonb;
+  end if;
+
+  -- Admins (added by admin.sql) may have a login too.
+  if v_email <> '' and to_regclass('private.admins') is not null then
+    execute 'select exists (select 1 from private.admins a where a.email = $1 and a.active)' into v_admin using v_email;
+    if v_admin then
+      return '{}'::jsonb;
+    end if;
   end if;
 
   return jsonb_build_object('error', jsonb_build_object(

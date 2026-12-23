@@ -18,18 +18,23 @@
      .fromLink()                     read a login link's result from the address bar (#access_token=... or #error=...)
      .select(table, query)           GET  /rest/v1/<table>?<query>
      .insert(table, rows)            POST, returns the inserted rows
+     .update(table, query, values)   PATCH, returns the changed rows
      .remove(table, query)           DELETE, returns the deleted rows
      .rpc(name, args)                call a database function
      .fn(name, body)                 call an Edge Function; resolves { status, data }
+     .keepOnDevice(yes)              only with VF_SB.tab (below): keep the next login after the browser is closed
+   Two optional settings, for a page with a login of its own: VF_SB.store (the name it is saved under) and
+   VF_SB.tab (true = forget the login when the browser tab is closed).
    Every call returns a Promise. Failed calls reject with an Error whose .message is ready to show to people. */
 (function () {
   "use strict";
   var CFG = window.VF_SB || {};
-  var STORE = "vf_sb_session";
+  var STORE = CFG.store || "vf_sb_session";
   var refreshing = null;
 
-  function read() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
-  function write(s) { try { if (s) localStorage.setItem(STORE, JSON.stringify(s)); else localStorage.removeItem(STORE); } catch (e) { /* blocked */ } }
+  function box() { return CFG.tab && localStorage.getItem(STORE + "_keep") !== "1" ? sessionStorage : localStorage; }
+  function read() { try { return JSON.parse(box().getItem(STORE)); } catch (e) { return null; } }
+  function write(s) { try { if (s) box().setItem(STORE, JSON.stringify(s)); else box().removeItem(STORE); } catch (e) { /* blocked */ } }
 
   function keep(data) {
     var s = {
@@ -154,6 +159,10 @@
       write(null);
       if (!s) return Promise.resolve();
       return call("/auth/v1/logout", { method: "POST", token: s.access_token }).catch(function () { /* already logged out */ });
+    },
+    keepOnDevice: function (yes) {
+      write(null);
+      try { if (yes) localStorage.setItem(STORE + "_keep", "1"); else localStorage.removeItem(STORE + "_keep"); } catch (e) { /* blocked */ }
     },
     session: session,
     /* Clients log in with a code sent to their mobile number (on WhatsApp, via the send-otp hook).

@@ -5,7 +5,7 @@
 Shared pieces (header, footer, CTA band, icon sprite) live here once, so a
 change to e.g. the navigation is made in one place. Copy lives in content.py.
 """
-import datetime, hashlib, html, json, os, pathlib, re
+import datetime, hashlib, html, json, os, pathlib, re, shutil
 import markdown
 from content import *  # noqa: F401,F403
 
@@ -171,8 +171,25 @@ GATES = {
 }
 
 
-def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, noindex=False, db=False):
-    """db=True loads the database connection (vf-db.js) with its settings, before the page's own scripts."""
+def meta_tags(title, noindex=False):
+    robots = '\n<meta name="robots" content="noindex">' if noindex else ""
+    return f"""<title>{esc(title)}</title>{robots}
+<meta name="description" content="{esc(SITE['description'])}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(SITE['description'])}">
+<meta property="og:image" content="/assets/images/hero/hero-workshop.jpg">"""
+
+
+def page(path, title, body, **options):
+    """Write one page. Options: see render()."""
+    dest = OUT / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(render(meta_tags(title, options.pop("noindex", False)), body, **options))
+
+
+def render(meta, body, active=None, scripts=(), extra_head="", gate=None, db=False):
+    """The whole HTML of a page: header, footer, styles and scripts around `body`.
+    db=True loads the database connection (vf-db.js) with its settings, before the page's own scripts."""
     gate_js = GATES.get(gate, "")
     live = SITE.get("accounts") == "live"
     if live:   # client accounts use the database on every page (header, log out, form prefill)
@@ -185,18 +202,13 @@ def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, n
     if live:   # vf-db.js must run before auth-live.js
         scripts = ["/assets/js/vf-db.js"] + core + [x for x in scripts if x != "/assets/js/vf-db.js"]
         core = []
-    robots = '\n<meta name="robots" content="noindex">' if noindex else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {gate_js}{HEAD_JS}
-<title>{esc(title)}</title>{robots}
-<meta name="description" content="{esc(SITE['description'])}">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(SITE['description'])}">
-<meta property="og:image" content="/assets/images/hero/hero-workshop.jpg">
+{meta}
 <meta name="theme-color" content="#065b5e">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/brand/icon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/brand/icon-192.png">
@@ -218,10 +230,7 @@ def page(path, title, body, active=None, scripts=(), extra_head="", gate=None, n
 </body>
 </html>
 """
-    doc = version_assets(doc)
-    dest = OUT / path
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(doc)
+    return version_assets(doc)
 
 
 _hashes = {}
@@ -1091,7 +1100,34 @@ def post_card(x):
           <span class="post-meta">{x['author_name']} · {x['read']} min read</span></span></a></li>"""
 
 
+def blog_data():
+    """What the blog templates (tools/shared/blog-render.js) need: wording, categories and authors."""
+    def person(name, role, img, **extra):
+        return dict(name=name, role=role, photo=re.search('"(.*)"', version_assets(f'src="{img}"')).group(1) if img else None, **extra)
+    return {
+        "name": SITE["name"], "site": f"https://{SITE['website']}", "image": "/assets/images/hero/hero-workshop.jpg", "lead": BLOG["lead"],
+        "order": [k for k, _, _ in BLOG["categories"]],
+        "cats": {k: {"label": label, "icon": icon, "empty": BLOG["empty"].get(k, "No articles in this category yet.")} for k, label, icon in BLOG["categories"]},
+        "authors": {"team": person(*BLOG["team_author"], "/assets/images/brand/logo-wings-160.png", logo=True),
+                    **{e["slug"]: person(e["name"], e["role"], photo(e)) for e in EXPERTS}},
+    }
+
+
+def write_blog_function():
+    """api/_blog-data.js: the page around the articles, and the starter articles (shown if the database can't be reached)."""
+    starters = [dict(slug=x["slug"], title=x["title"], summary=x["summary"], category=x["category"], author=x.get("author", "team"), cover=None,
+                     icon=x.get("icon"), words=len(re.findall(r"\S+", re.sub(r"<[^>]*>", " ", x["html"]))), published_at=f"{x['date']}T04:30:00+00:00", body=x["html"])
+                for x in read_posts()]
+    data = dict(blog_data(), db={"url": SITE["supabase"]["project"], "key": SITE["supabase"]["key"]},
+                hero=page_hero(BLOG["title"], BLOG["lead"], eyebrow="Blog", cls="compact"), moreHead=section_head(None, "More from the blog"),
+                posts=starters, page=render("%%HEAD%%", "%%BODY%%", active="/blog"))
+    (ROOT / "api").mkdir(exist_ok=True)
+    (ROOT / "api" / "_blog-data.js").write_text("// Generated by tools/build_site.py: don't edit here.\nmodule.exports = "
+                                                + json.dumps(data, ensure_ascii=False, indent=1) + ";\n")
+
+
 def build_blog():
+    write_blog_function()
     posts = read_posts()
     chips = '<button class="cat-chip" type="button" aria-pressed="true" data-filter="all">All</button>' + "".join(
         f'<button class="cat-chip" type="button" aria-pressed="false" data-filter="{k}">{ic(i)}{label}</button>' for k, label, i in BLOG["categories"])
@@ -1382,6 +1418,82 @@ def build_404():
     page("404.html", "Page not found — Vishakha Foundation", body)
 
 
+def build_admin():
+    """The admin page, in a folder of its own. Sources: tools/admin/ and tools/shared/. Nothing else on the site mentions it."""
+    base = SITE["admin_path"]
+    dest = OUT / base
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+
+    def put(src):
+        data = src.read_bytes()
+        (dest / src.name).write_bytes(data)
+        return f"/{base}/{src.name}?v={hashlib.md5(data).hexdigest()[:8]}"
+
+    def asset(url):
+        return re.search('"(.*)"', version_assets(f'src="{url}"')).group(1)
+    tools = pathlib.Path(__file__).parent
+    css, boot = put(tools / "admin" / "app.css"), put(tools / "admin" / "boot.js")
+    scripts = [asset("/assets/js/vf-db.js")] + [put(tools / f) for f in ("shared/clean-html.js", "shared/blog-render.js", "admin/word-file.js", "admin/app.js", "admin/editor.js")]
+    sb = SITE["supabase"]
+    data = {
+        "db": {"url": sb["url"], "key": sb["key"], "tz": SITE["timezone"][0], "tzOffset": SITE["timezone"][2], "store": "vf_admin_session", "tab": True},
+        "logo": asset("/assets/images/brand/logo-wings.webp"),
+        "css": [asset("/assets/css/styles.css"), asset("/assets/css/dark.css")],
+        "blog": blog_data(),
+        # What each expert's page on the website says, and what is still missing from it
+        "experts": {e["slug"]: {
+            "name": e["name"], "role": e["role"], "photo": asset(photo(e)) if photo(e) else None, "fee": bool(e.get("fee")),
+            "languages": ", ".join(e.get("languages") or []), "years": e.get("years"), "about": bool(e.get("about")),
+            "expertise": len(e.get("expertise") or []), "education": len(e.get("education") or [])} for e in EXPERTS},
+    }
+    sprite = SPRITE.replace('style="display:none"', 'id="sprite" hidden').replace("</svg>", (tools / "admin" / "icons.svg").read_text().strip() + "</svg>")
+    (dest / "index.html").write_text(f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#033a3c">
+<title>Log in</title>
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/images/brand/icon-48.png">
+<link rel="stylesheet" href="{css}">
+<script type="application/json" id="data">{json.dumps(data, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>
+<script src="{boot}"></script>
+{"".join(f'<script src="{s}" defer></script>' for s in scripts)}
+</head>
+<body>
+{sprite}
+<div id="app"></div>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
+""")
+
+
+def write_starters_sql():
+    """supabase/blog-starters.sql: the articles in tools/blog/ for the database, so they can be edited on the admin page."""
+    q = lambda s: "'" + s.replace("'", "''") + "'"
+    rows = ",\n".join(f"  ({q(x['slug'])}, {q(x['title'])}, {q(x['summary'])}, {q(x['category'])}, {q(x.get('author', 'team'))}, {q(x['icon']) if x.get('icon') else 'null'},\n   'published', '{x['date']}T10:00:00+05:30', {q(x['html'])})"
+                      for x in reversed(read_posts()))
+    (ROOT / "supabase" / "blog-starters.sql").write_text(f"""-- =============================================================================
+--  The starter articles (generated from tools/blog/: run python3 tools/build_site.py)
+--
+--  Run after admin.sql. They are added once: if there is, or ever was, an
+--  article in the database, this does nothing, so deleted ones stay deleted.
+-- =============================================================================
+
+do $starters$
+begin
+  if exists (select 1 from public.posts) or exists (select 1 from private.activity where kind like 'post.%') then return; end if;
+  insert into public.posts (slug, title, summary, category, author, icon, status, published_at, body) values
+{rows};
+  update private.activity a set at = p.published_at, detail = a.detail - 'by' from public.posts p where p.id = a.post_id;
+end $starters$;
+""")
+
+
 def write_fees_sql():
     """supabase/fees.sql: the experts' fees and session types for the database, so prices charged match the prices shown."""
     def row(e):
@@ -1412,8 +1524,9 @@ if __name__ == "__main__":
     import dark_theme
     dark_theme.generate()  # first, so pages link the current dark.css version
     write_fees_sql()
+    write_starters_sql()
     for fn in (build_home, build_about, build_services, build_pricing, build_org_pages, build_contact, build_book, build_login, build_account,
-               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404):
+               build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404, build_admin):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
     print("Built", sum(1 for _ in OUT.rglob("*.html")), "pages into", OUT)

@@ -5,7 +5,9 @@ A static copy of https://vishakha-foundation.netlify.app as it stood on 20 Dec 2
 ## What's in the repo
 
 ```
-vercel.json           Vercel settings: serve the site/ folder, no build, noindex while on staging
+vercel.json           Vercel settings: serve the site/ folder, no build, noindex outside the real domain, blog and database addresses
+api/blog.js           the blog pages (/blog and /blog/<article>), built on Vercel from the articles in the database
+api/_blog-data.js     generated: the page around the articles, and the starter articles as a fallback
 site/                 the website itself (this is what gets deployed)
   index.html          Home
   about/  services/  contact/  book/  team/   (each has index.html)
@@ -26,10 +28,14 @@ tools/
   content.py          every piece of copy (headings, bios, testimonials, experts…) and site settings
   build_site.py       regenerates all HTML pages from content.py
   legal/*.md          text of the Terms of Service, Privacy Policy and Responsible Disclosure Policy pages
-  blog/*.md           Blog articles (front matter + Markdown); add a file and rebuild to publish
+  blog/*.md           the three starter articles; new ones are written on the admin page, not here
+  shared/             used by both the website and the admin page: the HTML cleaner and the blog's templates
+  admin/              sources of the admin page (build_site.py puts them together under SITE["admin_path"])
   icons_sprite.svg    Lucide icons used on the site
 supabase/
   setup.sql           database tables, access rules and booking function (paste into Supabase SQL Editor; safe to re-run)
+  admin.sql           admin system: who is an admin, the activity record, admin-only views, blog articles and photos (after setup.sql)
+  blog-starters.sql   generated: the starter articles for the database (after admin.sql)
   add-experts.sql     template for approving an expert's email for an expert login
   functions/booking-emails/index.ts   Edge Function: emails the expert and client when a booking is saved
   functions/session-join/index.ts     Edge Function: makes the Daily.co room for a booking and a personal pass to enter it
@@ -54,6 +60,13 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 - `vercel.json` sends `X-Robots-Tag: noindex` on every address except `www.vishakhafoundation.co.in`, so search engines index only the real domain, not the vercel.app copy. Pages that should never be indexed (booking, account, expert portal, session) also carry their own noindex tag.
 - Decide how the forms should send (next section).
 - Fill in the Grievance Officer's email and phone (`SITE["grievance"]` in `tools/content.py`), and have a lawyer review the four policies in `tools/legal/`.
+
+## Admin page and blog
+
+- The admin page shows bookings, experts' times and the activity record, and is where blog articles are written. Nothing on the public site links to it. Its address is `SITE["admin_path"]` in `tools/content.py`; if you change it, change it in `vercel.json` too, then rebuild.
+- Admins are the emails in `private.admins` in the database. Each needs a login with the same email in Supabase (Authentication → Users). To take access away, set `active` to false there.
+- Clients' names, contact details, concerns and notes never reach the page: the database functions in `supabase/admin.sql` don't return them.
+- Articles are stored in `public.posts`, their photos in the `blog` storage bucket. Everything typed or pasted passes through `tools/shared/clean-html.js`, both when it is saved and again when it is shown.
 
 ## Prices
 
