@@ -1091,15 +1091,6 @@ def read_posts():
     return sorted(posts, key=lambda x: x["date"], reverse=True)
 
 
-def post_card(x):
-    label, icon = CATS[x["category"]]
-    return f"""
-      <li class="post-card" data-cat="{x['category']}"><a href="/blog/{x['slug']}">
-        <span class="post-cover cover-{x['category']}"><span class="cover-icon">{ic(x.get('icon') or icon)}</span></span>
-        <span class="post-body"><span class="post-cat">{label}</span><h3>{esc(x['title'])}</h3><span class="post-sum">{esc(x['summary'])}</span>
-          <span class="post-meta">{x['author_name']} · {x['read']} min read</span></span></a></li>"""
-
-
 def blog_data():
     """What the blog templates (tools/shared/blog-render.js) need: wording, categories and authors."""
     def person(name, role, img, **extra):
@@ -1127,49 +1118,8 @@ def write_blog_function():
 
 
 def build_blog():
+    """The blog pages are made by api/blog.js from the articles in the database; this writes what it needs."""
     write_blog_function()
-    posts = read_posts()
-    chips = '<button class="cat-chip" type="button" aria-pressed="true" data-filter="all">All</button>' + "".join(
-        f'<button class="cat-chip" type="button" aria-pressed="false" data-filter="{k}">{ic(i)}{label}</button>' for k, label, i in BLOG["categories"])
-    empties = "".join(f'<p class="blog-empty" data-empty="{k}" hidden>{BLOG["empty"].get(k, "No articles in this category yet.")}</p>'
-                      for k, _, _ in BLOG["categories"])
-    body = f"""{page_hero(BLOG['title'], BLOG['lead'], eyebrow="Blog", cls="compact")}
-<section class="section section-page">
-  <div class="container">
-    <div class="cat-chips" role="group" aria-label="Filter articles">{chips}</div>
-    <ul class="post-grid" data-posts>{''.join(post_card(x) for x in posts)}</ul>
-    {empties}
-  </div>
-</section>"""
-    page("blog/index.html", "Blog — Vishakha Foundation", body, active="/blog")
-    for x in posts:
-        label, _ = CATS[x["category"]]
-        more = [y for y in posts if y is not x][:3]
-        more_html = f"""
-<section class="section section-soft">
-  <div class="container">{section_head(None, "More from the blog")}
-    <ul class="post-grid">{''.join(post_card(y) for y in more)}</ul>
-  </div>
-</section>""" if more else ""
-        body = f"""
-<section class="article-hero teal-surface">
-  <span class="glow"></span><span class="glow g2"></span>
-  <div class="container article-head">
-    <p class="crumbs"><a href="/blog">{ic("arrow-left")}Blog</a><span class="post-cat on-dark">{label}</span></p>
-    <h1>{esc(x['title'])}</h1>
-    <p class="article-sum">{esc(x['summary'])}</p>
-    <div class="byline">{x['avatar']}<span><strong>{x['author_name']}</strong><small>{x['date_label']} · {x['read']} min read</small></span></div>
-  </div>
-</section>
-<section class="section">
-  <div class="container article-wrap">
-    <article class="prose">{x['html']}</article>
-    <aside class="article-cta"><div><h2>Want to talk to someone?</h2><p>Book a confidential session with one of our psychologists, by video or voice call.</p></div>
-      <a class="btn btn-teal" href="/book">Book a session {ic("arrow-right")}</a></aside>
-    <div class="author-box">{x['avatar']}<div><p class="eyebrow">Written by</p><h2>{x['author_name']}</h2><p>{x['author_role']}</p></div></div>
-  </div>
-</section>{more_html}"""
-        page(f"blog/{x['slug']}/index.html", f"{x['title']} — Vishakha Foundation", body, active="/blog")
 
 
 def build_book():
