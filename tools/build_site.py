@@ -425,7 +425,7 @@ def build_home():
 {cta_band()}"""
     fonts = "".join(f'\n<link rel="preload" href="/assets/fonts/{f}" as="font" type="font/woff" crossorigin>'
                     for f in ("Lora-Variable.woff", "Lora-Italic-Variable.woff"))
-    page("index.html", f"{SITE['name']} — {SITE['tagline']}", body, active="/", extra_head=fonts)
+    page("index.html", SITE['name'], body, active="/", extra_head=fonts)
 
 
 def build_about():

@@ -46,7 +46,7 @@ SITE = {
     "timezone": ("Asia/Kolkata", "IST", "+05:30"),
 }
 
-NAV = [("About", "/about"), ("Our Services", "/services"), ("Pricing", "/pricing"), ("Blog", "/blog")]
+NAV = [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog")]   # Pricing is in the footer only
 
 # Drop-down under "Our Services" in the header (hover on desktop, tap the arrow on touch screens).
 SERVICES_MENU = {

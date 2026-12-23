@@ -902,7 +902,7 @@ a.choice { color: inherit; }
 .phone-field { display: flex; border: 1px solid #cfdcdb; border-radius: 10px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
 .phone-field:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(152, 215, 98, .35); }
 .phone-field .cc { display: grid; place-items: center; padding: 0 14px; background: var(--bg-soft); border-right: 1px solid #cfdcdb; font-weight: 700; color: var(--ink); }
-.phone-field input { flex: 1; min-width: 0; padding: 13px 14px; border: 0; outline: none; font: inherit; font-size: 17px; letter-spacing: .03em; color: var(--ink); }
+.phone-field input { flex: 1; min-width: 0; background: transparent; padding: 13px 14px; border: 0; outline: none; font: inherit; font-size: 17px; letter-spacing: .03em; color: var(--ink); }
 .auth-fine { margin-top: 16px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .auth-fine a, .check a { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .auth-step .back-btn { margin-bottom: 18px; }
