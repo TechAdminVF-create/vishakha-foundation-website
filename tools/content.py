@@ -590,12 +590,24 @@ EXPERTS = [
                 "each person's needs.",
                 "I aim to help individuals develop healthier coping strategies, improve emotional well-being, enhance self-awareness and "
                 "work towards meaningful personal growth."]),
+    dict(slug="kamlesh-pisalkar", fee=2000, voice_fee=1000, name="Kamlesh Arvind Pisalkar",   # details: updated profiles sheet, 26 Dec 2026
+         role="Clinical Psychologist, Child Development & Behaviour Specialist", photo=True,
+         years=None, languages=["Marathi", "Hindi"], next_available=None,
+         expertise=["Counselling and psychotherapy", "Psychological assessment", "Mental health", "Inclusive education", "Disability",
+                    "Children with autism, ADHD and intellectual disability"],
+         approaches=["Discrete Trial Training (DTT)", "Individualised Education Plans (IEPs)", "Behaviour management", "Parent counselling"],
+         education=["MA", "MPhil in Psychology", "Clinical Psychologist, registered with the Rehabilitation Council of India (RCI)"],
+         about=["Kamlesh is an RCI-registered Clinical Psychologist specialising in child psychology, special education and mental health, "
+                "with experience in psychological assessments, behaviour management and evidence-based interventions for children with "
+                "neurodevelopmental disorders, including autism, ADHD and intellectual disability.",
+                "Areas of expertise include Discrete Trial Training (DTT), Individualised Education Plans (IEPs), parent counselling and helping "
+                "children carry new skills across play, the classroom and everyday routines at home, with a focus on promoting their "
+                "independence and overall development."]),
 ] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, voice_fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
      for slug, name, role in [
          # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
          # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
          ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
-         ("kamlesh-pisalkar", "Kamlesh Pisalkar", "Clinical Psychologist"),
          ("preet-pal", "Preet Pal", "Counsellor"),
          ("jaspreet", "Jaspreet", "Counsellor")]]  # 23 Dec: photo from WhatsApp; role, bio, fee and email still to come
 

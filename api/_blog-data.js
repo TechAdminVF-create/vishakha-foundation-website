@@ -88,15 +88,15 @@ module.exports = {
    "role": "Associate Clinical Psychologist",
    "photo": "/assets/images/team/sargam-mittal.jpg?v=fe917a16"
   },
+  "kamlesh-pisalkar": {
+   "name": "Kamlesh Arvind Pisalkar",
+   "role": "Clinical Psychologist, Child Development & Behaviour Specialist",
+   "photo": "/assets/images/team/kamlesh-pisalkar.jpg?v=5c0d8a6b"
+  },
   "swati-sharma": {
    "name": "Swati Sharma",
    "role": "Clinical Psychologist",
    "photo": "/assets/images/team/swati-sharma.jpg?v=24f032ee"
-  },
-  "kamlesh-pisalkar": {
-   "name": "Kamlesh Pisalkar",
-   "role": "Clinical Psychologist",
-   "photo": "/assets/images/team/kamlesh-pisalkar.jpg?v=5c0d8a6b"
   },
   "preet-pal": {
    "name": "Preet Pal",

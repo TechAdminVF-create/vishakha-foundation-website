@@ -19,7 +19,8 @@ from (values
   ('trivendra-kumar-sharma', 1100::integer, 1100::integer, array['video', 'phone']::text[]),
   ('abhishek-jindal', 800::integer, 500::integer, array['video', 'phone']::text[]),
   ('archana-patel', 700::integer, 500::integer, array['video', 'phone']::text[]),
-  ('sargam-mittal', 2000::integer, null::integer, array['video']::text[])
+  ('sargam-mittal', 2000::integer, null::integer, array['video']::text[]),
+  ('kamlesh-pisalkar', 2000::integer, 1000::integer, array['video', 'phone']::text[])
 ) as v(slug, fee, voice_fee, modes)
 where e.slug = v.slug;
 
