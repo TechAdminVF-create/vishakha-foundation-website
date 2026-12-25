@@ -262,7 +262,7 @@ ADVISORS = [
     ("Dr. Sumit Baksh", ["Consultant & Trainer",
                          "International Peace Award for awareness drives",
                          "Glory of India Award, presented by a former Governor of Tamil Nadu"],
-     None),  # photo to come on WhatsApp
+     "/assets/images/team/dr-sumit-baksh.jpg"),
     ("Dr. Deshbandhu Dadhich", ["Educationist", "Shiksha Bharati Puraskar Awardee"],
      "/assets/images/team/deshbandhu-dadhich.jpg"),
     ("Walter Peter", ["Expressive Art Therapy Trainer"],
