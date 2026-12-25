@@ -139,7 +139,6 @@ def footer():
     reach = ([f'<a href="mailto:{SITE["email"]}">{ic("mail")}{SITE["email"]}</a>']
              + [f'<a href="tel:{tel}">{ic("phone")}{label}</a>' for label, tel in SITE["phones"]]
              + [f'<span>{ic("map-pin")}{SITE["address_short"]}</span>'])
-    L = SITE["legal"]
     return f"""
 <footer class="site-footer">
   <div class="container footer-main">
@@ -157,8 +156,7 @@ def footer():
       <div class="footer-reach">{''.join(reach)}</div>
     </div>
   </div>
-  <div class="footer-bottom"><div class="container">&copy; {SITE['year']} {SITE['name']}. All rights reserved.
-    <span class="footer-legal-id">{SITE['name']} is a sole proprietorship of {L['proprietor']} · GSTIN {L['gstin']}</span></div></div>
+  <div class="footer-bottom"><div class="container">&copy; {SITE['year']} {SITE['name']}. All rights reserved.</div></div>
 </footer>"""
 
 

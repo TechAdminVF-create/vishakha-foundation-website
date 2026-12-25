@@ -11,9 +11,9 @@ SITE = {
     "email": "hr@vishakhafoundation.in",
     "phones": [("+91 70166 48075", "+917016648075"), ("+91 88376 84460", "+918837684460")],
     "website": "www.vishakhafoundation.co.in",   # confirmed by Shubhajit (registered with GoDaddy). Email stays on vishakhafoundation.in.
-    # Registered address, as on the GST and Udyam certificates (Dec 2026). "address_short" is for the footer.
-    "address": "B4, Shantikunj 2, Ashram Road, near Gayatri Mata Mandir, Nava Wadaj, Ahmedabad, Gujarat 380013",
-    "address_short": "B4, Shantikunj 2, Ashram Road, Nava Wadaj, Ahmedabad 380013",
+    # Shown on the site without the building number and PIN code (Shubhajit, 25 Dec 2026). "address_short" is for the footer.
+    "address": "Ashram Road, Nava Wadaj, Ahmedabad",
+    "address_short": "Ashram Road, Nava Wadaj, Ahmedabad",
     # Legal details from the GST certificate (REG-06) and Udyam certificate. Vishakha Foundation is the trade name;
     # the business is a sole proprietorship whose legal name is Khyati Nayak ("Nayak Khyati" on the GST certificate).
     "legal": {"proprietor": "Khyati Nayak", "constitution": "Sole proprietorship",
