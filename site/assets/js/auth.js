@@ -88,7 +88,13 @@
         });
       });
     },
-    formatPhone: function (p) { p = String(p || ""); return "+91 " + p.slice(0, 5) + " " + p.slice(5); }
+    /* Indian numbers are kept as 10 digits; others as "+44 7700900123". */
+    formatPhone: function (p) {
+      p = String(p || "");
+      if (p.charAt(0) === "+") return p;
+      p = p.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+      return "+91 " + p.slice(0, 5) + " " + p.slice(5);
+    }
   };
   window.VFAuth = VFAuth;
 

@@ -184,6 +184,8 @@ html[data-theme="dark"] .auth-sub strong { color: #ecf5f2; }
 html[data-theme="dark"] .auth-label { color: #ecf5f2; }
 html[data-theme="dark"] .phone-field { border: 1px solid #22494a; }
 html[data-theme="dark"] .phone-field .cc { background: #0a2526; border-right: 1px solid #22494a; color: #ecf5f2; }
+html[data-theme="dark"] .phone-field .cc:focus-within { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55); }
+html[data-theme="dark"] .phone-field .cc select option { color: #bfe2e3; background: #0e2d2e; }
 html[data-theme="dark"] .phone-field input { color: #ecf5f2; }
 html[data-theme="dark"] .auth-fine { color: #94aaa6; }
 html[data-theme="dark"] .auth-fine a, html[data-theme="dark"] .check a { color: #74d6ca; }

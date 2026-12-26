@@ -22,7 +22,6 @@
     write(KEY.session, null); write(KEY.client, null);
     document.documentElement.classList.remove("authed");
   }
-  function digits(p) { return String(p || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""); }
 
   function uid() {
     return DB.session().then(function (s) {
@@ -99,7 +98,13 @@
     },
     addBooking: function () { return Promise.reject(new Error("Bookings are made on the booking page.")); },
     removeBookings: function () { return Promise.resolve(); },
-    formatPhone: function (p) { p = digits(p); return "+91 " + p.slice(0, 5) + " " + p.slice(5); }
+    /* Indian numbers are kept as 10 digits; others as "+44 7700900123". */
+    formatPhone: function (p) {
+      p = String(p || "");
+      if (p.charAt(0) === "+") return p;
+      p = p.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+      return "+91 " + p.slice(0, 5) + " " + p.slice(5);
+    }
   };
   window.VFAuth = VFAuth;
 

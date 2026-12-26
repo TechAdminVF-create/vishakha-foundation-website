@@ -47,6 +47,8 @@
     return s;
   }
 
+  function e164(p) { p = String(p || ""); return (p.charAt(0) === "+" ? "+" : "+91") + p.replace(/\D/g, ""); }
+
   /* People-friendly messages for the errors a visitor can actually run into. */
   var MESSAGES = {
     invalid_credentials: "That email and password don't match. Please try again.",
@@ -166,12 +168,12 @@
     },
     session: session,
     /* Clients log in with a code sent to their mobile number (on WhatsApp, via the send-otp hook).
-       phone: 10-digit Indian mobile number. */
+       phone: 10-digit Indian mobile number, or "+<country code> <number>" for other countries. */
     otpSend: function (phone) {
-      return call("/auth/v1/otp", { method: "POST", body: { phone: "+91" + phone, create_user: true } });
+      return call("/auth/v1/otp", { method: "POST", body: { phone: e164(phone), create_user: true } });
     },
     otpVerify: function (phone, code) {
-      return call("/auth/v1/verify", { method: "POST", body: { type: "sms", phone: "+91" + phone, token: code } }).then(keep);
+      return call("/auth/v1/verify", { method: "POST", body: { type: "sms", phone: e164(phone), token: code } }).then(keep);
     },
     user: function () { var s = read(); return s ? s.user : null; },
     updateUser: function (attrs) {

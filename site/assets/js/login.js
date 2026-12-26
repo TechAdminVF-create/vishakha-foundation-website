@@ -27,14 +27,51 @@
   /* 1. Mobile number */
   var phoneInput = $("#auth-phone");
   phoneInput.addEventListener("input", function () { error("phone", ""); });
+  var country = $("#auth-country"), INDIA = "IN";
+  var KEEP_ZERO = ["225", "242", "39", "378"];   // here a leading 0 is part of the number, not a prefix for local calls
+  function showCountry() {
+    var o = country.options[country.selectedIndex];
+    $("[data-cc]", steps.phone).textContent = "+" + o.getAttribute("data-cc");
+    phoneInput.placeholder = o.value === INDIA ? "98765 43210" : "Mobile number";
+  }
+  country.addEventListener("change", function () { error("phone", ""); showCountry(); phoneInput.focus(); });
+  showCountry();   // a browser may restore an earlier choice
+
+  /* What was typed → { phone } (10 digits for India, "+44 7700900123" for others) or { error }.
+     A number typed or pasted with + or 00 in front picks its own country. */
+  function readNumber(text) {
+    text = text.trim();
+    var d = text.replace(/\D/g, ""), full = /^\(?\+/.test(text) || /^00/.test(d);
+    if (/^00/.test(d)) d = d.slice(2);
+    if (full) {
+      var best = null, now = country.options[country.selectedIndex];
+      [now].concat($$("option", country).sort(function (a, b) { return main(b) - main(a); })).forEach(function (o) {
+        var cc = o.getAttribute("data-cc");
+        if (d.indexOf(cc) === 0 && (!best || cc.length > best.getAttribute("data-cc").length)) best = o;
+      });
+      if (!best) return { error: "We can't send codes to that country code. Please check the number." };
+      best.selected = true;
+      showCountry();
+      d = d.slice(best.getAttribute("data-cc").length);
+    }
+    var o = country.options[country.selectedIndex], cc = o.getAttribute("data-cc");
+    var min = +o.getAttribute("data-min"), max = +o.getAttribute("data-max");
+    function local(n) { return KEEP_ZERO.indexOf(cc) < 0 ? n.replace(/^0+/, "") : n; }
+    d = local(d);
+    if (d.length > max && d.indexOf(cc) === 0) d = local(d.slice(cc.length));
+    if (o.value === INDIA) return /^[6-9]\d{9}$/.test(d) ? { phone: d } : { error: "Please enter a valid 10-digit Indian mobile number." };
+    if (d.length < min || d.length > max || (cc + d).length > 15) {
+      return { error: "Please check the number. It doesn't look right for " + o.text.replace(/ \(\+\d+\)$/, "") + "." };
+    }
+    return { phone: "+" + cc + " " + d };
+  }
+  function main(o) { return ["US", "GB", "RU"].indexOf(o.value) < 0 ? 0 : 1; }   // several places share +1, +44 and +7
   steps.phone.addEventListener("submit", function (e) {
     e.preventDefault();
     if (busy) return;
-    var d = phoneInput.value.replace(/\D/g, "");
-    if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
-    if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
-    if (!/^[6-9]\d{9}$/.test(d)) { error("phone", "Please enter a valid 10-digit Indian mobile number."); phoneInput.focus(); return; }
-    phone = d;
+    var typed = readNumber(phoneInput.value);
+    if (typed.error) { error("phone", typed.error); phoneInput.focus(); return; }
+    phone = typed.phone;
     wait(steps.phone, true);
     A.requestOtp(phone).then(function (r) {
       wait(steps.phone, false);

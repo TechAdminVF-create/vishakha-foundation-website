@@ -8,6 +8,7 @@ change to e.g. the navigation is made in one place. Copy lives in content.py.
 import datetime, hashlib, html, json, os, pathlib, re, shutil
 import markdown
 from content import *  # noqa: F401,F403
+from countries import COUNTRIES
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
@@ -962,6 +963,7 @@ def profile_fields(idp):
 
 
 def build_login():
+    countries = "".join(f'<option value="{c}" data-cc="{d}" data-min="{lo}" data-max="{hi}">{esc(n)} (+{d})</option>' for c, n, d, (lo, hi) in COUNTRIES)
     points = "".join(f'<li><span class="pt-icon">{ic(i)}</span><span><strong>{t}</strong>{d}</span></li>' for i, t, d in LOGIN["points"])
     boxes = "".join(f'<input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="{"one-time-code" if n == 0 else "off"}" aria-label="Digit {n + 1} of 6">'
                     for n in range(6))
@@ -981,7 +983,7 @@ def build_login():
         <h2>Welcome</h2>
         <p class="auth-sub">Enter your mobile number to log in, or to create an account if you're new.</p>
         <label class="auth-label" for="auth-phone">Mobile number</label>
-        <div class="phone-field"><span class="cc">+91</span><input id="auth-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" required></div>
+        <div class="phone-field"><span class="cc"><span data-cc aria-hidden="true">+91</span>{ic("chevron-down")}<select id="auth-country" aria-label="Country code">{countries}</select></span><input id="auth-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" required></div>
         <p class="field-error" data-error role="alert"></p>
         <button class="btn btn-teal btn-block" type="submit">Get OTP {ic("arrow-right")}</button>
         <p class="auth-fine">By continuing, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
