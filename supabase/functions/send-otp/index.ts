@@ -17,8 +17,15 @@
 //   WHATSAPP_TEMPLATE         (optional) template name, default login_code
 //   WHATSAPP_TEMPLATE_LANG    (optional) template language code, default en
 //
+//   WHATSAPP_PIN              (only while registering a number) any 6 digits; becomes the number's PIN
+//
 // Status check: opening this function's address in a browser (GET) shows whether the hook secret and the
-// WhatsApp settings are filled in, and which template it will use. No token or secret is ever shown.
+// WhatsApp settings are filled in, which template it will use, and what Meta says about the number and its
+// display name. No token or secret is ever shown.
+//
+// Registering the number: Meta needs this once for a new number, and again after a display name is approved
+// (it can't be done in WhatsApp Manager). Add WHATSAPP_PIN, open this address with ?register=1 at the end, then
+// delete WHATSAPP_PIN, which switches the link off again. Meta allows 10 registrations per number in 72 hours.
 
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
@@ -54,14 +61,41 @@ export async function verifyHook(req: Request, raw: string, secrets: string, now
 const reply = (body: Row, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const hookError = (status: number, message: string) => reply({ error: { http_code: status, message } }, status);
+// Supabase Auth reads our message only from a 200 reply; any other status reaches the visitor as a bare 500.
+const tellVisitor = (message: string) => reply({ error: { http_code: 422, message } });
+
+// What Meta says about the number. Error texts from Meta are kept short and never include the token.
+async function meta(path: string, body?: Row): Promise<Row> {
+  const res = await fetch(`${GRAPH}/${Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")}${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: "Bearer " + Deno.env.get("WHATSAPP_TOKEN"), "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  let data: Row = {};
+  try { data = await res.json(); } catch (_) { /* empty */ }
+  if (res.ok) return data;
+  return { error: { code: data.error?.code ?? res.status, message: String(data.error?.message || "Request failed").slice(0, 200) } };
+}
+const numberStatus = () => meta("?fields=verified_name,name_status,new_display_name,new_name_status,status");
 
 export async function handle(req: Request, now = Date.now()): Promise<Response> {
   if (req.method === "GET") {
+    const ready = !!(Deno.env.get("WHATSAPP_TOKEN") && Deno.env.get("WHATSAPP_PHONE_NUMBER_ID"));
+    let register: Row | undefined;
+    if (new URL(req.url).searchParams.get("register") === "1") {
+      const pin = (Deno.env.get("WHATSAPP_PIN") || "").trim();
+      if (!ready || !/^\d{6}$/.test(pin)) register = { error: { message: "Add the secret WHATSAPP_PIN (6 digits) first." } };
+      else register = await meta("/register", { messaging_product: "whatsapp", pin });
+      console.log("register", JSON.stringify(register));
+    }
     return reply({
       hook_secret: !!Deno.env.get("SEND_SMS_HOOK_SECRETS"),
-      whatsapp: !!(Deno.env.get("WHATSAPP_TOKEN") && Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")),
+      whatsapp: ready,
       template: Deno.env.get("WHATSAPP_TEMPLATE") || "login_code",
       language: Deno.env.get("WHATSAPP_TEMPLATE_LANG") || "en",
+      pin_set: !!Deno.env.get("WHATSAPP_PIN"),
+      ...(register ? { register } : {}),
+      number: ready ? await numberStatus() : null,
     });
   }
   if (req.method !== "POST") return hookError(405, "POST only");
@@ -76,7 +110,7 @@ export async function handle(req: Request, now = Date.now()): Promise<Response> 
   if (!phone || !/^\d{4,10}$/.test(otp)) return hookError(400, "Missing phone or code");
 
   const token = Deno.env.get("WHATSAPP_TOKEN") || "", numberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") || "";
-  if (!token || !numberId) return hookError(503, "WhatsApp login isn't switched on yet. Please try again later.");
+  if (!token || !numberId) return tellVisitor("WhatsApp login isn't switched on yet. Please try again later.");
 
   const res = await fetch(`${GRAPH}/${numberId}/messages`, {
     method: "POST",
@@ -100,7 +134,7 @@ export async function handle(req: Request, now = Date.now()): Promise<Response> 
     let info = "";
     try { info = JSON.stringify(await res.json()).slice(0, 300); } catch (_) { /* empty */ }
     console.error("whatsapp send failed", res.status, info);
-    return hookError(502, "We couldn't send the code on WhatsApp. Please check the number and try again.");
+    return tellVisitor("We couldn't send the code on WhatsApp. Please check the number and try again.");
   }
   return reply({});
 }
