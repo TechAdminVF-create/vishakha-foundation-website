@@ -257,18 +257,15 @@ STATS = [  # icon, value, label, suffix. "+" counts fill their ring relative to 
 # Home: "Our Distinguished Advisors" (from "Changes we need to make.docx", 23 Dec 2026).
 # (name, [2-3 short phrases shown under the name], photo); photo None shows a placeholder until it arrives.
 ADVISORS = [
-    ("Dr. Thirumagal V", ["Global Master Trainer",
-                          "Developed three Universal Treatment Curriculum courses on substance use disorders, published by the Colombo Plan"],
-     "/assets/images/team/dr-thirumangal.jpg"),
-    ("Dr. Sumit Baksh", ["Consultant & Trainer",
-                         "International Peace Award for awareness drives",
-                         "Glory of India Award, presented by a former Governor of Tamil Nadu"],
-     "/assets/images/team/dr-sumit-baksh.jpg"),
     ("Dr. Deshbandhu Dadhich", ["Educationist", "Shiksha Bharati Puraskar Awardee"],
-     "/assets/images/team/deshbandhu-dadhich.jpg"),
-    ("Walter Peter", ["Expressive Art Therapy Trainer"],
+     "/assets/images/team/dr-deshbandhu-dadhich.jpg"),
+    ("Dr. Sumit Bakshi", ["Consultant", "International Peace Award for awareness drives"],
+     "/assets/images/team/dr-sumit-baksh.jpg"),
+    ("Dr. Thirumagal V", ["Global Master Trainer", "Substance Use Disorders"],
+     "/assets/images/team/dr-thirumangal.jpg"),
+    ("Walter Peter", ["Expressive Art Therapist",
+                      "India Book of Records – Record Holder for Maximum School Dramas Written and Directed"],
      "/assets/images/team/walter-peter.jpg"),
-    ("Name 5", ["To be added"], None),  # Shubhajit will send the fifth advisor later
 ]
 
 AFFILIATIONS = [  # file, alt, short label (About page)

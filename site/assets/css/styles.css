@@ -375,14 +375,12 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .team-row .name { font-size: 17px; font-weight: 800; color: var(--ink); }
 .team-row .role { font-size: 15px; color: #4d6361; }
 .center-cta { text-align: center; margin-top: 40px; }
-.advisors { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 26px; max-width: 1104px; margin: 0 auto; text-align: center; }
-.advisors li { width: 192px; }
+.advisors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 26px; max-width: 1104px; margin: 0 auto; text-align: center; }
 .advisors .blob-photo { width: 168px; height: 168px; border-width: 5px; }
 .advisors .name { font-size: 17px; font-weight: 800; color: var(--ink); }
 .advisors .role { font-size: 14.5px; color: #4d6361; line-height: 1.4; margin-top: 2px; }
 .advisors .credentials { margin-top: 6px; display: grid; gap: 5px; }
-.advisors .credentials li { width: auto; font-size: 14px; line-height: 1.4; color: #4d6361; }
-.advisors > li { width: 196px; }
+.advisors .credentials li { max-width: 230px; margin: 0 auto; font-size: 14px; line-height: 1.4; color: #4d6361; }
 .blob-photo.placeholder { display: grid; place-items: center; color: #8aa3a0; background: #e3ecea; }
 .blob-photo.placeholder .icon { width: 42%; height: 42%; stroke-width: 1.6; }
 
@@ -1378,8 +1376,7 @@ a.choice { color: inherit; }
   .av-slot { font-size: 13.5px; }
   .grid-4, .values, .experts, .pick-grid, .logo-grid, .team-row { grid-template-columns: 1fr; }
   .org-types { grid-template-columns: 1fr; }
-  .advisors { gap: 30px 14px; }
-  .advisors > li { width: calc(50% - 7px); }
+  .advisors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; }
   .advisors .blob-photo { width: 136px; height: 136px; }
   .glance-card { padding: 32px 26px; min-height: 0; }
   .cofounder-card { padding: 30px 22px 28px; }
