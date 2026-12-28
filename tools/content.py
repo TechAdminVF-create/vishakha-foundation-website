@@ -137,8 +137,9 @@ CONTACT = {
 # One entry per page at /services/<slug>. Service tuples: (icon, title, line, featured). The featured card is
 # the one highlighted on the slides. Photos come from the Our Programs section and the About page.
 ORG_PAGES = [
-    dict(slug="schools", title="Schools", type="School", audience="For principals, trustees, teachers and parents",
-         intro="Counselling, career guidance, training and well-being programmes that support students, teachers and families together.",
+    dict(slug="schools", title="Schools", type="School", audience="For Chairpersons, Principals, Teachers, Non-Teaching Staff and Parents",
+         intro="Comprehensive counselling, career guidance, professional training, and well-being programmes designed to support students, "
+               "teaching and non-teaching staff, and families, fostering a healthier, more supportive educational environment.",
          heading="What we provide for schools",
          photos=[("/assets/images/about/about-classroom.jpg", "Students in a classroom holding up Vishakha Foundation leaflets"),
                  ("/assets/images/services/spiritual-well-being.jpg", "Students practising a guided relaxation exercise in class")],
