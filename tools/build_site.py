@@ -1314,7 +1314,9 @@ def build_profiles():
     for e in EXPERTS:
         facts, tba = expert_facts(e)
         dl = "".join(f"<div>{ic(i)}<div><dt>{k}</dt><dd>{next_hook(e, k, v or tba)}</dd></div></div>" for i, k, v in facts)
-        about = "".join(f"<p>{p}</p>" for p in e.get("about", PLACEHOLDER_ABOUT))
+        # Founders: the same description as on their home page card. Their longer "about" is the home page's "Read full story".
+        about = (f"<p>{esc(e['blurb'])}</p>" if e.get("blurb") else
+                 "".join(f"<p>{p}</p>" for p in e.get("about", PLACEHOLDER_ABOUT)))
         mine = set(tags_for(e))
         others = [x for x in EXPERTS if x["slug"] != e["slug"]]
         similar = sorted(others, key=lambda x: -len(mine & set(tags_for(x))))[:3]  # stable: ties keep the page order
