@@ -311,7 +311,6 @@ HOME_WHY = [
 # Home: "Our Services at a Glance" (two doors: individuals and organisations)
 GLANCE = {
     "title": "Our Services at a Glance",
-    "lead": "Two doors, one clear path for every visitor",
     "individuals": ("Individuals", "For one person who wants support, guidance or someone to talk to."),
     "organisations": ("Organisations", "For organisations that want to care for the people and community they serve."),
     "org_types": [("Schools", "School"), ("Colleges", "College"), ("Corporates", "Corporate")],  # (button label, form value)

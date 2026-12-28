@@ -375,7 +375,7 @@ def build_home():
 </section>
 
 <section class="section flush-top">
-  <div class="container">{section_head(None, GLANCE['title'], GLANCE['lead'])}
+  <div class="container">{section_head(None, GLANCE['title'])}
     <div class="glance reveal">
       <div class="glance-card glance-individuals">
         <h3>{ind_t}</h3><p>{ind_d}</p>
