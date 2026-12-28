@@ -251,7 +251,7 @@ STATS = [  # icon, value, label, suffix. "+" counts fill their ring relative to 
     ("clipboard-check", 3000, "Psychometric assessments conducted", "+"),
     ("presentation", 700, "Webinars and seminars conducted", "+"),
     ("users", 500, "Parent-teacher workshops", "+"),
-    ("star", 85, "of users find our services useful", "%"),
+    ("star", 85, "Users find our services useful", "%"),
 ]
 
 # Home: "Our Distinguished Advisors" (from "Changes we need to make.docx", 23 Dec 2026).
