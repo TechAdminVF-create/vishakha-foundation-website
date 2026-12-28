@@ -455,8 +455,9 @@ EXPERTS = [
          blurb="Naveen is a member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
                "Beck Institute (USA), and internationally certified in de-addiction under the Colombo Plan. He has conducted "
                "1,500+ workshops and training programmes and 3,000+ counselling sessions, collaborating with leading organisations "
-               "such as Johnson & Johnson, P&G, Colgate, and Schneider Electric. He is also the author of the book "
-               "“Change Your Relationship with Your Thoughts”.",
+               "such as Johnson & Johnson, P&G, Colgate, and Schneider Electric. He is a Resource Person for the Nasha Mukt "
+               "Bharat Abhiyan, Government of India, and the author of the book “Change Your Relationship with Your Thoughts”. "
+               "His work focuses on emotional regulation, resilience, relationship concerns, and workplace well-being.",
          chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"],
          card_chips=["12+ years of experience", "4,500+ workshops & sessions"]),  # shorter set for the home card
     dict(slug="devika-sharma", fee=1000, voice_fee=800, name="Dr. Devika Sharma", role="Psychologist", photo=True,
