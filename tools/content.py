@@ -408,7 +408,7 @@ PLACEHOLDER_ABOUT = [
 ]
 
 KHYATI_ABOUT = [
-    "Khyati Nayak is a Psychologist and Co-Founder of Vishakha Foundation, with over 7 years of experience in psychological counselling, student support, and career guidance. She has conducted <strong>2,500+ individual counselling sessions</strong>, supporting students and individuals in navigating emotional, personal, academic, and career-related challenges.",
+    "Khyati Nayak is a Psychologist and Co-Founder of Vishakha Foundation, with over 9 years of experience in psychological counselling, student support, and career guidance. She has conducted <strong>2,500+ individual counselling sessions</strong>, supporting students and individuals in navigating emotional, personal, academic, and career-related challenges.",
     "Her work also includes conducting <strong>workshops and awareness programmes for students and parents</strong>, focusing on emotional well-being, self-awareness, resilience, personal growth, and informed decision-making.",
     "With a strong foundation in Psychology and experience in career counselling, psychometric assessment, and student development, she combines psychological understanding with practical, personalised guidance. Her approach is empathetic, non-judgmental, and focused on helping individuals understand themselves, build confidence, and recognise their potential.",
     "As Co-Founder of Vishakha Foundation, she is committed to making mental health support more accessible and meaningful while creating a safe space where individuals can seek guidance, develop resilience, and move towards healthier and more fulfilling lives.",
@@ -431,15 +431,18 @@ NAVEEN_ABOUT = [
 # no voice_fee offers video only. supabase/fees.sql (written by the build) copies these into the database.
 EXPERTS = [
     dict(slug="khyati-nayak", fee=2000, voice_fee=1800, name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
-         years="7+ years", languages=None, next_available=None, sessions="2,500+ counselling sessions",
+         years="9+ years", languages=None, next_available=None, sessions="2,500+ counselling sessions",
          expertise=["Psychological counselling", "Student support", "Career guidance", "Psychometric assessment",
                     "Emotional well-being", "Resilience and self-awareness"],
          education=[],
          about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
-         blurb="Khyati is a psychologist with over 7 years of experience in counselling, student support and career guidance. "
-               "She has conducted 2,500+ individual counselling sessions and runs workshops for students and parents on "
-               "emotional well-being, resilience and informed decision-making. Her approach is empathetic, non-judgemental and practical.",
-         chips=["7+ years of experience", "2,500+ counselling sessions"]),
+         blurb="Khyati is an experienced psychologist with over 9 years of expertise in adolescent mental health, psychological "
+               "counselling, student development, and career guidance. She has conducted 2,500+ individual counselling sessions and "
+               "facilitated workshops for students, parents, educational institutions, and defence organisations. Her work also "
+               "includes Emotional Freedom Techniques (EFT), teacher quality assessment programmes, and appraisal-based evaluation "
+               "and development initiatives. She focuses on emotional well-being, resilience, behavioural development, and informed "
+               "decision-making through an empathetic, non-judgemental, and solution-oriented approach.",
+         chips=["9+ years of experience", "2,500+ counselling sessions"]),
     dict(slug="naveen-mandhotra", fee=2000, voice_fee=1800, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          years="12+ years", languages=None, next_available=None, sessions="3,000+ counselling sessions",
          expertise=["Individual counselling", "Anxiety and depression", "Emotional regulation", "Relationship concerns",
@@ -449,10 +452,11 @@ EXPERTS = [
                     "Internationally Certified Practitioner in De-addiction (Colombo Plan)",
                     "Member, American Psychological Association (APA)"],
          about=NAVEEN_ABOUT, story_role="Co-Founder & Consultant Psychologist",
-         blurb="Naveen is a Member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
-               "Beck Institute (USA) and internationally certified in de-addiction under the Colombo Plan. He has delivered "
-               "1,500+ workshops and trainings and 3,000+ counselling sessions, and has worked with organisations such as "
-               "Johnson & Johnson, P&G, Colgate and Schneider Electric.",
+         blurb="Naveen is a member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
+               "Beck Institute (USA), and internationally certified in de-addiction under the Colombo Plan. He has conducted "
+               "1,500+ workshops and training programmes and 3,000+ counselling sessions, collaborating with leading organisations "
+               "such as Johnson & Johnson, P&G, Colgate, and Schneider Electric. He is also the author of the book "
+               "“Change Your Relationship with Your Thoughts”.",
          chips=["12+ years of experience", "1,500+ workshops & trainings", "3,000+ counselling sessions"],
          card_chips=["12+ years of experience", "4,500+ workshops & sessions"]),  # shorter set for the home card
     dict(slug="devika-sharma", fee=1000, voice_fee=800, name="Dr. Devika Sharma", role="Psychologist", photo=True,
@@ -603,9 +607,7 @@ EXPERTS = [
 ] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, voice_fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
      for slug, name, role in [
          # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
-         # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
-         ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
-         ("preet-pal", "Preet Pal", "Counsellor"),
+         # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker. Also (29 Dec): Swati Sharma, Preet Pal.
          ("jaspreet", "Jaspreet", "Counsellor")]]  # 23 Dec: photo from WhatsApp; role, bio, fee and email still to come
 
 # Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.

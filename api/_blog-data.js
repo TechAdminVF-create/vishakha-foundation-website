@@ -93,16 +93,6 @@ module.exports = {
    "role": "Clinical Psychologist, Child Development & Behaviour Specialist",
    "photo": "/assets/images/team/kamlesh-pisalkar.jpg?v=5c0d8a6b"
   },
-  "swati-sharma": {
-   "name": "Swati Sharma",
-   "role": "Clinical Psychologist",
-   "photo": "/assets/images/team/swati-sharma.jpg?v=24f032ee"
-  },
-  "preet-pal": {
-   "name": "Preet Pal",
-   "role": "Counsellor",
-   "photo": "/assets/images/team/preet-pal.jpg?v=30cc3186"
-  },
   "jaspreet": {
    "name": "Jaspreet",
    "role": "Counsellor",

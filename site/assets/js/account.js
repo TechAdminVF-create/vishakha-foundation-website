@@ -164,7 +164,7 @@
         function who(slug) { var e = experts[slug]; return e ? { slug: e.slug, name: e.name } : null; }
         return [{ mode: "video", expert: who("khyati-nayak"), date: day(3), time: "11:30 AM", status: "confirmed" },
                 { mode: "phone", expert: who("naveen-mandhotra"), date: day(-9), time: "04:00 PM", status: "completed" },
-                { mode: "phone", expert: who("swati-sharma"), date: day(-24), time: "05:30 PM", status: "completed" }]
+                { mode: "phone", expert: who("simran-solanki"), date: day(-24), time: "05:30 PM", status: "completed" }]
           .reduce(function (p, b) { return p.then(function () { return A.addBooking(Object.assign(b, { sample: true })); }); }, Promise.resolve());
       }).then(render);
     });
