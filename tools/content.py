@@ -164,7 +164,7 @@ ORG_PAGES = [
                    ("clipboard-check", "Reports for management", "Anonymised well-being insights", False)],
          also=["Awareness drives", "Orientation for first-year students", "Crisis protocol"],
          org_label="College name", req_placeholder="e.g. counselling centre support, faculty training"),
-    dict(slug="corporates", title="Corporates", type="Corporate", audience="For HR heads, leaders and well-being teams",
+    dict(slug="corporates", title="Corporates & Communities", type="Corporates & Communities", audience="For HR heads, leaders and well-being teams",
          intro="Confidential support, training and assessments that help your people stay well and do their best work.",
          heading="What we provide for organisations",
          photos=[("/assets/images/hero/hero-workshop.jpg", "A facilitator presenting to a small group in a workshop room"),
@@ -313,7 +313,7 @@ GLANCE = {
     "title": "Our Services at a Glance",
     "individuals": ("Individuals", "For one person who wants support, guidance or someone to talk to."),
     "organisations": ("Organisations", "For organisations that want to care for the people and community they serve."),
-    "org_types": [("Schools", "School"), ("Colleges", "College"), ("Corporates", "Corporate")],  # (button label, form value)
+    "org_types": [("Schools", "School"), ("Colleges", "College"), ("Corporates & Communities", "Corporates & Communities")],  # (button label, form value)
 }
 
 # ---------------------------------------------------------------- About

@@ -416,7 +416,7 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .glance-orgs > * { position: relative; }
 .glance-orgs h3 { color: #fff; }
 .org-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
-.org-types a { display: block; width: 100%; border-radius: 14px; background: #fff; color: var(--ink); padding: 20px 10px; text-align: center;
+.org-types a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 14px; background: #fff; color: var(--ink); padding: 20px 10px; text-align: center;
   font-size: 19px; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease; }
 .org-types a:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
 .glance-action { margin-top: auto; padding-top: 34px; }
@@ -1440,7 +1440,8 @@ a.choice { color: inherit; }
   .status { justify-self: start; }
   .profile-form .form-grid { grid-template-columns: 1fr; }
   .org-tabs { display: flex; width: 100%; }
-  .org-tabs a { flex: 1; padding: 7px 6px; text-align: center; }
+  .org-tabs { align-items: center; border-radius: 28px; }
+  .org-tabs a { flex: 1 1 auto; padding: 7px 6px; text-align: center; }
   .org-photos { padding: 0 0 40px 28px; }
   .story-body { padding-left: 20px; }
   .belief-card { flex-direction: column; gap: 16px; padding: 26px 22px; }

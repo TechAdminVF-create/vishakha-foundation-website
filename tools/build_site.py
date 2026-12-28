@@ -323,7 +323,7 @@ def build_home():
   <div class="modal-dialog form-dialog">
     <button class="modal-close" type="button" aria-label="Close">{ic("x")}</button>
     <div class="form-dialog-body">
-      <p class="eyebrow">Schools · Colleges · Corporates</p>
+      <p class="eyebrow">Schools · Colleges · Corporates &amp; Communities</p>
       <h3 id="proposal-title">Request a proposal</h3>
       <p class="form-intro">Tell us about your organisation and what you need, and we'll get back to you with a proposal.</p>
       {proposal_form('p')}
