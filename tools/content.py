@@ -607,9 +607,7 @@ EXPERTS = [
 ] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, voice_fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
      for slug, name, role in [
          # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
-         # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker.
-         ("swati-sharma", "Swati Sharma", "Clinical Psychologist"),
-         ("preet-pal", "Preet Pal", "Counsellor"),
+         # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker. Also (29 Dec): Swati Sharma, Preet Pal.
          ("jaspreet", "Jaspreet", "Counsellor")]]  # 23 Dec: photo from WhatsApp; role, bio, fee and email still to come
 
 # Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.
