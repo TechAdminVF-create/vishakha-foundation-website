@@ -135,7 +135,8 @@ CONTACT = {
 
 # ---------------------------------------------------------------- Schools / Colleges / Corporates pages
 # One entry per page at /services/<slug>. Service tuples: (icon, title, line, featured). The featured card is
-# the one highlighted on the slides. Photos come from the Our Programs section and the About page.
+# the one highlighted on the slides. The first photo is also the one on the page's card at /services; card_focus
+# (optional, a CSS object-position) picks the part of it that the wider card shows.
 ORG_PAGES = [
     dict(slug="schools", title="Schools", type="School", audience="For Chairpersons, Principals, Teachers, Non-Teaching Staff and Parents",
          intro="Comprehensive counselling, career guidance, professional training, and well-being programmes designed to support students, "
@@ -154,8 +155,9 @@ ORG_PAGES = [
     dict(slug="colleges", title="Colleges", type="College", audience="For deans, counselling cells, placement offices and faculty",
          intro="Counselling, student programmes and training that help your campus look after its students and staff.",
          heading="What we provide for colleges",
-         photos=[("/assets/images/services/psychometric-assessment.jpg", "Students completing an assessment while a facilitator walks the room"),
+         photos=[("/assets/images/services/colleges.jpg", "College students in a group photo as a certificate is presented"),
                  ("/assets/images/services/academic-reinforcement.jpg", "A facilitator speaking to a hall of teachers and staff")],
+         card_focus="50% 85%",
          services=[("messages", "Counselling centre support", "On campus or online", True),
                    ("heart-pulse", "Student programmes", "Stress, exams and relationships", False),
                    ("chart-line", "Career and placement strategies", "Testing, counselling and interviews", False),
@@ -167,7 +169,7 @@ ORG_PAGES = [
     dict(slug="corporates", title="Corporates & Communities", type="Corporates & Communities", audience="For HR heads, leaders and well-being teams",
          intro="Confidential support, training and assessments that help your people stay well and do their best work.",
          heading="What we provide for organisations",
-         photos=[("/assets/images/hero/hero-workshop.jpg", "A facilitator presenting to a small group in a workshop room"),
+         photos=[("/assets/images/services/corporates.jpg", "A participant speaking into a microphone during a workshop, with the facilitator at the lectern"),
                  ("/assets/images/services/personality-development.jpg", "Participants raising their hands during a workshop")],
          services=[("hand-heart", "EAP (Employee Assistance Programme)", "Confidential support for staff", True),
                    ("megaphone", "Workshops and webinars", "Stress, burnout and work-life balance", False),
