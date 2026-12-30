@@ -135,8 +135,9 @@ CONTACT = {
 
 # ---------------------------------------------------------------- Schools / Colleges / Corporates pages
 # One entry per page at /services/<slug>. Service tuples: (icon, title, line, featured). The featured card is
-# the one highlighted on the slides. The first photo is also the one on the page's card at /services; card_focus
-# (optional, a CSS object-position) picks the part of it that the wider card shows.
+# the one highlighted on the slides. photos are the large and the small one at the top of the page. card is the photo
+# on the page's card at /services (without it, the card shows the large one); card_focus (optional, a CSS
+# object-position) picks the part of it that the wider card shows. Keep every photo to one place on the site.
 ORG_PAGES = [
     dict(slug="schools", title="Schools", type="School", audience="For Chairpersons, Principals, Teachers, Non-Teaching Staff and Parents",
          intro="Comprehensive counselling, career guidance, professional training, and well-being programmes designed to support students, "
@@ -155,9 +156,9 @@ ORG_PAGES = [
     dict(slug="colleges", title="Colleges", type="College", audience="For deans, counselling cells, placement offices and faculty",
          intro="Counselling, student programmes and training that help your campus look after its students and staff.",
          heading="What we provide for colleges",
-         photos=[("/assets/images/services/colleges.jpg", "College students in a group photo as a certificate is presented"),
-                 ("/assets/images/services/academic-reinforcement.jpg", "A facilitator speaking to a hall of teachers and staff")],
-         card_focus="50% 85%",
+         card=("/assets/images/services/colleges.jpg", "College students in a group photo as a certificate is presented"), card_focus="50% 85%",
+         photos=[("/assets/images/services/colleges-page-1.jpg", "Students and staff in a group photo at Sri Guru Granth Sahib World University"),
+                 ("/assets/images/services/colleges-page-2.jpg", "Staff in matching grey blazers in a group photo with seated guests")],
          services=[("messages", "Counselling centre support", "On campus or online", True),
                    ("heart-pulse", "Student programmes", "Stress, exams and relationships", False),
                    ("chart-line", "Career and placement strategies", "Testing, counselling and interviews", False),
@@ -169,8 +170,9 @@ ORG_PAGES = [
     dict(slug="corporates", title="Corporates & Communities", type="Corporates & Communities", audience="For HR heads, leaders and well-being teams",
          intro="Confidential support, training and assessments that help your people stay well and do their best work.",
          heading="What we provide for organisations",
-         photos=[("/assets/images/services/corporates.jpg", "A participant speaking into a microphone during a workshop, with the facilitator at the lectern"),
-                 ("/assets/images/services/personality-development.jpg", "Participants raising their hands during a workshop")],
+         card=("/assets/images/services/corporates.jpg", "A participant speaking into a microphone during a workshop, with the facilitator at the lectern"),
+         photos=[("/assets/images/services/corporates-page-1.jpg", "A facilitator speaking to professionals seated at round tables in a conference hall"),
+                 ("/assets/images/services/corporates-page-2.jpg", "A facilitator doing an activity with cups of coloured liquid in front of a seated audience")],
          services=[("hand-heart", "EAP (Employee Assistance Programme)", "Confidential support for staff", True),
                    ("megaphone", "Workshops and webinars", "Stress, burnout and work-life balance", False),
                    ("users", "Leadership training", "Empathy, feedback and conflict", False),

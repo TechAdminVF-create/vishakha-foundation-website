@@ -486,7 +486,7 @@ def build_services():
     modes = "".join(f'<li><span class="icon-tile">{ic(i)}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, t, d in H["modes"])
     orgs = ""
     for o in ORG_PAGES:
-        src, alt = o["photos"][0]
+        src, alt = o.get("card") or o["photos"][0]
         focus = f' style="object-position:{o["card_focus"]}"' if o.get("card_focus") else ""
         chips = "".join(f"<li>{t}</li>" for _, t, _, _ in o["services"][:3])
         orgs += f"""
