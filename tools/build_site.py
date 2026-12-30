@@ -530,11 +530,11 @@ def build_services():
 
 def person_fields():
     return """
-        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="40" required></div>
         <div class="field"><label for="f-age">Age</label><input id="f-age" name="age" type="number" min="1" max="120"></div>
-        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation"></div>
+        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation" maxlength="120"></div>
         <div class="field full"><label for="f-gender">Gender</label><select id="f-gender" name="gender"><option value="" disabled selected>Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>"""
 
 
@@ -586,14 +586,14 @@ def build_contact():
     <div class="contact-info reveal"><h2>Contact Details</h2><p>Reach us directly, or use the form and we'll respond by email.</p>
       <ul class="contact-list">{items}</ul></div>
     <div class="form-card reveal">
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Website enquiry">
+      <form name="contact" method="POST" data-prefill data-save="send_message">
         <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         <div class="form-grid">{person_fields()}
-          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
+          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" maxlength="4000" required></textarea></div>
         </div>
         <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send message</button></div>
-        <p class="form-status" role="status" tabindex="-1">Thank you — your message has been sent. We'll get back to you by email.</p>
-        <p class="form-email" role="status" tabindex="-1">Your email app should open with your message to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        <p class="form-status" role="status" tabindex="-1">We have received your message. We will get in touch with you soon.</p>
+        <p class="form-email" role="alert" tabindex="-1">Your message wasn't sent. Please try again in a few minutes, or call <a href="tel:{SITE['phones'][0][1]}">{SITE['phones'][0][0]}</a>.</p>
       </form>
     </div>
   </div>
@@ -617,7 +617,7 @@ PRIVACY_PREVIEW = {
     "account_note": "**Your account.** If you log in with your mobile number, we use it with your profile details to show your sessions in My Account. At present, your account is kept only in your own browser on this device, and we receive a booking request only when you send it to us by email.",
 }
 PRIVACY_LIVE = {
-    "forms_note": "**How our website forms work.** Our contact and proposal forms do not store anything on our website. When you press send, your own email app opens with your message ready, and nothing reaches us until you send that email.",
+    "forms_note": "**How our website forms work.** When you send our contact form or a proposal request, the details you enter are stored with our database provider on servers in India, where our team reads them to get back to you.",
     "account_note": "**Your account and bookings.** When you log in, we send a one-time code to your mobile number on WhatsApp. Your account keeps your mobile number, the profile details you give us (name, age and, if you choose, email, gender and occupation), and your bookings: the expert, time, session type, what you would like help with, any note you add, and the payment amount and reference. These are stored with our database provider on servers in India, and your expert sees the booking details they need for your session. Video sessions run on a private room that is created for your booking and is not recorded.",
 }
 
@@ -691,7 +691,7 @@ def build_policies():
         others = [(f"/{s}", t, i, d) for s, t, i, d in POLICIES if s != slug] + [("/contact", "Contact Us", "headset", "Questions about our policies? We're here to help.")]
         cards = "".join(f'<a class="policy-link" href="{h}"><span class="pl-icon">{ic(i)}</span><span><strong>{t}</strong><small>{d}</small></span>{ic("arrow-right", "icon go")}</a>'
                         for h, t, i, d in others)
-        body = f"""{page_hero(title, f"Last updated {POLICY_UPDATED}", eyebrow="Policies", cls="compact legal-hero")}
+        body = f"""{page_hero(title, f"Last updated {POLICY_UPDATED_LATER.get(slug, POLICY_UPDATED)}", eyebrow="Policies", cls="compact legal-hero")}
 <section class="section">
   <div class="container legal-layout">
     <nav class="legal-toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>{toc_items}</ol></nav>
@@ -882,22 +882,21 @@ def proposal_form(idp, org=None):
                          for n, (_, v) in enumerate(GLANCE["org_types"]))
         type_field = f'<fieldset class="org-type"><legend>Organisation type</legend>{radios}</fieldset>'
         org_label, req_ph = "Organisation name", "e.g. career guidance for Classes 9–12, teacher training"
-    return f"""<form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill
-            data-mail-to="{SITE['email']}" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
+    return f"""<form name="proposal" method="POST" data-prefill data-save="send_proposal">
         <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         {type_field}
         <div class="form-grid">
-          <div class="field full"><label for="{idp}-org">{org_label}</label><input id="{idp}-org" name="organisation" autocomplete="organization" required></div>
-          <div class="field"><label for="{idp}-name">Your name</label><input id="{idp}-name" name="name" autocomplete="name" required></div>
-          <div class="field"><label for="{idp}-desig">Designation</label><input id="{idp}-desig" name="designation" autocomplete="organization-title" required></div>
-          <div class="field"><label for="{idp}-email">Email</label><input id="{idp}-email" name="email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="{idp}-phone">Contact number</label><input id="{idp}-phone" name="phone" type="tel" autocomplete="tel" required></div>
-          <div class="field full"><label for="{idp}-req">Requirement</label><input id="{idp}-req" name="requirement" placeholder="{req_ph}" required></div>
-          <div class="field full"><label for="{idp}-msg">Message <span class="opt">(optional)</span></label><textarea id="{idp}-msg" name="message"></textarea></div>
+          <div class="field full"><label for="{idp}-org">{org_label}</label><input id="{idp}-org" name="organisation" autocomplete="organization" maxlength="200" required></div>
+          <div class="field"><label for="{idp}-name">Your name</label><input id="{idp}-name" name="name" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="{idp}-desig">Designation</label><input id="{idp}-desig" name="designation" autocomplete="organization-title" maxlength="120" required></div>
+          <div class="field"><label for="{idp}-email">Email</label><input id="{idp}-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field"><label for="{idp}-phone">Contact number</label><input id="{idp}-phone" name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="40" required></div>
+          <div class="field full"><label for="{idp}-req">Requirement</label><input id="{idp}-req" name="requirement" placeholder="{req_ph}" maxlength="500" required></div>
+          <div class="field full"><label for="{idp}-msg">Message <span class="opt">(optional)</span></label><textarea id="{idp}-msg" name="message" maxlength="4000"></textarea></div>
         </div>
         <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
-        <p class="form-status" role="status" tabindex="-1">Thank you — your request has been sent. We'll be in touch soon.</p>
-        <p class="form-email" role="status" tabindex="-1">Your email app should open with your proposal request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        <p class="form-status" role="status" tabindex="-1">We have received your message. We will get in touch with you soon.</p>
+        <p class="form-email" role="alert" tabindex="-1">Your message wasn't sent. Please try again in a few minutes, or call <a href="tel:{SITE['phones'][0][1]}">{SITE['phones'][0][0]}</a>.</p>
       </form>"""
 
 
@@ -1357,7 +1356,7 @@ def build_profiles():
       {panel("indian-rupee", "Session Fees", fee_panel) if fee_panel else ""}
       {panel("award", "About " + first, about)}
       {panel("heart-handshake", "Therapies &amp; Approaches", approaches) if approaches else ""}
-      {panel("graduation-cap", "Education &amp; Training", education)}
+      {panel("graduation-cap", "Education &amp; Training", education) if e.get("education", []) is not None else ""}
     </div>
     <aside class="panel similar"><h2>Similar Experts</h2><ul>{sim}</ul></aside>
   </div>
@@ -1399,7 +1398,7 @@ def build_admin():
         "experts": {e["slug"]: {
             "name": e["name"], "role": e["role"], "photo": asset(photo(e)) if photo(e) else None, "fee": bool(e.get("fee")),
             "languages": ", ".join(e.get("languages") or []), "years": e.get("years"), "about": bool(e.get("about")),
-            "expertise": len(e.get("expertise") or []), "education": len(e.get("education") or [])} for e in EXPERTS},
+            "expertise": len(e.get("expertise") or []), "education": None if e.get("education", []) is None else len(e.get("education") or [])} for e in EXPERTS},
     }
     sprite = SPRITE.replace('style="display:none"', 'id="sprite" hidden').replace("</svg>", (tools / "admin" / "icons.svg").read_text().strip() + "</svg>")
     (dest / "index.html").write_text(f"""<!DOCTYPE html>

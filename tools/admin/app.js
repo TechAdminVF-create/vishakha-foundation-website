@@ -1,7 +1,8 @@
-/* The admin page: log in, overview, activity, bookings and experts. The blog is in editor.js.
+/* The admin page: log in, overview, activity, bookings, messages and experts. The blog is in editor.js.
 
    Everything shown comes from the admin_...() functions in supabase/admin.sql. They check that the login belongs to an
    admin, and they never return a client's name, contact details or what they wrote: clients appear as "Client 12".
+   Messages from the website's forms do show who sent them, because the team has to get back to them.
    This page only displays what they send. */
 (() => {
   "use strict";
@@ -155,7 +156,7 @@
   }
 
   /* ----------------------------------------------------------------- frame */
-  const NAV = [["overview", "Overview", "layout-dashboard"], ["activity", "Activity", "activity"], ["bookings", "Bookings", "calendar-check"], ["experts", "Experts", "users"], ["blog", "Blog", "pen"]];
+  const NAV = [["overview", "Overview", "layout-dashboard"], ["activity", "Activity", "activity"], ["bookings", "Bookings", "calendar-check"], ["messages", "Messages", "mail"], ["experts", "Experts", "users"], ["blog", "Blog", "pen"]];
   const VIEWS = {};
   const A = { $, $$, h, Html, show, make, ic, DATA, DB, VIEWS, toast, dialog, ask, explain, lost, date, day, when, ago, clock, count, cap, key, nameOf, face, guard: null, me: null, go: (hash) => { location.hash = hash; } };
   window.VFA = A;
@@ -344,15 +345,15 @@
     title: () => "Overview",
     load: async (me) => {
       const from = shift(key(Date.now()), (me.keep.week || 0) * 7);
-      const [o, times, feed] = await Promise.all([rpc("overview"), rpc("times", { p_from: from, p_days: 7 }), rpc("activity", { p_limit: 16 })]);
-      return { o, times, feed: feed.filter((a) => a.kind !== "admin.signed_in").slice(0, 6), from };
+      const [o, times, feed, asks] = await Promise.all([rpc("overview"), rpc("times", { p_from: from, p_days: 7 }), rpc("activity", { p_limit: 16 }), rpc("messages", { p_view: "new", p_limit: 3 })]);
+      return { o, times, asks, feed: feed.filter((a) => a.kind !== "admin.signed_in").slice(0, 6), from };
     },
-    draw: ({ o, times, feed, from }, me) => {
+    draw: ({ o, times, feed, asks, from }, me) => {
       const c = o.counts, next = o.next[0];
       const nextWords = next && h`${near(next.starts_at) === "today" ? "at " + clock(next.starts_at) : when(next.starts_at)} with ${nameOf(next.expert, next.expert_name)}`;
       const sub = c.today ? (c.today_left ? h`${count(c.today, "session")} today, ${c.today_left === c.today ? "all" : c.today_left} still to come.${next && near(next.starts_at) === "today" ? h` ${Date.parse(next.starts_at) <= Date.now() ? "One is on now, " : "The next one is "}${nextWords}.` : ""}` : `${c.today === 1 ? "Today's session is" : `All ${c.today} sessions for today are`} done.`)
         : next ? h`No sessions today. The next one is ${nextWords}.` : "No sessions today, and none booked after today.";
-      return h`${head(longDay(o.now), sub)}${alerts(o.attention)}
+      return h`${head(longDay(o.now), sub)}${alerts(o.attention, asks)}
         <dl class="figures">
           ${figure("Upcoming sessions", c.upcoming, c.today_left ? `${c.today_left} of them today` : "None of them today")}
           ${figure("Booked, last 7 days", c.booked_7d, `${c.booked_prev} in the 7 days before`)}
@@ -369,8 +370,8 @@
         </div>
         <section class="panel" data-chart>${chartPanel(o.days, me)}</section>`;
     },
-    wire: (el, { o, times, from }, me) => {
-      badge("bookings", o.counts.refunds);
+    wire: (el, { o, times, asks, from }, me) => {
+      badge("bookings", o.counts.refunds); badge("messages", asks.totals.new);
       o.next.concat(o.attention.refunds, o.attention.no_email).forEach((b) => { known[b.id] = b; });
       wireBoard($("[data-board]", el), times, from, me);
       wireChart($("[data-chart]", el), o.days, me);
@@ -381,8 +382,9 @@
   const sessionRow = (b) => h`<li><button class="row" type="button" data-booking="${b.id}"><span class="date"><b>${clock(b.starts_at)}</b>${cap(day(b.starts_at))}</span>${face(b.expert, b.expert_name)}
     <span class="grow"><strong>${nameOf(b.expert, b.expert_name)}</strong><small>with ${client(b.client)}<span class="phone-only">, ${(TYPE[b.mode] || TYPE.video)[0].toLowerCase()}</span></small></span>${type(b.mode)}</button></li>`;
 
-  function alerts(a) {
-    const items = [];
+  function alerts(a, asks) {
+    const items = [], waiting = asks.totals.new, more = waiting - asks.rows.length;
+    if (waiting) items.push(["", "mail", h`${count(waiting, "message is", "messages are")} waiting for a reply: ${names(asks.rows.map((p) => p.organisation || p.name).concat(more > 0 ? `${more} more` : []))}.`, h`<a class="btn small" href="#messages">Open</a>`]);
     a.refunds.forEach((b) => items.push(["urgent", "alert", h`${client(b.client)} paid ${money(b.amount)} for ${when(b.starts_at)} with ${nameOf(b.expert, b.expert_name)}, but the time was already taken. Refund it in Razorpay.`, h`<button class="btn small" type="button" data-booking="${b.id}">Open</button>`]));
     if (a.no_email.length) {
       const b = a.no_email[0];
@@ -613,6 +615,47 @@
       <p class="private">${ic("lock-keyhole")}<span>The client's name, contact details and what they wrote are private. Only their expert can see them.</span></p>`;
   }
 
+  /* -------------------------------------------------------------- messages */
+  const ASKS = [["new", "New"], ["contacted", "Contacted"], ["all", "All"]];
+  const NO_ASKS = { new: ["No new messages", "When someone sends the Contact form or requests a proposal on the website, it appears here."], contacted: ["Nobody marked as contacted yet", "Open a message and mark it once you've got back to them."], all: ["No messages yet", "When someone sends the Contact form or requests a proposal on the website, it appears here."] };
+  const askTag = (p) => tag(p.contacted_at ? ["Contacted", "good"] : ["New", "warn"]);
+  VIEWS.messages = {
+    title: () => "Messages",
+    load: (me) => rpc("messages", { p_view: me.rest[0] || "new", p_limit: me.keep.n || 50 }),
+    draw: (d, me) => {
+      const v = NO_ASKS[me.rest[0]] ? me.rest[0] : "new", left = d.totals[v] - d.rows.length;
+      return h`${head("Messages", "From the Contact page and the \u201cRequest a proposal\u201d forms, newest first.")}
+        <div class="filters">${ASKS.map(([id, label]) => h`<a class="seg" href="#messages/${id}" ${id === v ? new Html('aria-current="true"') : ""}>${label} <small>${d.totals[id]}</small></a>`)}</div>
+        <section class="panel">${d.rows.length ? h`<ul class="rows">${d.rows.map((p) => h`<li><button class="row" type="button" data-ask="${p.id}"><span class="date"><b>${cap(day(p.at))}</b>${clock(p.at)}</span>
+          <span class="grow"><strong>${p.organisation || p.name}</strong><small>${p.kind === "proposal" ? `Proposal request, ${p.org_type}` : "Contact form"}</small><small class="clip">${p.requirement || p.message}</small></span>${askTag(p)}</button></li>`)}</ul>`
+          : h`<div class="empty"><strong>${NO_ASKS[v][0]}</strong>${NO_ASKS[v][1]}</div>`}</section>
+        ${left > 0 && d.rows.length < 500 ? h`<button class="btn more-btn" type="button" data-more>Show more (${left} left)</button>` : ""}`;
+    },
+    wire: (el, d, me) => {
+      badge("messages", d.totals.new);
+      $$("[data-ask]", el).forEach((b) => { b.onclick = () => openAsk(d.rows.find((p) => p.id === +b.dataset.ask)); });
+      const m = $("[data-more]", el); if (m) m.onclick = () => { m.disabled = true; me.keep.n = (me.keep.n || 50) + 50; refresh(); };
+    }
+  };
+  async function openAsk(p) {
+    const fact = (label, v) => v && h`<div><dt>${label}</dt><dd>${v}</dd></div>`, proposal = p.kind === "proposal";
+    const done = await dialog("sheet", h`<div class="sheet-head"><div><h2>${p.organisation || p.name}</h2><p>${askTag(p)}</p></div><button class="icon-btn" data-end="" aria-label="Close">${ic("x")}</button></div>
+      <dl class="facts">${fact("Sent with", proposal ? "Request a proposal" : "Contact form")}${fact("Organisation type", p.org_type)}${fact("Name", p.name)}${fact("Designation", p.designation)}
+        ${fact("Contact number", h`<a href="tel:${p.phone.replace(/[^+\d]/g, "")}">${p.phone}</a>`)}
+        ${fact("Email", h`<a href="mailto:${p.email}?subject=${encodeURIComponent(`Your ${proposal ? "proposal request" : "message"} to Vishakha Foundation`)}">${p.email}</a>`)}
+        ${fact("Age", p.age)}${fact("Gender", p.gender)}${fact("Occupation", p.occupation)}${fact("Sent", cap(when(p.at)))}${p.contacted_at ? fact("Marked as contacted", h`${cap(when(p.contacted_at))}${p.contacted_by && `, by ${p.contacted_by}`}`) : ""}</dl>
+      <div class="said">${p.requirement ? h`<h3>Requirement</h3><p>${p.requirement}</p>` : ""}${p.message ? h`<h3>Message</h3><p>${p.message}</p>` : ""}</div>
+      <div class="sheet-foot"><button class="btn ${p.contacted_at ? "" : "main"}" type="button" data-contacted>${p.contacted_at ? "Move back to New" : "Mark as contacted"}</button></div>`, (d, end) => {
+      const b = $("[data-contacted]", d);
+      b.onclick = async () => {
+        b.disabled = true;
+        try { await rpc("message_contacted", { p_id: p.id, p_contacted: !p.contacted_at }); end("yes"); }
+        catch (err) { if (lost(err)) { A.guard = null; return gate("Your session has ended. Please log in again."); } b.disabled = false; toast(explain(err), true); }
+      };
+    });
+    if (done) { toast(p.contacted_at ? "Moved back to New." : "Marked as contacted."); refresh(); }
+  }
+
   /* --------------------------------------------------------------- experts */
   const loginState = (e) => (!e.active ? ["Switched off", "bad"] : !e.login ? ["No login yet", "warn"] : !e.last_login ? ["Hasn't logged in yet", "warn"] : [`Logged in ${ago(e.last_login)}`, ""]);
   const lastChange = (c) => (!c ? "Nothing yet" : `${c.kind === "slots.moved" ? "Moved a time" : `${c.kind === "slots.added" ? "Opened" : "Removed"} ${count(c.count || 1, "time")}`} ${ago(c.at)}`);
@@ -658,7 +701,7 @@
           ${feed.length ? h`<ul class="feed">${feed.map((a) => feedItem(a, false, true, true))}</ul>` : h`<div class="empty">No changes yet.</div>`}</section></div>
         <div class="stack">${sessions("Upcoming sessions", next, "upcoming", "Nothing booked at the moment.")}${past.totals.past ? sessions("Past sessions", past, "past") : ""}
         <section class="panel"><div class="panel-head"><h2>On their website profile</h2></div><dl class="facts">
-          ${fact("Fees", e.fee && `${rupees.format(e.fee)} video${e.voice_fee ? `, ${rupees.format(e.voice_fee)} voice call` : ", no voice calls"}`)}${fact("Photo", p.photo && "Added")}${fact("Languages", p.languages)}${fact("Experience", p.years)}${fact("About them", p.about && "Added")}${fact("Areas they help with", p.expertise && `${p.expertise} listed`)}${fact("Education", p.education && `${p.education} listed`)}
+          ${fact("Fees", e.fee && `${rupees.format(e.fee)} video${e.voice_fee ? `, ${rupees.format(e.voice_fee)} voice call` : ", no voice calls"}`)}${fact("Photo", p.photo && "Added")}${fact("Languages", p.languages)}${fact("Experience", p.years)}${fact("About them", p.about && "Added")}${fact("Areas they help with", p.expertise && `${p.expertise} listed`)}${p.education === null ? "" : fact("Education", p.education && `${p.education} listed`)}
         </dl></section></div></div>`;
   }
 

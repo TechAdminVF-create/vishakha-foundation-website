@@ -234,6 +234,24 @@
     });
   });
 
+  /* <form data-save="<database function>"> (Contact, Request a proposal): the message is saved in the database and read
+     on the admin page. If it can't be saved, the visitor is told so and keeps what they typed. */
+  $$("form[data-save]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = $("button[type=submit]", form), sent = $(".form-status", form), failed = $(".form-email", form), DB = window.VFDB, args = {};
+      if (btn.disabled || !form.reportValidity()) return;
+      var data = new FormData(form);
+      data.forEach(function (v, k) { if (k !== "form-name" && k !== "bot-field") args["p_" + k] = v; });
+      function say(box) { box.classList.add("is-visible"); box.focus(); }
+      sent.classList.remove("is-visible"); failed.classList.remove("is-visible");
+      btn.disabled = true;
+      (data.get("bot-field") ? Promise.resolve() : DB && DB.ready ? DB.rpc(form.getAttribute("data-save"), args) : Promise.reject())   /* only robots fill bot-field */
+        .then(function () { form.reset(); form.dispatchEvent(new CustomEvent("vf:submitted")); say(sent); }, function () { say(failed); })
+        .then(function () { btn.disabled = false; });
+    });
+  });
+
   /* Blog: filter articles by category. */
   var chips = $$("[data-filter]"), posts = $$("[data-posts] > li");
   chips.forEach(function (chip) {

@@ -213,22 +213,21 @@
       <p class="eyebrow">Schools · Colleges · Corporates &amp; Communities</p>
       <h3 id="proposal-title">Request a proposal</h3>
       <p class="form-intro">Tell us about your organisation and what you need, and we'll get back to you with a proposal.</p>
-      <form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill
-            data-mail-to="info@vishakhafoundation.co.in" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
+      <form name="proposal" method="POST" data-prefill data-save="send_proposal">
         <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         <fieldset class="org-type"><legend>Organisation type</legend><label class="pill-radio"><input type="radio" name="type" value="School" required><span>School</span></label><label class="pill-radio"><input type="radio" name="type" value="College"><span>College</span></label><label class="pill-radio"><input type="radio" name="type" value="Corporates & Communities"><span>Corporates & Communities</span></label></fieldset>
         <div class="form-grid">
-          <div class="field full"><label for="p-org">Organisation name</label><input id="p-org" name="organisation" autocomplete="organization" required></div>
-          <div class="field"><label for="p-name">Your name</label><input id="p-name" name="name" autocomplete="name" required></div>
-          <div class="field"><label for="p-desig">Designation</label><input id="p-desig" name="designation" autocomplete="organization-title" required></div>
-          <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="p-phone">Contact number</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" required></div>
-          <div class="field full"><label for="p-req">Requirement</label><input id="p-req" name="requirement" placeholder="e.g. career guidance for Classes 9–12, teacher training" required></div>
-          <div class="field full"><label for="p-msg">Message <span class="opt">(optional)</span></label><textarea id="p-msg" name="message"></textarea></div>
+          <div class="field full"><label for="p-org">Organisation name</label><input id="p-org" name="organisation" autocomplete="organization" maxlength="200" required></div>
+          <div class="field"><label for="p-name">Your name</label><input id="p-name" name="name" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="p-desig">Designation</label><input id="p-desig" name="designation" autocomplete="organization-title" maxlength="120" required></div>
+          <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field"><label for="p-phone">Contact number</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="40" required></div>
+          <div class="field full"><label for="p-req">Requirement</label><input id="p-req" name="requirement" placeholder="e.g. career guidance for Classes 9–12, teacher training" maxlength="500" required></div>
+          <div class="field full"><label for="p-msg">Message <span class="opt">(optional)</span></label><textarea id="p-msg" name="message" maxlength="4000"></textarea></div>
         </div>
         <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
-        <p class="form-status" role="status" tabindex="-1">Thank you — your request has been sent. We'll be in touch soon.</p>
-        <p class="form-email" role="status" tabindex="-1">Your email app should open with your proposal request to <strong>info@vishakhafoundation.co.in</strong>, ready to send. If it doesn't, <a href="mailto:info@vishakhafoundation.co.in">open it here</a> or call +91 70166 48075.</p>
+        <p class="form-status" role="status" tabindex="-1">We have received your message. We will get in touch with you soon.</p>
+        <p class="form-email" role="alert" tabindex="-1">Your message wasn't sent. Please try again in a few minutes, or call <a href="tel:+917016648075">+91 70166 48075</a>.</p>
       </form>
     </div>
   </div>
@@ -294,6 +293,6 @@
   </div>
   <div class="footer-bottom"><div class="container">&copy; 2026 Vishakha Foundation. All rights reserved.</div></div>
 </footer>
-<script src="/assets/js/vf-db.js?v=11169cd9" defer></script><script src="/assets/js/auth-live.js?v=0679af75" defer></script><script src="/assets/js/main.js?v=5b086602" defer></script>
+<script src="/assets/js/vf-db.js?v=11169cd9" defer></script><script src="/assets/js/auth-live.js?v=0679af75" defer></script><script src="/assets/js/main.js?v=88edb307" defer></script>
 </body>
 </html>

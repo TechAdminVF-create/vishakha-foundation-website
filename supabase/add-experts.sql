@@ -33,6 +33,7 @@
 -- insert into public.experts (slug, name, email) values ('walter-peter',           'Walter Peter',           'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
 -- insert into public.experts (slug, name, email) values ('preeti-mehrotra',        'Preeti Mehrotra',        'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
 -- insert into public.experts (slug, name, email) values ('kamlesh-pisalkar',       'Kamlesh Pisalkar',       'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
+-- insert into public.experts (slug, name, email) values ('jaspreet',               'Jaspreet Kaur',          'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
 -- insert into public.experts (slug, name, email) values ('kaushika-nagda',         'Kaushika Nagda',         'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
 -- insert into public.experts (slug, name, email) values ('love',                   'Love',                   'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;
 -- insert into public.experts (slug, name, email) values ('bhranti-thaker',         'Bhranti Thaker',         'PUT-EMAIL-HERE') on conflict (slug) do update set email = excluded.email, active = true;

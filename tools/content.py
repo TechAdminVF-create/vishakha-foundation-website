@@ -23,7 +23,7 @@ SITE = {
     # Where security researchers send reports (Responsible Disclosure Policy). Swap for e.g. security@... when it exists.
     "security_email": "info@vishakhafoundation.co.in",
     "year": "2026",
-    # How the contact and booking forms send:
+    # How the booking form sends in preview mode (Contact and "Request a proposal" are always saved in the database):
     #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
     #   "netlify" - posts to Netlify Forms (only works when the site is hosted on Netlify)
     "forms": "email",
@@ -87,6 +87,7 @@ POLICIES = [  # slug, title, icon, one-line summary (used in the "Other policies
     ("responsible-disclosure", "Responsible Disclosure Policy", "shield-alert", "How to report a security issue to us."),
 ]
 POLICY_UPDATED = "21 December 2026"
+POLICY_UPDATED_LATER = {"privacy": "31 December 2026"}   # policies changed after that date
 
 # ---------------------------------------------------------------- Prices (/pricing, expert cards, profiles, booking)
 # Session types: video call and voice call, each with the expert's own fee (see EXPERTS). Chat sessions were dropped in Dec 2026.
@@ -430,6 +431,7 @@ NAVEEN_ABOUT = [
 ]
 
 # Experts on /team, in this order. Each card shows experience, languages and earliest availability (None = "To be added").
+# education=None: no Education & Training section on the profile (the founders' choice, 31 Dec 2026).
 # expertise: shown as "Areas of expertise" on the profile and used for the Expertise filter (see EXPERTISE_AREAS).
 # Details for the eight experts in PROFILES.docx (Dec 2026); photos from the founders' WhatsApp messages.
 # fee: the expert's fee in rupees for one video session; voice_fee: their fee for one voice call. Each expert sets both
@@ -442,7 +444,7 @@ EXPERTS = [
          expertise=["Psychological counselling", "Student support", "Career guidance", "Psychometric assessment",
                     "Emotional well-being", "Resilience and self-awareness",
                     "Bullying", "OCD", "Eating disorder"],
-         education=[],
+         education=None,
          about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
          blurb="Khyati is an experienced psychologist with over 9 years of expertise in adolescent mental health, psychological "
                "counselling, student development, and career guidance. She has conducted 2,500+ individual counselling sessions and "
@@ -453,12 +455,10 @@ EXPERTS = [
          chips=["9+ years of experience", "2,500+ counselling sessions"]),
     dict(slug="naveen-mandhotra", fee=3000, voice_fee=2800, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          years="12+ years", languages=["English", "Hindi", "Punjabi"], next_available=None, sessions="3,000+ counselling sessions",
-         expertise=["Individual counselling", "Anxiety and depression", "Emotional regulation", "Relationship concerns",
-                    "Academic and behavioural issues", "Personality assessment", "De-addiction", "Motivation, resilience and personal growth",
-                    "Workplace well-being", "Bullying", "OCD", "Eating disorder", "Schizophrenia"],
-         education=["Professional training in Cognitive Behaviour Therapy (CBT), Beck Institute, Philadelphia, USA",
-                    "Internationally Certified Practitioner in De-addiction (Colombo Plan)",
-                    "Member, American Psychological Association (APA)"],
+         expertise=["Individual Counselling", "Cognitive Behaviour Therapy (CBT)", "Anxiety & Depression", "Stress Management",
+                    "De-addiction & Substance Abuse", "Relationship Counselling", "Anger Management", "Emotional Regulation",
+                    "Workplace Mental Health", "Personal Development", "Bullying", "Schizophrenia", "OCD", "Eating Disorder"],
+         education=None,
          about=NAVEEN_ABOUT, story_role="Co-Founder & Consultant Psychologist",
          blurb="Naveen is a member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
                "Beck Institute (USA), and internationally certified in de-addiction under the Colombo Plan. He has conducted "
@@ -568,7 +568,7 @@ EXPERTS = [
                     "Training in suicide prevention, drug awareness and counselling skills",
                     "Training in psychometric assessment, intelligence testing and career guidance"],
          about=["I have experience in individual counselling, adolescent mental health, psychological assessments, career guidance, "
-                "emotional well-being and mental health awareness programmes. I have been in supervised private counselling practice since 2023.",
+                "emotional well-being and mental health awareness programmes.",
                 "My approach is empathetic, client-centred and evidence-informed, using cognitive behavioural techniques and counselling "
                 "interventions tailored to each person. I aim to provide a safe, confidential and non-judgemental environment that promotes "
                 "emotional well-being, self-awareness, resilience and personal growth."]),
