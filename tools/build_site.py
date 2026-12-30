@@ -530,11 +530,11 @@ def build_services():
 
 def person_fields():
     return """
-        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="40" required></div>
         <div class="field"><label for="f-age">Age</label><input id="f-age" name="age" type="number" min="1" max="120"></div>
-        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation"></div>
+        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation" maxlength="120"></div>
         <div class="field full"><label for="f-gender">Gender</label><select id="f-gender" name="gender"><option value="" disabled selected>Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>"""
 
 
@@ -586,14 +586,14 @@ def build_contact():
     <div class="contact-info reveal"><h2>Contact Details</h2><p>Reach us directly, or use the form and we'll respond by email.</p>
       <ul class="contact-list">{items}</ul></div>
     <div class="form-card reveal">
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill data-mail-to="{SITE['email']}" data-mail-subject="Website enquiry">
+      <form name="contact" method="POST" data-prefill data-save="send_message">
         <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         <div class="form-grid">{person_fields()}
-          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
+          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" maxlength="4000" required></textarea></div>
         </div>
         <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send message</button></div>
-        <p class="form-status" role="status" tabindex="-1">Thank you — your message has been sent. We'll get back to you by email.</p>
-        <p class="form-email" role="status" tabindex="-1">Your email app should open with your message to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        <p class="form-status" role="status" tabindex="-1">We have received your message. We will get in touch with you soon.</p>
+        <p class="form-email" role="alert" tabindex="-1">Your message wasn't sent. Please try again in a few minutes, or call <a href="tel:{SITE['phones'][0][1]}">{SITE['phones'][0][0]}</a>.</p>
       </form>
     </div>
   </div>
@@ -617,7 +617,7 @@ PRIVACY_PREVIEW = {
     "account_note": "**Your account.** If you log in with your mobile number, we use it with your profile details to show your sessions in My Account. At present, your account is kept only in your own browser on this device, and we receive a booking request only when you send it to us by email.",
 }
 PRIVACY_LIVE = {
-    "forms_note": "**How our website forms work.** When you send a proposal request, the details you enter are stored with our database provider on servers in India, where our team reads them to get back to you. Our contact form does not store anything on our website. When you press send, your own email app opens with your message ready, and nothing reaches us until you send that email.",
+    "forms_note": "**How our website forms work.** When you send our contact form or a proposal request, the details you enter are stored with our database provider on servers in India, where our team reads them to get back to you.",
     "account_note": "**Your account and bookings.** When you log in, we send a one-time code to your mobile number on WhatsApp. Your account keeps your mobile number, the profile details you give us (name, age and, if you choose, email, gender and occupation), and your bookings: the expert, time, session type, what you would like help with, any note you add, and the payment amount and reference. These are stored with our database provider on servers in India, and your expert sees the booking details they need for your session. Video sessions run on a private room that is created for your booking and is not recorded.",
 }
 
@@ -882,8 +882,7 @@ def proposal_form(idp, org=None):
                          for n, (_, v) in enumerate(GLANCE["org_types"]))
         type_field = f'<fieldset class="org-type"><legend>Organisation type</legend>{radios}</fieldset>'
         org_label, req_ph = "Organisation name", "e.g. career guidance for Classes 9–12, teacher training"
-    return f"""<form name="proposal" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill data-save="send_proposal"
-            data-mail-to="{SITE['email']}" data-mail-subject="Proposal request" data-subject-fields="organisation,type">
+    return f"""<form name="proposal" method="POST" data-prefill data-save="send_proposal">
         <input type="hidden" name="form-name" value="proposal"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         {type_field}
         <div class="form-grid">
@@ -897,7 +896,7 @@ def proposal_form(idp, org=None):
         </div>
         <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send request</button></div>
         <p class="form-status" role="status" tabindex="-1">We have received your message. We will get in touch with you soon.</p>
-        <p class="form-email" role="status" tabindex="-1">Your request couldn't be sent from this page. Your email app should open with your proposal request to <strong>{SITE['email']}</strong>, ready to send. If it doesn't, <a href="mailto:{SITE['email']}">open it here</a> or call {SITE['phones'][0][0]}.</p>
+        <p class="form-email" role="alert" tabindex="-1">Your message wasn't sent. Please try again in a few minutes, or call <a href="tel:{SITE['phones'][0][1]}">{SITE['phones'][0][0]}</a>.</p>
       </form>"""
 
 

@@ -79,20 +79,20 @@
     <div class="contact-info reveal"><h2>Contact Details</h2><p>Reach us directly, or use the form and we'll respond by email.</p>
       <ul class="contact-list"><li><a href="tel:+917016648075"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>+91 70166 48075</a></li><li><a href="tel:+918837684460"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>+91 88376 84460</a></li><li><a href="mailto:info@vishakhafoundation.co.in"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>info@vishakhafoundation.co.in</a></li><li><span><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>www.vishakhafoundation.co.in</span></li></ul></div>
     <div class="form-card reveal">
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-netlify-form data-prefill data-mail-to="info@vishakhafoundation.co.in" data-mail-subject="Website enquiry">
+      <form name="contact" method="POST" data-prefill data-save="send_message">
         <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave empty <input name="bot-field"></label></p>
         <div class="form-grid">
-        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="field full"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="40" required></div>
         <div class="field"><label for="f-age">Age</label><input id="f-age" name="age" type="number" min="1" max="120"></div>
-        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation"></div>
+        <div class="field"><label for="f-occ">Occupation</label><input id="f-occ" name="occupation" maxlength="120"></div>
         <div class="field full"><label for="f-gender">Gender</label><select id="f-gender" name="gender"><option value="" disabled selected>Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
-          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
+          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" maxlength="4000" required></textarea></div>
         </div>
         <div class="form-actions"><button class="btn btn-teal btn-lg" type="submit">Send message</button></div>
-        <p class="form-status" role="status" tabindex="-1">Thank you — your message has been sent. We'll get back to you by email.</p>
-        <p class="form-email" role="status" tabindex="-1">Your email app should open with your message to <strong>info@vishakhafoundation.co.in</strong>, ready to send. If it doesn't, <a href="mailto:info@vishakhafoundation.co.in">open it here</a> or call +91 70166 48075.</p>
+        <p class="form-status" role="status" tabindex="-1">We have received your message. We will get in touch with you soon.</p>
+        <p class="form-email" role="alert" tabindex="-1">Your message wasn't sent. Please try again in a few minutes, or call <a href="tel:+917016648075">+91 70166 48075</a>.</p>
       </form>
     </div>
   </div>
@@ -123,6 +123,6 @@
   </div>
   <div class="footer-bottom"><div class="container">&copy; 2026 Vishakha Foundation. All rights reserved.</div></div>
 </footer>
-<script src="/assets/js/vf-db.js?v=11169cd9" defer></script><script src="/assets/js/auth-live.js?v=0679af75" defer></script><script src="/assets/js/main.js?v=41675c08" defer></script>
+<script src="/assets/js/vf-db.js?v=11169cd9" defer></script><script src="/assets/js/auth-live.js?v=0679af75" defer></script><script src="/assets/js/main.js?v=88edb307" defer></script>
 </body>
 </html>

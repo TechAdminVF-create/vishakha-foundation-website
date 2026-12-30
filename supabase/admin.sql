@@ -10,14 +10,14 @@
 --                       removed, bookings, payments, articles, new clients
 --    public.posts       blog articles written on the admin page
 --    storage "blog"     photos for those articles
---    private.proposals  what organisations send with "Request a proposal"
+--    private.messages   what people send with the forms on the website
 --    admin_...()        the only way the admin page reads bookings and experts
 --
 --  Confidential details never leave the database through these functions. No
 --  function here returns a client's name, phone, email, age, gender, occupation,
 --  concern or note, or an expert's email. A client is only ever "Client 12".
---  Proposal requests are the one exception: they come from organisations that
---  want a reply, so admin_proposals() returns the contact person's details.
+--  Messages from the website's forms are the one exception: the sender wants a
+--  reply, so admin_messages() returns their contact details.
 -- =============================================================================
 
 create schema if not exists private;
@@ -834,63 +834,94 @@ grant execute on function
   to authenticated;                                              -- each one checks for an admin first
 
 
--- --------------------------------------------------------------- proposals --
+-- ---------------------------------------------------------------- messages --
 
--- What schools, colleges and organisations send with the "Request a proposal" forms. The website can only add a
--- request, through send_proposal(); only an admin can read them, through admin_proposals().
-create table if not exists private.proposals (
+-- What people send with the forms on the website: "Request a proposal" (kind proposal) and the Contact page (kind
+-- contact). The website can only add one, through send_proposal() and send_message(); only an admin can read them,
+-- through admin_messages().
+create table if not exists private.messages (
   id            bigint generated always as identity primary key,
   at            timestamptz not null default now(),
-  org_type      text not null check (length(org_type) between 1 and 60),
-  organisation  text not null check (length(organisation) between 1 and 200),
+  kind          text not null check (kind in ('proposal', 'contact')),
   name          text not null check (length(name) between 1 and 120),
-  designation   text not null check (length(designation) between 1 and 120),
   email         text not null check (length(email) <= 200 and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'),
   phone         text not null check (length(phone) between 6 and 40),
-  requirement   text not null check (length(requirement) between 1 and 500),
   message       text not null default '' check (length(message) <= 4000),
+  org_type      text check (length(org_type) between 1 and 60),       -- these four: proposal requests only
+  organisation  text check (length(organisation) between 1 and 200),
+  designation   text check (length(designation) between 1 and 120),
+  requirement   text check (length(requirement) between 1 and 500),
+  age           text check (length(age) <= 10),                       -- these three: the Contact page only
+  occupation    text check (length(occupation) <= 120),
+  gender        text check (length(gender) <= 40),
   contacted_at  timestamptz,
-  contacted_by  text
+  contacted_by  text,
+  constraint messages_complete check (case kind
+    when 'proposal' then num_nulls(org_type, organisation, designation, requirement) = 0
+    else message <> '' end)
 );
-comment on table private.proposals is
-  'Requests from the website''s "Request a proposal" forms. contacted_at is set when an admin marks one as contacted.';
-create index if not exists proposals_at_idx on private.proposals (at desc, id desc);
-alter table private.proposals enable row level security;   -- no policies: nobody reads it directly
-revoke all on table private.proposals from public, anon, authenticated;
+comment on table private.messages is
+  'Messages from the website''s "Request a proposal" and Contact forms. contacted_at is set when an admin marks one as contacted.';
+create index if not exists messages_at_idx on private.messages (at desc, id desc);
+alter table private.messages enable row level security;   -- no policies: nobody reads it directly
+revoke all on table private.messages from public, anon, authenticated;
 
--- Called by the form. If it fails for any reason, the website opens the visitor's email app instead, so a request
--- is never lost. The limits keep a robot from filling the table.
-create or replace function public.send_proposal(
-  p_type text, p_organisation text, p_name text, p_designation text,
-  p_email text, p_phone text, p_requirement text, p_message text default ''
-)
+-- Saves one message. The limits keep a robot from filling the table.
+create or replace function private.save_message(p_kind text, p jsonb)
 returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  v_email text := lower(trim(coalesce(p_email, '')));
-  v_org   text := trim(coalesce(p_organisation, ''));
-  v_req   text := trim(coalesce(p_requirement, ''));
+declare v private.messages%rowtype;
 begin
-  -- The same request again within ten minutes (a second click): it is already saved.
-  if exists (select 1 from private.proposals p where p.at > now() - interval '10 minutes'
-             and p.email = v_email and p.organisation = v_org and p.requirement = v_req) then
+  select * into v from jsonb_populate_record(null::private.messages,
+    (select jsonb_object_agg(k, nullif(trim(x), '')) from jsonb_each_text(p) as t(k, x)));
+  v.email := lower(v.email);
+  v.message := coalesce(v.message, '');
+  -- The same message again within ten minutes (a second click): it is already saved.
+  if exists (select 1 from private.messages m where m.at > now() - interval '10 minutes' and m.kind = p_kind and m.email = v.email
+             and m.message = v.message and m.organisation is not distinct from v.organisation
+             and m.requirement is not distinct from v.requirement) then
     return;
   end if;
-  if (select count(*) from private.proposals p where p.at > now() - interval '1 hour' and p.email = v_email) >= 5
-     or (select count(*) from private.proposals p where p.at > now() - interval '1 hour') >= 60 then
-    raise exception 'Too many requests were sent just now. Please email or call us instead.';
+  if (select count(*) from private.messages m where m.at > now() - interval '1 hour' and m.email = v.email) >= 5
+     or (select count(*) from private.messages m where m.at > now() - interval '1 hour') >= 60 then
+    raise exception 'Too many messages were sent just now. Please try again later, or call us.';
   end if;
-  insert into private.proposals (org_type, organisation, name, designation, email, phone, requirement, message)
-  values (trim(coalesce(p_type, '')), v_org, trim(coalesce(p_name, '')), trim(coalesce(p_designation, '')),
-          v_email, trim(coalesce(p_phone, '')), v_req, trim(coalesce(p_message, '')));
-exception when check_violation then
+  insert into private.messages (kind, name, email, phone, message, org_type, organisation, designation, requirement, age, occupation, gender)
+  values (p_kind, v.name, v.email, v.phone, v.message, v.org_type, v.organisation, v.designation, v.requirement, v.age, v.occupation, v.gender);
+exception when check_violation or not_null_violation then
   raise exception 'Please check the details you entered and try again.';
 end $$;
 
-create or replace function public.admin_proposals(p_view text default 'new', p_limit integer default 50)
+create or replace function public.send_proposal(
+  p_type text, p_organisation text, p_name text, p_designation text,
+  p_email text, p_phone text, p_requirement text, p_message text default ''
+)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  select private.save_message('proposal', jsonb_build_object('org_type', p_type, 'organisation', p_organisation, 'name', p_name,
+    'designation', p_designation, 'email', p_email, 'phone', p_phone, 'requirement', p_requirement, 'message', p_message))
+$$;
+
+create or replace function public.send_message(
+  p_name text, p_email text, p_phone text, p_message text,
+  p_age text default '', p_occupation text default '', p_gender text default ''
+)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  select private.save_message('contact', jsonb_build_object('name', p_name, 'email', p_email, 'phone', p_phone,
+    'message', p_message, 'age', p_age, 'occupation', p_occupation, 'gender', p_gender))
+$$;
+
+create or replace function public.admin_messages(p_view text default 'new', p_limit integer default 50)
 returns jsonb
 language plpgsql stable
 security definer
@@ -900,40 +931,45 @@ begin
   perform private.require_admin();
   return jsonb_build_object(
     'rows', (select coalesce(jsonb_agg(to_jsonb(x) order by x.at desc, x.id desc), '[]') from (
-               select p.* from private.proposals p
-               where case p_view when 'new' then p.contacted_at is null when 'contacted' then p.contacted_at is not null else true end
-               order by p.at desc, p.id desc
+               select m.* from private.messages m
+               where case p_view when 'new' then m.contacted_at is null when 'contacted' then m.contacted_at is not null else true end
+               order by m.at desc, m.id desc
                limit least(greatest(coalesce(p_limit, 50), 1), 500)) x),
     'totals', (select jsonb_build_object(
-                 'new',       count(*) filter (where p.contacted_at is null),
-                 'contacted', count(*) filter (where p.contacted_at is not null),
-                 'all',       count(*)) from private.proposals p));
+                 'new',       count(*) filter (where m.contacted_at is null),
+                 'contacted', count(*) filter (where m.contacted_at is not null),
+                 'all',       count(*)) from private.messages m));
 end $$;
 
--- Mark a request as contacted, or put it back with the new ones.
-create or replace function public.admin_proposal_contacted(p_id bigint, p_contacted boolean default true)
+-- Mark a message as contacted, or put it back with the new ones.
+create or replace function public.admin_message_contacted(p_id bigint, p_contacted boolean default true)
 returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare v private.proposals%rowtype;
+declare v private.messages%rowtype;
 begin
   perform private.require_admin();
-  update private.proposals p set
-    contacted_at = case when p_contacted then coalesce(p.contacted_at, now()) end,
-    contacted_by = case when p_contacted then coalesce(p.contacted_by, private.admin_name()) end
-  where p.id = p_id returning * into v;
-  if not found then raise exception 'We couldn''t find that request.'; end if;
+  update private.messages m set
+    contacted_at = case when p_contacted then coalesce(m.contacted_at, now()) end,
+    contacted_by = case when p_contacted then coalesce(m.contacted_by, private.admin_name()) end
+  where m.id = p_id returning * into v;
+  if not found then raise exception 'We couldn''t find that message.'; end if;
   return to_jsonb(v);
 end $$;
 
 revoke all on function
+  private.save_message(text, jsonb),
   public.send_proposal(text, text, text, text, text, text, text, text),
-  public.admin_proposals(text, integer), public.admin_proposal_contacted(bigint, boolean)
+  public.send_message(text, text, text, text, text, text, text),
+  public.admin_messages(text, integer), public.admin_message_contacted(bigint, boolean)
   from public, anon, authenticated;
-grant execute on function public.send_proposal(text, text, text, text, text, text, text, text) to anon, authenticated;
-grant execute on function public.admin_proposals(text, integer), public.admin_proposal_contacted(bigint, boolean)
+grant execute on function
+  public.send_proposal(text, text, text, text, text, text, text, text),
+  public.send_message(text, text, text, text, text, text, text)
+  to anon, authenticated;
+grant execute on function public.admin_messages(text, integer), public.admin_message_contacted(bigint, boolean)
   to authenticated;                                              -- each one checks for an admin first
 
 

@@ -23,7 +23,7 @@ SITE = {
     # Where security researchers send reports (Responsible Disclosure Policy). Swap for e.g. security@... when it exists.
     "security_email": "info@vishakhafoundation.co.in",
     "year": "2026",
-    # How the contact and booking forms send:
+    # How the booking form sends in preview mode (Contact and "Request a proposal" are always saved in the database):
     #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
     #   "netlify" - posts to Netlify Forms (only works when the site is hosted on Netlify)
     "forms": "email",
