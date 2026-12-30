@@ -487,10 +487,11 @@ def build_services():
     orgs = ""
     for o in ORG_PAGES:
         src, alt = o["photos"][0]
+        focus = f' style="object-position:{o["card_focus"]}"' if o.get("card_focus") else ""
         chips = "".join(f"<li>{t}</li>" for _, t, _, _ in o["services"][:3])
         orgs += f"""
       <li><a class="org-card" href="/services/{o['slug']}">
-        <span class="org-card-img"><img src="{src}" alt="{esc(alt)}" loading="lazy"></span>
+        <span class="org-card-img"><img src="{src}" alt="{esc(alt)}"{focus} loading="lazy"></span>
         <span class="org-card-body"><h3>{o['title']}</h3><span class="org-card-aud">{o['audience']}</span>
           <span class="org-card-text">{o['intro']}</span><ul class="org-chips">{chips}</ul>
           <span class="org-card-link">Explore {o['title']} {ic("arrow-right")}</span></span></a></li>"""
