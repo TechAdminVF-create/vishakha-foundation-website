@@ -9,8 +9,8 @@
 
 update public.experts e set fee = v.fee, voice_fee = v.voice_fee, modes = v.modes
 from (values
-  ('khyati-nayak', 2000::integer, 1800::integer, array['video', 'phone']::text[]),
-  ('naveen-mandhotra', 2000::integer, 1800::integer, array['video', 'phone']::text[]),
+  ('khyati-nayak', 2800::integer, 2500::integer, array['video', 'phone']::text[]),
+  ('naveen-mandhotra', 3000::integer, 2800::integer, array['video', 'phone']::text[]),
   ('devika-sharma', 1000::integer, 800::integer, array['video', 'phone']::text[]),
   ('simran-solanki', 2000::integer, 1500::integer, array['video', 'phone']::text[]),
   ('manu-jain', 1500::integer, 1200::integer, array['video', 'phone']::text[]),
@@ -20,7 +20,8 @@ from (values
   ('abhishek-jindal', 800::integer, 500::integer, array['video', 'phone']::text[]),
   ('archana-patel', 700::integer, 500::integer, array['video', 'phone']::text[]),
   ('sargam-mittal', 2000::integer, null::integer, array['video']::text[]),
-  ('kamlesh-pisalkar', 2000::integer, 1000::integer, array['video', 'phone']::text[])
+  ('kamlesh-pisalkar', 2000::integer, 1000::integer, array['video', 'phone']::text[]),
+  ('jaspreet', 2000::integer, 1500::integer, array['video', 'phone']::text[])
 ) as v(slug, fee, voice_fee, modes)
 where e.slug = v.slug;
 

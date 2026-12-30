@@ -433,12 +433,12 @@ NAVEEN_ABOUT = [
 # expertise: shown as "Areas of expertise" on the profile and used for the Expertise filter (see EXPERTISE_AREAS).
 # Details for the eight experts in PROFILES.docx (Dec 2026); photos from the founders' WhatsApp messages.
 # fee: the expert's fee in rupees for one video session; voice_fee: their fee for one voice call. Each expert sets both
-# (Profiles.xlsx, 22 Dec 2026; Khyati and Naveen from Shubhajit, 21 Dec 2026). fee None = not set yet ("Fee on request"
+# (Profiles.xlsx, 22 Dec 2026; Khyati, Naveen and Jaspreet, and most years of experience, from the team, 31 Dec 2026). fee None = not set yet ("Fee on request"
 # on the site, and not on the Pricing page). modes: the session types offered, default video and voice; an expert with
 # no voice_fee offers video only. supabase/fees.sql (written by the build) copies these into the database.
 EXPERTS = [
-    dict(slug="khyati-nayak", fee=2000, voice_fee=1800, name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
-         years="9+ years", languages=None, next_available=None, sessions="2,500+ counselling sessions",
+    dict(slug="khyati-nayak", fee=2800, voice_fee=2500, name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
+         years="9+ years", languages=["English", "Hindi", "Gujarati"], next_available=None, sessions="2,500+ counselling sessions",
          expertise=["Psychological counselling", "Student support", "Career guidance", "Psychometric assessment",
                     "Emotional well-being", "Resilience and self-awareness",
                     "Bullying", "OCD", "Eating disorder"],
@@ -451,8 +451,8 @@ EXPERTS = [
                "and development initiatives. She focuses on emotional well-being, resilience, behavioural development, and informed "
                "decision-making through an empathetic, non-judgemental, and solution-oriented approach.",
          chips=["9+ years of experience", "2,500+ counselling sessions"]),
-    dict(slug="naveen-mandhotra", fee=2000, voice_fee=1800, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
-         years="12+ years", languages=None, next_available=None, sessions="3,000+ counselling sessions",
+    dict(slug="naveen-mandhotra", fee=3000, voice_fee=2800, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
+         years="12+ years", languages=["English", "Hindi", "Punjabi"], next_available=None, sessions="3,000+ counselling sessions",
          expertise=["Individual counselling", "Anxiety and depression", "Emotional regulation", "Relationship concerns",
                     "Academic and behavioural issues", "Personality assessment", "De-addiction", "Motivation, resilience and personal growth",
                     "Workplace well-being", "Bullying", "OCD", "Eating disorder", "Schizophrenia"],
@@ -479,7 +479,7 @@ EXPERTS = [
                 "I believe in a client-centred approach, focusing on emotional well-being, positive behavioural change, and empowering "
                 "individuals to develop healthy coping strategies."]),
     dict(slug="simran-solanki", fee=2000, voice_fee=1500, name="Simran Solanki", role="Clinical Psychologist (RCI licensed)", photo=True,
-         years=None, languages=["English", "Hindi"], next_available=None,
+         years="5+ years", languages=["English", "Hindi"], next_available=None,
          expertise=["Anxiety, overthinking and related disorders", "Depression and mood-related difficulties", "OCD and related disorders",
                     "Trauma, emotional distress and stress-related concerns", "Relationship difficulties and interpersonal conflicts",
                     "Emotional regulation and anger management", "Self-esteem, self-confidence and identity concerns",
@@ -505,7 +505,7 @@ EXPERTS = [
                 "through psychological assessment and therapeutic interventions. I see therapy as a collaborative journey rather than "
                 "a process of providing ready-made answers."]),
     dict(slug="manu-jain", fee=1500, voice_fee=1200, name="Manu Jain", role="Psychologist", photo=True,
-         years=None, languages=["Hindi", "English"], next_available=None,
+         years="2+ years", languages=["Hindi", "English"], next_available=None,
          expertise=["Anxiety", "Stress management", "Emotional regulation", "Relationship concerns", "Trauma-informed counselling"],
          education=["Master of Arts in Clinical Psychology", "Therapist Training Program"],
          about=["Hi, I'm Manu Jain, a psychologist with a Master's degree in Clinical Psychology. I believe that every individual deserves a "
@@ -517,7 +517,7 @@ EXPERTS = [
                 "I don't believe therapy is about having all the answers; it's about having a space where you can begin to find your own. "
                 "Together, we can work towards greater self-understanding, acceptance and meaningful change."]),
     dict(slug="sravani-gaddi", fee=1000, voice_fee=900, name="Sravani Gaddi", role="Psychological Counsellor", photo=True,
-         years=None, languages=["Telugu", "Hindi", "English"], next_available=None,
+         years="8+ years", languages=["Telugu", "Hindi", "English"], next_available=None,
          expertise=["Addiction counselling", "Relapse prevention", "Co-occurring stress or anxiety", "Resilience building"],
          education=["MSc Clinical and Health Psychology, Bangor University (UK)",
                     "Post Graduate Diploma in Psychological Counselling, Osmania University",
@@ -528,7 +528,7 @@ EXPERTS = [
                 "and career guidance, using empathetic, evidence-informed behavioural and solution-focused strategies.",
                 "My goal is to create a safe, supportive space where clients feel heard and equipped to move forward with confidence."]),
     dict(slug="muskan-taparia", fee=1200, voice_fee=1000, name="Muskan Taparia", role="Counselling Psychologist", photo=True,
-         years=None, languages=["English", "Hindi", "Nepali"], next_available=None,
+         years="3+ years", languages=["English", "Hindi", "Nepali"], next_available=None,
          expertise=["CBT-based interventions", "Behavioural management and interventions", "Emotional regulation and management",
                     "Child and adolescent mental health", "Stress, anxiety and emotional well-being"],
          education=["Bachelor's Degree in Applied Psychology", "Master's Degree in Clinical Psychology"],
@@ -541,7 +541,7 @@ EXPERTS = [
                 "You don't need to have everything figured out before reaching out. Sometimes a safe space to talk is the first step. I'm here "
                 "to listen and help you make sense of what you're experiencing, at your own pace."]),
     dict(slug="trivendra-kumar-sharma", fee=1100, voice_fee=1100, name="Trivendra Kumar Sharma", role="Counselling Psychologist", photo=True,
-         years="3 years", languages=["Hindi"], next_available=None,
+         years="3+ years", languages=["Hindi"], next_available=None,
          expertise=["Stress and anxiety management", "Relationship and marriage counselling", "Breakup recovery and relationship distress",
                     "Loneliness and emotional well-being", "Self-confidence and self-esteem", "Work-life balance", "Life transitions and adjustment",
                     "Anger management and emotional regulation", "Personal growth and spiritual well-being"],
@@ -557,7 +557,7 @@ EXPERTS = [
                 "My goal is to help clients develop emotional awareness, understand their thought and behaviour patterns, build healthier "
                 "coping strategies, improve their relationships and work towards meaningful personal growth and emotional well-being."]),
     dict(slug="abhishek-jindal", fee=800, voice_fee=500, name="Abhishek Jindal", role="Counsellor", photo=True,
-         years="In private practice since 2023", languages=["English", "Hindi", "Punjabi"], next_available=None,
+         years="1+ years", languages=["English", "Hindi", "Punjabi"], next_available=None,
          expertise=["Child and adolescent counselling", "Career guidance and counselling", "Stress management and emotional regulation",
                     "Self-esteem and confidence building", "Academic, behavioural and interpersonal concerns", "Psychometric and aptitude assessment",
                     "Cognitive behavioural techniques"],
@@ -573,7 +573,7 @@ EXPERTS = [
                 "interventions tailored to each person. I aim to provide a safe, confidential and non-judgemental environment that promotes "
                 "emotional well-being, self-awareness, resilience and personal growth."]),
     dict(slug="archana-patel", fee=700, voice_fee=500, name="Archana Patel", role="Psychologist (Rehabilitation Psychology)", photo=True,
-         years=None, languages=["Hindi", "English"], next_available=None,
+         years="6+ years", languages=["Hindi", "English"], next_available=None,
          expertise=["Emotional and psychological well-being", "Stress and anxiety management", "Self-esteem and confidence building",
                     "Family and parenting guidance", "Adjustment and behavioural concerns", "Academic and career guidance",
                     "Counselling for children, adolescents and adults", "Support for individuals with autism, ADHD and intellectual disabilities",
@@ -587,7 +587,7 @@ EXPERTS = [
                 "I also have experience working with children with autism, ADHD and intellectual disabilities, focusing on their developmental, "
                 "behavioural and functional needs."]),
     dict(slug="sargam-mittal", fee=2000, voice_fee=None, modes=["video"], name="Sargam Mittal", role="Associate Clinical Psychologist", photo=True,
-         years=None, languages=["Hindi", "English"], next_available=None,
+         years="4+ years", languages=["Hindi", "English"], next_available=None,
          expertise=["Anxiety and mood disorders", "Stress management and emotional regulation", "Relationship and interpersonal issues",
                     "Personality-related concerns", "Psychotic spectrum disorders", "Cognitive and psychological assessments"],
          approaches=["Cognitive Behavioural Therapy (CBT)", "Dialectical Behaviour Therapy (DBT)"],
@@ -602,7 +602,7 @@ EXPERTS = [
                 "work towards meaningful personal growth."]),
     dict(slug="kamlesh-pisalkar", fee=2000, voice_fee=1000, name="Kamlesh Arvind Pisalkar",   # details: updated profiles sheet, 26 Dec 2026
          role="Clinical Psychologist, Child Development & Behaviour Specialist", photo=True,
-         years=None, languages=["Marathi", "Hindi"], next_available=None,
+         years="15+ years", languages=["Marathi", "Hindi"], next_available=None,
          expertise=["Counselling and psychotherapy", "Psychological assessment", "Mental health", "Inclusive education", "Disability",
                     "Children with autism, ADHD and intellectual disability"],
          approaches=["Discrete Trial Training (DTT)", "Individualised Education Plans (IEPs)", "Behaviour management", "Parent counselling"],
@@ -613,11 +613,22 @@ EXPERTS = [
                 "Areas of expertise include Discrete Trial Training (DTT), Individualised Education Plans (IEPs), parent counselling and helping "
                 "children carry new skills across play, the classroom and everyday routines at home, with a focus on promoting their "
                 "independence and overall development."]),
-] + [dict(slug=slug, name=name, role=role, photo=True, fee=None, voice_fee=None, years=None, languages=None, next_available=None, expertise=[], education=[])
-     for slug, name, role in [
-         # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
-         # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker. Also (29 Dec): Swati Sharma, Preet Pal.
-         ("jaspreet", "Jaspreet", "Counsellor")]]  # 23 Dec: photo from WhatsApp; role, bio, fee and email still to come
+    dict(slug="jaspreet", fee=2000, voice_fee=1500, name="Jaspreet Kaur", role="Psychologist", photo=True,
+         years="10+ years", languages=["English", "Hindi", "Punjabi"], next_available=None,
+         expertise=["Anxiety and stress management", "Depression and mood-related concerns", "Behaviour modification",
+                    "Guilt, self-blame and emotional regulation", "Marital and relationship counselling", "Substance use and addiction counselling"],
+         education=["MSc in Clinical Psychology"],
+         about=["An experienced and dedicated Psychologist, she has been practising since 2016, with a strong commitment to promoting mental "
+                "health, emotional well-being, and personal development. Over the years, she has worked towards understanding individual "
+                "psychological needs and providing appropriate guidance and support through psychological assessments, counselling, and "
+                "therapeutic interventions.",
+                "Her approach focuses on creating a safe, empathetic, and non-judgmental environment where individuals feel comfortable "
+                "exploring their concerns, understanding their emotions, and working towards meaningful change.",
+                "With a belief in the importance of mental health across all stages of life, she strives to empower individuals with healthier "
+                "coping strategies, emotional resilience, self-awareness, and the confidence to navigate life's challenges."]),
+]
+# Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
+# Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker. Also (29 Dec): Swati Sharma, Preet Pal.
 
 # Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.
 EXPERTISE_AREAS = [

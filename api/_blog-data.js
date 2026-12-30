@@ -94,8 +94,8 @@ module.exports = {
    "photo": "/assets/images/team/kamlesh-pisalkar.jpg?v=5c0d8a6b"
   },
   "jaspreet": {
-   "name": "Jaspreet",
-   "role": "Counsellor",
+   "name": "Jaspreet Kaur",
+   "role": "Psychologist",
    "photo": "/assets/images/team/jaspreet.jpg?v=79f2b27b"
   }
  },
