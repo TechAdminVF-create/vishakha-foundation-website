@@ -1197,7 +1197,7 @@ def build_book():
         <div class="done-actions"><a class="btn btn-teal" href="/account">{ic("circle-user-round")}View My Account</a><a class="btn btn-outline" href="/">Back to home</a></div></div>
     </div>
 """)
-    body = f"""{page_hero("Book Your Session", "Fix a one-on-one, confidential session with a Vishakha Foundation expert.")}
+    body = f"""{page_hero("Book Your Session", f'Fix a one-on-one, <span class="hero-mark">{ic("lock-keyhole")}confidential</span> session with a Vishakha Foundation expert.')}
 <section class="section section-page">
   <div class="container book-wrap">
     <div class="book-step" data-step="choose">
