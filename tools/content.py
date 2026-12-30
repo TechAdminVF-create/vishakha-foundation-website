@@ -430,6 +430,7 @@ EXPERTS = [
                     "Emotional & Behavioural Counselling", "Self-Esteem & Confidence Building", "Peer Relationship Issues",
                     "Academic Counselling", "Career Guidance", "Parent Counselling", "Life Skills Development",
                     "Emotional Well-being", "Psychological Awareness & Workshops", "Eating Disorder", "OCD", "Bullying", "ADHD"],
+         not_areas=["relationships"],   # "Peer Relationship Issues" is not about couples or marriage
          education=None,
          about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
          blurb="Khyati is an experienced psychologist with over 9 years of expertise in adolescent mental health, psychological "
@@ -616,7 +617,8 @@ EXPERTS = [
 # Removed from Experts (23 Dec): Dr. Thirumangal, Deshbandhu Dadhich, Walter Peter (now advisors),
 # Preeti Mehrotra, Neete Dave, Kaushika Nagda, Love, Bhranti Thaker. Also (29 Dec): Swati Sharma, Preet Pal.
 
-# Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword.
+# Expertise filter on /team: an expert appears under an area when one of their expertise lines (or their role) mentions a keyword,
+# unless the expert's not_areas names that area.
 EXPERTISE_AREAS = [
     ("anxiety", "Anxiety & Stress", ["anxiety", "stress", "overthinking"]),
     ("depression", "Depression", ["depression", "mood"]),

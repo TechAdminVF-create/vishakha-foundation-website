@@ -1087,7 +1087,8 @@ def build_book():
         return sum(any(w in line.lower() for w in words) for line in e.get("expertise", []) + [e["role"]])
     data = [dict(slug=e["slug"], name=e["name"], role=e["role"], photo=photo(e), years=e.get("years"), fee=e.get("fee"),
                  voice_fee=e.get("voice_fee"), modes=modes_of(e),
-                 languages=e.get("languages") or [], tags={k: strength(e, words) for k, _, words in EXPERTISE_AREAS if strength(e, words)})
+                 languages=e.get("languages") or [], tags={k: strength(e, words) for k, _, words in EXPERTISE_AREAS
+                                                              if strength(e, words) and k not in e.get("not_areas", [])})
             for e in EXPERTS]
     areas = [(k, label) for k, label, _ in EXPERTISE_AREAS if any(k in d["tags"] for d in data)]
     concern_opts = "".join(f'<option value="{k}">{label}</option>' for k, label in areas)
@@ -1212,7 +1213,7 @@ def build_book():
 def tags_for(e):
     """Expertise-filter keys for an expert, from their expertise lines and role (see EXPERTISE_AREAS)."""
     text = " ".join(e.get("expertise", []) + [e["role"]]).lower()
-    return [k for k, _, words in EXPERTISE_AREAS if any(w in text for w in words)]
+    return [k for k, _, words in EXPERTISE_AREAS if any(w in text for w in words) and k not in e.get("not_areas", [])]
 
 
 def expert_facts(e):
