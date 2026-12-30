@@ -137,14 +137,17 @@ CONTACT = {
 # One entry per page at /services/<slug>. Service tuples: (icon, title, line, featured). The featured card is
 # the one highlighted on the slides. photos are the large and the small one at the top of the page. card is the photo
 # on the page's card at /services (without it, the card shows the large one); card_focus (optional, a CSS
-# object-position) picks the part of it that the wider card shows. Keep every photo to one place on the site.
+# object-position) picks the part of it that the wider card shows. small_wide=True makes the small photo 16:9, for a
+# wide group photo that would lose people at the sides. Keep every photo to one place on the site.
 ORG_PAGES = [
     dict(slug="schools", title="Schools", type="School", audience="For Chairpersons, Principals, Teachers, Non-Teaching Staff and Parents",
          intro="Comprehensive counselling, career guidance, professional training, and well-being programmes designed to support students, "
                "teaching and non-teaching staff, and families, fostering a healthier, more supportive educational environment.",
          heading="What we provide for schools",
-         photos=[("/assets/images/about/about-classroom.jpg", "Students in a classroom holding up Vishakha Foundation leaflets"),
-                 ("/assets/images/services/spiritual-well-being.jpg", "Students practising a guided relaxation exercise in class")],
+         card=("/assets/images/about/about-classroom.jpg", "Students in a classroom holding up Vishakha Foundation leaflets"),
+         photos=[("/assets/images/services/schools-page-1.jpg", "A speaker presenting the Student Success & Parenting Excellence Program to a full hall"),
+                 ("/assets/images/services/schools-page-2.jpg", "Teachers and staff in a group photo at Bal Bharati School, Rewa")],
+         small_wide=True,
          services=[("graduation-cap", "Student counselling", "Emotional and academic support", False),
                    ("briefcase", "Career guidance", "Psychometrics and stream choice", False),
                    ("presentation", "Teacher training", "Classroom management and emotional intelligence", True),

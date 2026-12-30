@@ -908,6 +908,7 @@ def build_org_pages():
         noun = {"School": "school", "College": "college"}.get(o["type"], "organisation")
         tabs = "".join(f'<a href="/services/{x["slug"]}"{" aria-current=page" if x is o else ""}>{x["title"]}</a>' for x in ORG_PAGES)
         (main_src, main_alt), (small_src, small_alt) = o["photos"]
+        wide = ' style="width:54%;aspect-ratio:16/9"' if o.get("small_wide") else ""
         cards = "".join(f"""
       <li class="svc-card{' featured' if feat else ''}">{'<span class="badge">Featured</span>' if feat else ''}
         <span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>""" for i, t, d, feat in o["services"])
@@ -927,8 +928,8 @@ def build_org_pages():
         <a class="btn btn-outline-light" href="tel:{tel}">{ic("phone")}Call {tel_label}</a></div>
     </div>
     <div class="org-photos">
-      <div class="org-photo main"><img src="{main_src}" alt="{main_alt}"></div>
-      <div class="org-photo small"><img src="{small_src}" alt="{small_alt}"></div>
+      <div class="org-photo main"><img src="{main_src}" alt="{esc(main_alt)}"></div>
+      <div class="org-photo small"{wide}><img src="{small_src}" alt="{esc(small_alt)}"></div>
     </div>
   </div>
 </section>
