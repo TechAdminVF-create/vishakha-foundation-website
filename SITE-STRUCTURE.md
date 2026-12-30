@@ -61,7 +61,7 @@ Hero "Get In Touch" + intro. Left: Contact Details (2 phones, email, website). R
 ## Book `/book`
 
 1. Hero "Book Your Session".
-2. **Step 1**: two choices, "Let us select the right expert" or "Select your expert".
+2. **Step 1**: two choices, "Let us select an expert for you" or "Select your own expert".
 3. **Step 2** (only on the "select" path): grid of all 20 experts.
 4. **Step 3**: "Choose your mode of contact". The options are Video Call, Phone Call and Chat Session, each priced "₹ —" with "Duration to be added". Picking one shows the next 7 days, then the slots 10:00 AM, 11:30 AM, 02:00 PM, 04:00 PM and 05:30 PM, which are marked as placeholders. **Continue** stays disabled until a slot is chosen.
 5. **Step 4**: "Almost there". A summary line (e.g. "Video Call with Naveen Mandhotra · Mon, 21 Dec · 10:00 AM") sits above the same personal-details form, which adds an optional note field and a **Request this session** button.
