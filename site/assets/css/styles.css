@@ -664,6 +664,7 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .legal-doc h2 { margin-top: 44px; font-size: 22px; scroll-margin-top: 104px; }
 .legal-doc p { margin-top: 12px; }
 .legal-doc ul { margin-top: 12px; padding-left: 22px; list-style: disc; display: grid; gap: 8px; }
+.legal-doc ol { margin-top: 12px; padding-left: 24px; list-style: decimal; display: grid; gap: 8px; }
 .legal-doc li::marker { color: var(--lime-600); }
 .legal-doc strong { color: var(--ink); }
 .legal-doc a:not(.policy-link) { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(6, 91, 94, .35); }
