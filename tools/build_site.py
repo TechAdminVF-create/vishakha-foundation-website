@@ -558,7 +558,7 @@ def build_contact():
     items = "".join(f"<li>{i}</li>" for i in contact_items())
     label1, tel1 = SITE["phones"][0]
     L = SITE["legal"]
-    address = info_rows([("Name", SITE["name"]), ("Proprietor", L["proprietor"]), ("Address", SITE["address"]),
+    address = info_rows([("Name", SITE["name"]), ("Address", SITE["address"]),
                          ("GSTIN", L["gstin"]), ("Udyam", L["udyam"]), ("Website", SITE["website"])])
     body = f"""{page_hero(*CONTACT["hero"])}
 <section class="section">

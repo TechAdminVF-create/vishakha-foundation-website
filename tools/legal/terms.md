@@ -79,7 +79,7 @@ Our [Cancellation & Refund Policy](/cancellation-refund) sets out these rules in
 - **Late notice:** if you cancel or ask to reschedule with less than 24 hours' notice, we may treat the session as used. We consider genuine emergencies case by case.
 - **Missed sessions:** if you miss a session without telling us, the session counts as used and the fee is not refunded.
 - **Technical problems:** if a session cannot go ahead, or is cut short, because of a technical problem on either side that we accept as genuine, we will reschedule it at no extra cost.
-- **If we cancel:** if your expert has to cancel, we will offer you a new time or, if you prefer, a full refund for that session.
+- **If your expert is unavailable:** you can choose one of the three options in section 11.
 
 ## 10. Fees and payment
 
@@ -91,9 +91,15 @@ Session packages must be used within the validity period stated when you buy the
 
 We may change our fees from time to time. A change will not affect a session or package you have already paid for.
 
-## 11. Refunds
+## 11. Refund and Rescheduling Policy
 
-Refunds, including how and when they are paid, are covered in our [Cancellation & Refund Policy](/cancellation-refund). Fees are generally not refundable once a session has taken place or a package has been used. If you are unhappy with a service, please write to us at {{email}} within 7 days of the session. We review every request case by case and may offer a refund, a replacement session or another remedy.
+In the event that a client has booked and confirmed a session, but the assigned expert is unavailable or unable to attend the session at the scheduled time, Vishakha Foundation will offer the client the following three options:
+
+1. **Rescheduling the Session:** The client may choose an alternative date and time slot, subject to mutual availability.
+2. **Alternative Expert:** The client may opt for another qualified expert with a similar area of specialisation and expertise, without any additional session charges.
+3. **Full Refund:** If the client is not comfortable with either of the above options, they will be eligible for a **100% refund of the amount paid** for the affected session.
+
+Vishakha Foundation is committed to ensuring transparency, client satisfaction, and uninterrupted access to professional mental health services.
 
 Nothing in this section limits any right you have under the Consumer Protection Act, 2019 or any other law.
 
