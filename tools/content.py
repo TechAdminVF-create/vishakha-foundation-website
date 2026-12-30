@@ -440,7 +440,7 @@ EXPERTS = [
          chips=["9+ years of experience", "2,500+ counselling sessions"]),
     dict(slug="naveen-mandhotra", fee=3000, voice_fee=2800, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          years="12+ years", languages=["English", "Hindi", "Punjabi"], next_available=None, sessions="3,000+ counselling sessions",
-         expertise=["Individual Counselling", "Cognitive Behaviour Therapy (CBT)", "Anxiety & Depression", "Stress Management",
+         expertise=["Cognitive Behaviour Therapy (CBT)", "Anxiety & Depression", "Stress Management",
                     "De-addiction & Substance Abuse", "Relationship Counselling", "Anger Management", "Emotional Regulation",
                     "Workplace Mental Health", "Personal Development", "Bullying", "Schizophrenia", "OCD", "Eating Disorder"],
          education=None,
