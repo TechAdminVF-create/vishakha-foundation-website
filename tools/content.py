@@ -568,7 +568,7 @@ EXPERTS = [
                     "Training in suicide prevention, drug awareness and counselling skills",
                     "Training in psychometric assessment, intelligence testing and career guidance"],
          about=["I have experience in individual counselling, adolescent mental health, psychological assessments, career guidance, "
-                "emotional well-being and mental health awareness programmes. I have been in supervised private counselling practice since 2023.",
+                "emotional well-being and mental health awareness programmes.",
                 "My approach is empathetic, client-centred and evidence-informed, using cognitive behavioural techniques and counselling "
                 "interventions tailored to each person. I aim to provide a safe, confidential and non-judgemental environment that promotes "
                 "emotional well-being, self-awareness, resilience and personal growth."]),
