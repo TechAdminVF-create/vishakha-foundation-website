@@ -8,9 +8,9 @@ SITE = {
     "tagline": "Shaping Young Minds Together",
     "description": "Vishakha Foundation partners with schools and institutions on counselling, "
                    "career guidance, and emotional well-being programs for students, teachers, and parents.",
-    "email": "hr@vishakhafoundation.in",
+    "email": "info@vishakhafoundation.co.in",
     "phones": [("+91 70166 48075", "+917016648075"), ("+91 88376 84460", "+918837684460")],
-    "website": "www.vishakhafoundation.co.in",   # confirmed by Shubhajit (registered with GoDaddy). Email stays on vishakhafoundation.in.
+    "website": "www.vishakhafoundation.co.in",   # confirmed by Shubhajit (registered with GoDaddy). Email moved to this domain on 31 Dec 2026.
     # Shown on the site without the building number and PIN code (Shubhajit, 25 Dec 2026). "address_short" is for the footer.
     "address": "Ashram Road, Nava Wadaj, Ahmedabad",
     "address_short": "Ashram Road, Nava Wadaj, Ahmedabad",
@@ -21,7 +21,7 @@ SITE = {
     # Grievance Officer, shown on Contact, Terms and Privacy. Leave email/phone as None to show "To be added".
     "grievance": {"name": "Mr Rajiv Verma", "email": "admin.vishakhafoundation@gmail.com", "phone": "+91 79862 86612"},
     # Where security researchers send reports (Responsible Disclosure Policy). Swap for e.g. security@... when it exists.
-    "security_email": "hr@vishakhafoundation.in",
+    "security_email": "info@vishakhafoundation.co.in",
     "year": "2026",
     # How the contact and booking forms send:
     #   "email"   - opens the visitor's own email app with the message filled in (works on any host, e.g. Vercel)
@@ -60,7 +60,7 @@ SERVICES_MENU = {
 FOOTER = {
     "about_title": "About Vishakha Foundation",
     # {sessions}, {assessments}, {webinars} are filled from STATS so the numbers stay in step with the counters.
-    "about": "Vishakha Foundation brings qualified psychologists and counsellors to individuals, schools, colleges and organisations. "
+    "about": "Vishakha Foundation brings mental health experts to individuals, schools, colleges and organisations. "
              "We offer one-to-one counselling by video and voice call, psychometric assessments, career guidance, and well-being "
              "workshops for students, parents, teachers and teams. We have conducted more than {sessions} counselling sessions, "
              "{assessments} psychometric assessments and {webinars} webinars and seminars, and we partner with schools including "

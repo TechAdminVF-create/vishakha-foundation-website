@@ -15,7 +15,7 @@
 // the first, normal email for a real booking. It never reveals booking details in its response.
 
 const FROM = "Vishakha Foundation <no-reply@notifications.vishakhafoundation.co.in>";
-const REPLY_TO = "hr@vishakhafoundation.in";
+const REPLY_TO = "info@vishakhafoundation.co.in";
 const HELP_PHONE = "+91 70166 48075";
 const TZ = "Asia/Kolkata";
 const SITE_URL = (Deno.env.get("SITE_URL") || "https://www.vishakhafoundation.co.in").replace(/\/$/, "");

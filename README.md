@@ -78,7 +78,7 @@ expert cards and profiles, and each step of `/book`. Rescheduling and refund rul
 
 ## Forms
 
-The contact, booking and proposal ("Request a proposal" on the homepage) forms currently send by **email**. Pressing the button opens the visitor's own email app with their message already addressed to hr@vishakhafoundation.in, and nothing is stored on a server. Netlify's form handling doesn't exist on Vercel, so this keeps working on any host. You can switch modes in `tools/content.py` (`"forms"`):
+The contact, booking and proposal ("Request a proposal" on the homepage) forms currently send by **email**. Pressing the button opens the visitor's own email app with their message already addressed to info@vishakhafoundation.co.in, and nothing is stored on a server. Netlify's form handling doesn't exist on Vercel, so this keeps working on any host. You can switch modes in `tools/content.py` (`"forms"`):
 
 - `"email"` (current): works anywhere.
 - `"netlify"`: Netlify Forms. Only use this when hosted on Netlify.
