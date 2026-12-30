@@ -1211,7 +1211,7 @@ def build_book():
     <div class="book-step" data-step="match" hidden>
       <button class="back-btn" type="button" data-back-to="choose">{ic("arrow-left")}Back</button>
       <div class="details-card match-box">
-        <h2>What would you like help with?</h2>
+        <h2>How we can help you</h2>
         <p class="summary">Choose your main concern, and we'll suggest experts who work with it.</p>
         <form class="match-form" data-match-form novalidate>
           <div class="match-fields">
@@ -1232,7 +1232,6 @@ def build_book():
         <ul class="match-list" data-match-list></ul>
         <button class="link-btn match-more" type="button" data-more hidden></button>
       </div>
-      <p class="match-fallback">Not sure? <button class="link-btn" type="button" data-auto>Let us assign the best available expert</button></p>
     </div>
     <div class="book-step" data-step="mode" hidden>
       <button class="back-btn" type="button" data-back-to="auto">{ic("arrow-left")}Back</button>

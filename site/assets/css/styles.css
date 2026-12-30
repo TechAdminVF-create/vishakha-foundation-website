@@ -859,7 +859,6 @@ a.choice { color: inherit; }
 .mi-actions .btn { min-width: 112px; }
 .mi-actions a { font-size: 13px; font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
 .link-btn.match-more { display: flex; width: fit-content; margin: 16px auto 0; }
-.match-fallback { margin-top: 26px; text-align: center; font-size: 14.5px; color: var(--text); }
 .details-card { background: var(--bg-soft); border-radius: 22px; padding: 38px 38px 40px; box-shadow: var(--shadow-sm); }
 .details-card h2 { font-size: 30px; }
 .details-card .summary { margin: 10px 0 30px; font-size: 15.5px; color: #3d5654; }

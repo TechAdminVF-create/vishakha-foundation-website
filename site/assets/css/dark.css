@@ -172,7 +172,6 @@ html[data-theme="dark"] .mi-tag .icon { color: #b4ea7e; }
 html[data-theme="dark"] .mi-facts { color: #b9ccc8; }
 html[data-theme="dark"] .mi-facts .icon { color: #aee672; }
 html[data-theme="dark"] .mi-actions a { color: #74d6ca; }
-html[data-theme="dark"] .match-fallback { color: #b9ccc8; }
 html[data-theme="dark"] .details-card { background: #0a2526; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.192); }
 html[data-theme="dark"] .details-card .summary { color: #c4d6d2; }
 html[data-theme="dark"] .opt { color: #94aaa6; }
