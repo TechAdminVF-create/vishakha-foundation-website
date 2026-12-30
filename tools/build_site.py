@@ -511,7 +511,7 @@ def build_services():
         <a class="btn btn-outline" href="/team">Meet our experts</a></div>
     </div>
     <div class="mode-wrap reveal"><ul class="mode-list">{modes}</ul>
-      <p class="mode-note">{ic("indian-rupee")}<span>{H['price_note']} <a href="/pricing">See all fees</a></span></p></div>
+      <p class="mode-note">{ic("indian-rupee")}<span>{H['price_note']}</span></p></div>
   </div>
 </section>
 <section class="section section-soft">
@@ -641,47 +641,6 @@ def render_policy(slug):
     assert not left, f"{slug}: unfilled tokens {left}"
     intro, _, rest = html_out.partition("<h2")
     return intro, "<h2" + rest, [(t["id"], t["name"]) for t in md.toc_tokens]
-
-
-def build_pricing():
-    P = PRICING
-    how = "".join(f'<li class="reveal"><span class="icon-tile">{ic(i)}</span><h3>{t}</h3><p>{d}</p></li>' for i, t, d in P["how"])
-    rows = ""
-    for e in EXPERTS:
-        f = fees(e)
-        if not f:
-            continue
-        rows += f"""
-        <tr><th scope="row"><a class="pr-expert" href="/team/{e['slug']}">{avatar(e)}<span><strong>{e['name']}</strong><small>{e['role']}</small></span></a></th>
-          <td data-label="Video call">{inr(f[0])}</td><td data-label="Voice call">{inr(f[1]) if f[1] else '<span class="tba">Not offered</span>'}</td>
-          <td class="pr-book"><a class="btn btn-teal btn-sm" href="/book?expert={e['slug']}">Book</a></td></tr>"""
-    org_links = "".join(f'<a href="/services/{o["slug"]}">{o["title"]}{ic("arrow-right")}</a>' for o in ORG_PAGES)
-    title, text = P["hero"]
-    body = f"""{page_hero(title, text, eyebrow=None, cls="tight")}
-<section class="section">
-  <div class="container"><ul class="price-how">{how}</ul></div>
-</section>
-<section class="section section-soft" id="fees">
-  <div class="container">{section_head(None, P['table_title'], P['table_lead'])}
-    <div class="price-table-wrap reveal">
-      <table class="price-table">
-        <thead><tr><th scope="col">Expert</th><th scope="col">{ic("video")}Video call</th><th scope="col">{ic("phone-call")}Voice call</th><th scope="col"><span class="sr-only">Book</span></th></tr></thead>
-        <tbody>{rows}</tbody>
-      </table>
-    </div>
-    <p class="price-more">{P['more_note']}</p>
-  </div>
-</section>
-<section class="section">
-  <div class="container price-extra">
-    <div class="price-box reveal"><span class="icon-tile">{ic("building-2")}</span><h2>{P['org_title']}</h2><p>{P['org_text']}</p>
-      <div class="price-links">{org_links}</div></div>
-    <div class="price-box reveal"><span class="icon-tile">{ic("receipt-indian-rupee")}</span><h2>{P['policy_title']}</h2><p>{P['policy_text']}</p>
-      <div class="price-links"><a href="/cancellation-refund">Cancellation &amp; Refund Policy{ic("arrow-right")}</a><a href="/terms">Terms of Service{ic("arrow-right")}</a></div></div>
-  </div>
-</section>
-{cta_band()}"""
-    page("pricing/index.html", "Pricing — Vishakha Foundation", body, active="/pricing")
 
 
 def build_policies():
@@ -1236,7 +1195,7 @@ def build_book():
       <button class="back-btn" type="button" data-back-to="auto">{ic("arrow-left")}Back</button>
       <div class="chosen-expert" data-chosen hidden></div>
       <h2 class="step-title caps">Choose your mode of contact</h2>
-      <p class="price-note" data-price-note hidden>{ic("indian-rupee")}<span>Fees depend on the expert we assign, so a range is shown for each session type. We'll confirm the exact fee with your session time. <a href="/pricing" target="_blank" rel="noopener">See all fees</a></span></p>
+      <p class="price-note" data-price-note hidden>{ic("indian-rupee")}<span>Fees depend on the expert we assign, so a range is shown for each session type. We'll confirm the exact fee with your session time.</span></p>
       <ul class="modes">{mode_html}</ul>
       <div class="step-actions"><button class="btn btn-teal" type="button" data-continue disabled>Continue</button></div>
     </div>
@@ -1333,7 +1292,7 @@ def build_profiles():
             fee_rows = "".join(f'<li><span class="fee-mode">{ic(i)}<span><strong>{t}</strong><small>{SESSION_LENGTH}</small></span></span>'
                                f'<span class="fee-amt">{inr(v)}</span></li>' for i, t, v in (("video", "Video call", f[0]), ("phone-call", "Voice call", f[1])) if v)
             fee_panel = (f'<ul class="fee-list">{fee_rows}</ul><p class="fee-note">Per session. '
-                         f'<a href="/pricing">All fees</a> · <a href="/cancellation-refund">Cancellation &amp; Refund Policy</a></p>')
+                         f'<a href="/cancellation-refund">Cancellation &amp; Refund Policy</a></p>')
 
         def panel(icon, title, inner):
             return f'<section class="panel reveal"><h2><span class="tile">{ic(icon)}</span>{title}</h2>{inner}</section>'
@@ -1478,7 +1437,7 @@ if __name__ == "__main__":
     dark_theme.generate()  # first, so pages link the current dark.css version
     write_fees_sql()
     write_starters_sql()
-    for fn in (build_home, build_about, build_services, build_pricing, build_org_pages, build_contact, build_book, build_login, build_account,
+    for fn in (build_home, build_about, build_services, build_org_pages, build_contact, build_book, build_login, build_account,
                build_team, build_profiles, build_blog, build_policies, build_expert_login, build_expert_portal, build_session, build_404, build_admin):
         fn()
     (OUT / "netlify.toml").write_text('[build]\n  publish = "."\n\n[[headers]]\n  for = "/assets/*"\n  [headers.values]\n    Cache-Control = "public, max-age=604800"\n')
