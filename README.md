@@ -65,6 +65,7 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 - The admin page shows bookings, experts' times and the activity record, and is where blog articles are written. Nothing on the public site links to it. Its address is `SITE["admin_path"]` in `tools/content.py`; if you change it, change it in `vercel.json` too, then rebuild.
 - It asks only for a password. Behind it is one login in Supabase, `SITE["admin_login"]`, which must be the active email in `private.admins`. Expert logins are refused. To replace a lost password, reset that user's password in Supabase.
+- **Proposals** lists what organisations send with "Request a proposal", with the contact person's details, until someone marks it as contacted.
 - Clients' names, contact details, concerns and notes never reach the page: the database functions in `supabase/admin.sql` don't return them.
 - Articles are stored in `public.posts`, their photos in the `blog` storage bucket. Everything typed or pasted passes through `tools/shared/clean-html.js`, both when it is saved and again when it is shown.
 
@@ -78,12 +79,12 @@ expert cards and profiles, and each step of `/book`. Rescheduling and refund rul
 
 ## Forms
 
-The contact, booking and proposal ("Request a proposal" on the homepage) forms currently send by **email**. Pressing the button opens the visitor's own email app with their message already addressed to info@vishakhafoundation.co.in, and nothing is stored on a server. Netlify's form handling doesn't exist on Vercel, so this keeps working on any host. You can switch modes in `tools/content.py` (`"forms"`):
+**Request a proposal** (homepage pop-up and the Schools, Colleges and Corporates pages) is saved in the database by `send_proposal()`, and the team reads it on the admin page under Proposals (`private.proposals`, see `supabase/admin.sql`). If saving fails, the visitor's email app opens with the request instead.
+
+The contact form sends by **email**: pressing the button opens the visitor's own email app with their message already addressed to info@vishakhafoundation.co.in, and nothing is stored on a server. You can switch modes in `tools/content.py` (`"forms"`):
 
 - `"email"` (current): works anywhere.
 - `"netlify"`: Netlify Forms. Only use this when hosted on Netlify.
-
-A proper form backend, with submissions stored and notifications sent, is part of the planned dynamic version.
 
 ## Accounts (log in with mobile number + OTP)
 

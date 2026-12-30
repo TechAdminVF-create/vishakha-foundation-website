@@ -87,6 +87,7 @@ POLICIES = [  # slug, title, icon, one-line summary (used in the "Other policies
     ("responsible-disclosure", "Responsible Disclosure Policy", "shield-alert", "How to report a security issue to us."),
 ]
 POLICY_UPDATED = "21 December 2026"
+POLICY_UPDATED_LATER = {"privacy": "31 December 2026"}   # policies changed after that date
 
 # ---------------------------------------------------------------- Prices (/pricing, expert cards, profiles, booking)
 # Session types: video call and voice call, each with the expert's own fee (see EXPERTS). Chat sessions were dropped in Dec 2026.

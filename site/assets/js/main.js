@@ -197,7 +197,9 @@
   /* Forms. <body data-forms> picks how they send (set "forms" in tools/content.py):
      "netlify" posts to Netlify Forms; "email" (any other host, e.g. Vercel) opens the
      visitor's email app with the message filled in. A failed Netlify post also falls back to email,
-     so a message is never reported as sent when it wasn't. */
+     so a message is never reported as sent when it wasn't.
+     A form with data-save="<database function>" (Request a proposal) is saved in the database instead, for the
+     admin page. If that fails, it falls back to email in the same way. */
   var FORMS_MODE = document.body.getAttribute("data-forms") || "email";
   var LABELS = { name: "Name", email: "Email", phone: "Phone", age: "Age", occupation: "Occupation", gender: "Gender",
                  message: "Message", expert: "Expert", mode: "Mode", date: "Date", time: "Time",
@@ -222,6 +224,19 @@
       var data = new FormData(form), status = $(".form-status", form), box = $(".form-email", form);
       if (status) status.classList.remove("is-visible");
       if (box) box.classList.remove("is-visible");
+      var fn = form.getAttribute("data-save"), DB = window.VFDB;
+      if (fn && DB && DB.ready) {
+        var btn = $("button[type=submit]", form), args = {};
+        if (btn.disabled) return;
+        data.forEach(function (v, k) { if (k !== "form-name" && k !== "bot-field") args["p_" + k] = v; });
+        btn.disabled = true;
+        (data.get("bot-field") ? Promise.resolve() : DB.rpc(fn, args)).then(function () {   /* only robots fill bot-field */
+          form.reset();
+          form.dispatchEvent(new CustomEvent("vf:submitted"));
+          if (status) { status.classList.add("is-visible"); status.focus(); }
+        }).catch(function () { sendByEmail(form, data); }).then(function () { btn.disabled = false; });
+        return;
+      }
       if (FORMS_MODE !== "netlify") { sendByEmail(form, data); return; }
       fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() })
         .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); })

@@ -10,11 +10,14 @@
 --                       removed, bookings, payments, articles, new clients
 --    public.posts       blog articles written on the admin page
 --    storage "blog"     photos for those articles
+--    private.proposals  what organisations send with "Request a proposal"
 --    admin_...()        the only way the admin page reads bookings and experts
 --
 --  Confidential details never leave the database through these functions. No
 --  function here returns a client's name, phone, email, age, gender, occupation,
 --  concern or note, or an expert's email. A client is only ever "Client 12".
+--  Proposal requests are the one exception: they come from organisations that
+--  want a reply, so admin_proposals() returns the contact person's details.
 -- =============================================================================
 
 create schema if not exists private;
@@ -828,6 +831,109 @@ grant execute on function
   public.admin_me(boolean), public.admin_overview(), public.admin_bookings(text, text, integer, integer),
   public.admin_booking(uuid), public.admin_experts(), public.admin_times(date, integer, text),
   public.admin_activity(text, text, timestamptz, bigint, integer), public.admin_mark_refunded(uuid)
+  to authenticated;                                              -- each one checks for an admin first
+
+
+-- --------------------------------------------------------------- proposals --
+
+-- What schools, colleges and organisations send with the "Request a proposal" forms. The website can only add a
+-- request, through send_proposal(); only an admin can read them, through admin_proposals().
+create table if not exists private.proposals (
+  id            bigint generated always as identity primary key,
+  at            timestamptz not null default now(),
+  org_type      text not null check (length(org_type) between 1 and 60),
+  organisation  text not null check (length(organisation) between 1 and 200),
+  name          text not null check (length(name) between 1 and 120),
+  designation   text not null check (length(designation) between 1 and 120),
+  email         text not null check (length(email) <= 200 and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'),
+  phone         text not null check (length(phone) between 6 and 40),
+  requirement   text not null check (length(requirement) between 1 and 500),
+  message       text not null default '' check (length(message) <= 4000),
+  contacted_at  timestamptz,
+  contacted_by  text
+);
+comment on table private.proposals is
+  'Requests from the website''s "Request a proposal" forms. contacted_at is set when an admin marks one as contacted.';
+create index if not exists proposals_at_idx on private.proposals (at desc, id desc);
+alter table private.proposals enable row level security;   -- no policies: nobody reads it directly
+revoke all on table private.proposals from public, anon, authenticated;
+
+-- Called by the form. If it fails for any reason, the website opens the visitor's email app instead, so a request
+-- is never lost. The limits keep a robot from filling the table.
+create or replace function public.send_proposal(
+  p_type text, p_organisation text, p_name text, p_designation text,
+  p_email text, p_phone text, p_requirement text, p_message text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_org   text := trim(coalesce(p_organisation, ''));
+  v_req   text := trim(coalesce(p_requirement, ''));
+begin
+  -- The same request again within ten minutes (a second click): it is already saved.
+  if exists (select 1 from private.proposals p where p.at > now() - interval '10 minutes'
+             and p.email = v_email and p.organisation = v_org and p.requirement = v_req) then
+    return;
+  end if;
+  if (select count(*) from private.proposals p where p.at > now() - interval '1 hour' and p.email = v_email) >= 5
+     or (select count(*) from private.proposals p where p.at > now() - interval '1 hour') >= 60 then
+    raise exception 'Too many requests were sent just now. Please email or call us instead.';
+  end if;
+  insert into private.proposals (org_type, organisation, name, designation, email, phone, requirement, message)
+  values (trim(coalesce(p_type, '')), v_org, trim(coalesce(p_name, '')), trim(coalesce(p_designation, '')),
+          v_email, trim(coalesce(p_phone, '')), v_req, trim(coalesce(p_message, '')));
+exception when check_violation then
+  raise exception 'Please check the details you entered and try again.';
+end $$;
+
+create or replace function public.admin_proposals(p_view text default 'new', p_limit integer default 50)
+returns jsonb
+language plpgsql stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_admin();
+  return jsonb_build_object(
+    'rows', (select coalesce(jsonb_agg(to_jsonb(x) order by x.at desc, x.id desc), '[]') from (
+               select p.* from private.proposals p
+               where case p_view when 'new' then p.contacted_at is null when 'contacted' then p.contacted_at is not null else true end
+               order by p.at desc, p.id desc
+               limit least(greatest(coalesce(p_limit, 50), 1), 500)) x),
+    'totals', (select jsonb_build_object(
+                 'new',       count(*) filter (where p.contacted_at is null),
+                 'contacted', count(*) filter (where p.contacted_at is not null),
+                 'all',       count(*)) from private.proposals p));
+end $$;
+
+-- Mark a request as contacted, or put it back with the new ones.
+create or replace function public.admin_proposal_contacted(p_id bigint, p_contacted boolean default true)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v private.proposals%rowtype;
+begin
+  perform private.require_admin();
+  update private.proposals p set
+    contacted_at = case when p_contacted then coalesce(p.contacted_at, now()) end,
+    contacted_by = case when p_contacted then coalesce(p.contacted_by, private.admin_name()) end
+  where p.id = p_id returning * into v;
+  if not found then raise exception 'We couldn''t find that request.'; end if;
+  return to_jsonb(v);
+end $$;
+
+revoke all on function
+  public.send_proposal(text, text, text, text, text, text, text, text),
+  public.admin_proposals(text, integer), public.admin_proposal_contacted(bigint, boolean)
+  from public, anon, authenticated;
+grant execute on function public.send_proposal(text, text, text, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.admin_proposals(text, integer), public.admin_proposal_contacted(bigint, boolean)
   to authenticated;                                              -- each one checks for an admin first
 
 
