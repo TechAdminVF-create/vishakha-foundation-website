@@ -46,7 +46,7 @@ SITE = {
     "timezone": ("Asia/Kolkata", "IST", "+05:30"),
 }
 
-NAV = [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog")]   # Pricing is in the footer only
+NAV = [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog")]
 
 # Drop-down under "Our Services" in the header (hover on desktop, tap the arrow on touch screens).
 SERVICES_MENU = {
@@ -73,7 +73,7 @@ FOOTER = {
                "text": "For our psychologists and counsellors. Sign in to the Vishakha Foundation expert portal.",
                "button": "Expert Log In", "href": "/expert-login"},
     # Same order as YourDOST's footer row: site pages first, then the policies and Contact Us.
-    "links": [("About", "/about"), ("Our Services", "/services"), ("Pricing", "/pricing"), ("Blog", "/blog"),
+    "links": [("About", "/about"), ("Our Services", "/services"), ("Blog", "/blog"),
               ("Terms of Service", "/terms"), ("Privacy Policy", "/privacy"), ("Cancellation & Refund Policy", "/cancellation-refund"),
               ("Responsible Disclosure Policy", "/responsible-disclosure"), ("Contact Us", "/contact")],
 }
@@ -87,27 +87,12 @@ POLICIES = [  # slug, title, icon, one-line summary (used in the "Other policies
     ("responsible-disclosure", "Responsible Disclosure Policy", "shield-alert", "How to report a security issue to us."),
 ]
 POLICY_UPDATED = "21 December 2026"
-POLICY_UPDATED_LATER = {"privacy": "31 December 2026"}   # policies changed after that date
+POLICY_UPDATED_LATER = {"privacy": "31 December 2026", "terms": "31 December 2026", "cancellation-refund": "31 December 2026"}   # policies changed after that date
 
-# ---------------------------------------------------------------- Prices (/pricing, expert cards, profiles, booking)
+# ---------------------------------------------------------------- Prices (expert cards, profiles, booking)
 # Session types: video call and voice call, each with the expert's own fee (see EXPERTS). Chat sessions were dropped in Dec 2026.
 SESSION_MINUTES = 45   # every session is 45 minutes (decided 21 Dec 2026; was 30–35). Keep in step with supabase/setup.sql.
 SESSION_LENGTH = f"{SESSION_MINUTES} minutes"
-PRICING = {
-    "hero": ("Pricing", "Simple, per-session fees. You see the price before you book."),
-    "how": [("video", "Video call", "The expert's session fee. Face to face over secure video."),
-            ("phone-call", "Voice call", "Each expert sets their own voice call fee. Just your voice, no camera needed."),
-            ("clock", "45 minutes", "Every session is one-to-one and lasts 45 minutes.")],
-    "table_title": "Fees by expert",
-    "table_lead": "Fees are per session, in Indian rupees (₹). Choose an expert to see their profile or book.",
-    "more_note": "Fees for our other team members will be added soon. For any of them, please <a href=\"/contact\">contact us</a>.",
-    "org_title": "For schools, colleges and organisations",
-    "org_text": "Programmes, workshops and counselling support for institutions are priced per proposal, based on the number of "
-                "people, sessions and the support you need.",
-    "policy_title": "Rescheduling and refunds",
-    "policy_text": "Need to change your time? Tell us at least 24 hours before your session. Our Cancellation &amp; Refund Policy "
-                   "explains rescheduling, cancellations, missed sessions and refunds.",
-}
 
 # ---------------------------------------------------------------- Expert Log In (placeholder until the portal is built)
 EXPERT_LOGIN = {
@@ -436,7 +421,7 @@ NAVEEN_ABOUT = [
 # Details for the eight experts in PROFILES.docx (Dec 2026); photos from the founders' WhatsApp messages.
 # fee: the expert's fee in rupees for one video session; voice_fee: their fee for one voice call. Each expert sets both
 # (Profiles.xlsx, 22 Dec 2026; Khyati, Naveen and Jaspreet, and most years of experience, from the team, 31 Dec 2026). fee None = not set yet ("Fee on request"
-# on the site, and not on the Pricing page). modes: the session types offered, default video and voice; an expert with
+# on the site). modes: the session types offered, default video and voice; an expert with
 # no voice_fee offers video only. supabase/fees.sql (written by the build) copies these into the database.
 EXPERTS = [
     dict(slug="khyati-nayak", fee=2800, voice_fee=2500, name="Khyati Nayak", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,

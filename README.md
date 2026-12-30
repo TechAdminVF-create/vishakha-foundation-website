@@ -73,8 +73,8 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 
 Sessions are one-to-one, 45 minutes, by **video call** or **voice call** (chat sessions were dropped in Dec 2026).
 Each expert sets their own fees: `fee=` (video call) and `voice_fee=` (voice call) on their entry in `EXPERTS`
-(`tools/content.py`), from Profiles.xlsx (22 Dec 2026). No `voice_fee` means video calls only (`modes`). Experts with `fee=None` show "On request" and aren't listed on `/pricing`. Fees appear on `/pricing`, the
-expert cards and profiles, and each step of `/book`. Rescheduling and refund rules are in
+(`tools/content.py`), from Profiles.xlsx (22 Dec 2026). No `voice_fee` means video calls only (`modes`). Experts with `fee=None` show "On request". Fees appear on the
+expert cards and profiles, and each step of `/book` (the separate Pricing page was removed on 31 Dec 2026). Rescheduling and refund rules are in
 `tools/legal/cancellation-refund.md` (`/cancellation-refund`), which the Terms link to.
 
 ## Forms
