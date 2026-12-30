@@ -1356,7 +1356,7 @@ def build_profiles():
       {panel("indian-rupee", "Session Fees", fee_panel) if fee_panel else ""}
       {panel("award", "About " + first, about)}
       {panel("heart-handshake", "Therapies &amp; Approaches", approaches) if approaches else ""}
-      {panel("graduation-cap", "Education &amp; Training", education)}
+      {panel("graduation-cap", "Education &amp; Training", education) if e.get("education", []) is not None else ""}
     </div>
     <aside class="panel similar"><h2>Similar Experts</h2><ul>{sim}</ul></aside>
   </div>
@@ -1398,7 +1398,7 @@ def build_admin():
         "experts": {e["slug"]: {
             "name": e["name"], "role": e["role"], "photo": asset(photo(e)) if photo(e) else None, "fee": bool(e.get("fee")),
             "languages": ", ".join(e.get("languages") or []), "years": e.get("years"), "about": bool(e.get("about")),
-            "expertise": len(e.get("expertise") or []), "education": len(e.get("education") or [])} for e in EXPERTS},
+            "expertise": len(e.get("expertise") or []), "education": None if e.get("education", []) is None else len(e.get("education") or [])} for e in EXPERTS},
     }
     sprite = SPRITE.replace('style="display:none"', 'id="sprite" hidden').replace("</svg>", (tools / "admin" / "icons.svg").read_text().strip() + "</svg>")
     (dest / "index.html").write_text(f"""<!DOCTYPE html>

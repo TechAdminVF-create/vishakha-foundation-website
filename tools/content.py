@@ -431,6 +431,7 @@ NAVEEN_ABOUT = [
 ]
 
 # Experts on /team, in this order. Each card shows experience, languages and earliest availability (None = "To be added").
+# education=None: no Education & Training section on the profile (the founders' choice, 31 Dec 2026).
 # expertise: shown as "Areas of expertise" on the profile and used for the Expertise filter (see EXPERTISE_AREAS).
 # Details for the eight experts in PROFILES.docx (Dec 2026); photos from the founders' WhatsApp messages.
 # fee: the expert's fee in rupees for one video session; voice_fee: their fee for one voice call. Each expert sets both
@@ -443,7 +444,7 @@ EXPERTS = [
          expertise=["Psychological counselling", "Student support", "Career guidance", "Psychometric assessment",
                     "Emotional well-being", "Resilience and self-awareness",
                     "Bullying", "OCD", "Eating disorder"],
-         education=[],
+         education=None,
          about=KHYATI_ABOUT, story_role="Co-Founder | Psychologist & Counselling Professional",
          blurb="Khyati is an experienced psychologist with over 9 years of expertise in adolescent mental health, psychological "
                "counselling, student development, and career guidance. She has conducted 2,500+ individual counselling sessions and "
@@ -454,12 +455,10 @@ EXPERTS = [
          chips=["9+ years of experience", "2,500+ counselling sessions"]),
     dict(slug="naveen-mandhotra", fee=3000, voice_fee=2800, name="Naveen Mandhotra", role="Co-Founder & Consultant Psychologist", photo=True, founder=True,
          years="12+ years", languages=["English", "Hindi", "Punjabi"], next_available=None, sessions="3,000+ counselling sessions",
-         expertise=["Individual counselling", "Anxiety and depression", "Emotional regulation", "Relationship concerns",
-                    "Academic and behavioural issues", "Personality assessment", "De-addiction", "Motivation, resilience and personal growth",
-                    "Workplace well-being", "Bullying", "OCD", "Eating disorder", "Schizophrenia"],
-         education=["Professional training in Cognitive Behaviour Therapy (CBT), Beck Institute, Philadelphia, USA",
-                    "Internationally Certified Practitioner in De-addiction (Colombo Plan)",
-                    "Member, American Psychological Association (APA)"],
+         expertise=["Individual Counselling", "Cognitive Behaviour Therapy (CBT)", "Anxiety & Depression", "Stress Management",
+                    "De-addiction & Substance Abuse", "Relationship Counselling", "Anger Management", "Emotional Regulation",
+                    "Workplace Mental Health", "Personal Development", "Bullying", "Schizophrenia", "OCD", "Eating Disorder"],
+         education=None,
          about=NAVEEN_ABOUT, story_role="Co-Founder & Consultant Psychologist",
          blurb="Naveen is a member of the American Psychological Association, trained in Cognitive Behaviour Therapy at the "
                "Beck Institute (USA), and internationally certified in de-addiction under the Colombo Plan. He has conducted "

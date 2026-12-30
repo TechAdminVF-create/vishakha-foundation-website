@@ -701,7 +701,7 @@
           ${feed.length ? h`<ul class="feed">${feed.map((a) => feedItem(a, false, true, true))}</ul>` : h`<div class="empty">No changes yet.</div>`}</section></div>
         <div class="stack">${sessions("Upcoming sessions", next, "upcoming", "Nothing booked at the moment.")}${past.totals.past ? sessions("Past sessions", past, "past") : ""}
         <section class="panel"><div class="panel-head"><h2>On their website profile</h2></div><dl class="facts">
-          ${fact("Fees", e.fee && `${rupees.format(e.fee)} video${e.voice_fee ? `, ${rupees.format(e.voice_fee)} voice call` : ", no voice calls"}`)}${fact("Photo", p.photo && "Added")}${fact("Languages", p.languages)}${fact("Experience", p.years)}${fact("About them", p.about && "Added")}${fact("Areas they help with", p.expertise && `${p.expertise} listed`)}${fact("Education", p.education && `${p.education} listed`)}
+          ${fact("Fees", e.fee && `${rupees.format(e.fee)} video${e.voice_fee ? `, ${rupees.format(e.voice_fee)} voice call` : ", no voice calls"}`)}${fact("Photo", p.photo && "Added")}${fact("Languages", p.languages)}${fact("Experience", p.years)}${fact("About them", p.about && "Added")}${fact("Areas they help with", p.expertise && `${p.expertise} listed`)}${p.education === null ? "" : fact("Education", p.education && `${p.education} listed`)}
         </dl></section></div></div>`;
   }
 
