@@ -60,7 +60,7 @@ SERVICES_MENU = {
 FOOTER = {
     "about_title": "About Vishakha Foundation",
     # {sessions}, {assessments}, {webinars} are filled from STATS so the numbers stay in step with the counters.
-    "about": "Vishakha Foundation brings qualified psychologists and counsellors to individuals, schools, colleges and organisations. "
+    "about": "Vishakha Foundation brings mental health experts to individuals, schools, colleges and organisations. "
              "We offer one-to-one counselling by video and voice call, psychometric assessments, career guidance, and well-being "
              "workshops for students, parents, teachers and teams. We have conducted more than {sessions} counselling sessions, "
              "{assessments} psychometric assessments and {webinars} webinars and seminars, and we partner with schools including "
