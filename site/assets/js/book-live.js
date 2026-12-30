@@ -120,7 +120,7 @@
     loadExperts().catch(function () { /* fees fall back to the website's */ }).then(function () {
       ranked = rank(); expanded = false;
       var title = $("[data-results-title]"), note = $("[data-results-note]");
-      title.textContent = ranked.length ? "Experts who can help with " + AREAS[main].toLowerCase() : "No matching experts yet";
+      title.textContent = ranked.length ? "Experts who can help with " + AREAS[main].replace(/[A-Z][a-z]+/g, function (w) { return w.toLowerCase(); }) : "No matching experts yet";
       var anySpeaks = ranked.some(function (r) { return r.speaks; });
       note.hidden = !(lang && ranked.length && !anySpeaks);
       note.textContent = "None of these experts have listed " + lang + " yet, so here are the closest matches.";
@@ -131,11 +131,6 @@
     });
   });
   more.addEventListener("click", function () { expanded = true; render(); });
-  $("[data-auto]").addEventListener("click", function () {
-    state.expert = null; state.cameFrom = "match";
-    state.candidates = ranked.length ? ranked.map(function (r) { return r.e; }) : null;
-    openMode();
-  });
 
   /* Step: mode + real open times */
   var slots = [];   /* open slots of the experts in pool(), from the database */
