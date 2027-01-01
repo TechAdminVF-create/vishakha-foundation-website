@@ -33,15 +33,11 @@ In the event that a client has booked and confirmed a session, but the assigned 
 
 Vishakha Foundation is committed to ensuring transparency, client satisfaction, and uninterrupted access to professional mental health services.
 
-## 6. Technical problems
+## 6. Technical issues
 
-If a session cannot take place, or is cut short, because of a technical problem on either side that we accept as genuine, we will reschedule it at no extra cost. If a new time doesn't suit you, we will refund the fee for that session.
+If a session cannot be conducted or is interrupted due to technical issues on our end, it will be rescheduled at a mutually convenient time.
 
-## 7. After a session
-
-Fees are generally not refundable once a session has taken place. If you are unhappy with a session, please write to us at {{email}} within **7 days** of the session. We review every request case by case and may offer a refund, a replacement session or another remedy.
-
-## 8. How refunds are paid
+## 7. How refunds are paid
 
 - Refunds are paid to the **original payment method**: the same UPI account, card or bank account you paid from. We do not pay refunds in cash.
 - We process an approved refund within **7 working days** of approving it. Your bank or card provider may then take a few more working days to show it in your account.
@@ -49,7 +45,7 @@ Fees are generally not refundable once a session has taken place. If you are unh
 
 Nothing in this policy limits any right you have under the Consumer Protection Act, 2019 or any other law.
 
-## 9. Contact and complaints
+## 8. Contact and complaints
 
 For rescheduling, cancellations or refunds, write to {{email}} or call {{phone1}}.
 
