@@ -49,7 +49,7 @@ We keep a young person's sessions confidential in the same way as an adult's. We
 
 When a school, college, company or other organisation engages us for its students, staff or members, our arrangement with that organisation is set out in a separate agreement or memorandum of understanding. If you take part in such a programme, these Terms and our Privacy Policy also apply to you.
 
-We do not share what you tell us in a one-to-one session with your organisation. We may give the organisation reports that combine information about many people so that no one can be identified, such as the number of sessions held or common themes. We share anything more only with your consent, or in the situations described in section 7.
+We do not disclose the identity of any individual or share what you tell us during a one-to-one session with your organisation. We may provide the organisation with reports containing aggregated and anonymised information about multiple individuals, ensuring that no individual can be identified, such as the number of sessions conducted or common themes emerging from the sessions. Any further information will only be shared with your consent or in the circumstances described in section 7.
 
 If the organisation's arrangement with us ends, or you leave the organisation, your access to that programme may end. You can still book sessions with us directly.
 
@@ -78,7 +78,7 @@ Our [Cancellation & Refund Policy](/cancellation-refund) sets out these rules in
 - **Rescheduling or cancelling:** please let us know at least 24 hours before the session starts. We will offer you another time, with the same expert wherever possible, or a full refund if you cancel.
 - **Late notice:** if you cancel or ask to reschedule with less than 24 hours' notice, we may treat the session as used. We consider genuine emergencies case by case.
 - **Missed sessions:** if you miss a session without telling us, the session counts as used and the fee is not refunded.
-- **Technical problems:** if a session cannot go ahead, or is cut short, because of a technical problem on either side that we accept as genuine, we will reschedule it at no extra cost.
+- **Technical problems:** if a session cannot be conducted or is interrupted due to technical issues on our end, it will be rescheduled at a mutually convenient time.
 - **If your expert is unavailable:** you can choose one of the three options in section 11.
 
 ## 10. Fees and payment
