@@ -23,6 +23,10 @@
       "destination": "/api/blog?slug=:slug"
     },
     {
+      "source": "/sb/storage/v1/object/public/blog/site/:file",
+      "destination": "/assets/images/blog/:file"
+    },
+    {
       "source": "/sb/:path*",
       "destination": "https://fhnlpqvegzbwobptpwnh.supabase.co/:path*"
     }

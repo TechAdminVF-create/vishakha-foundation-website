@@ -25,7 +25,7 @@
   function cat(p) { return data.cats[p.category] || data.cats.tips; }
   function author(p) { return data.authors[p.author] || data.authors.team; }
   function face(a) {
-    return '<span class="by-avatar' + (a.logo ? " logo" : "") + '">' + (a.photo ? '<img src="' + esc(a.photo) + '" alt="">' : ic("user")) + "</span>";
+    return '<span class="by-avatar' + (a.logo ? " logo" : "") + '">' + (a.photo ? '<img src="' + esc(a.photo) + '" alt="' + (a.logo ? "" : esc(a.name)) + '">' : ic("user")) + "</span>";
   }
   function photo(p) { return p.cover && Clean.safePhoto(p.cover, data.preview); }
 
@@ -55,25 +55,31 @@
     };
   }
 
+  /* The article's photo is the background of the top of its page. An expert's own portrait stands beside the title;
+     the team's articles keep the small logo under it. */
   function article(p, more) {
-    var c = cat(p), a = author(p), src = photo(p);
+    var c = cat(p), a = author(p), src = photo(p), who = a.photo && !a.logo;
     return {
       title: p.title + " — " + data.name, text: p.summary, image: src || "", type: "article", post: p, status: 200,
       body: '\n<section class="article-hero teal-surface' + (src ? " with-photo" : "") + '">'
-        + '\n  <span class="glow"></span><span class="glow g2"></span>'
-        + '\n  <div class="container article-head">'
-        + '\n    <p class="crumbs"><a href="/blog">' + ic("arrow-left") + 'Blog</a><span class="post-cat on-dark">' + esc(c.label) + "</span></p>"
-        + "\n    <h1>" + esc(p.title) + "</h1>"
-        + '\n    <p class="article-sum">' + esc(p.summary) + "</p>"
-        + '\n    <div class="byline">' + face(a) + "<span><strong>" + esc(a.name) + "</strong><small>" + day(p.published_at) + " · " + minutes(p) + "</small></span></div>"
+        + (src ? '\n  <img class="article-bg" src="' + esc(src) + '" alt="' + esc(p.cover_alt || "") + '" fetchpriority="high">'
+          : '\n  <span class="glow"></span><span class="glow g2"></span>')
+        + '\n  <div class="container article-head' + (who ? " with-face" : "") + '">'
+        + '\n    <div class="article-words">'
+        + '\n      <p class="crumbs"><a href="/blog">' + ic("arrow-left") + 'Blog</a><span class="post-cat on-dark">' + esc(c.label) + "</span></p>"
+        + "\n      <h1>" + esc(p.title) + "</h1>"
+        + '\n      <p class="article-sum">' + esc(p.summary) + "</p>"
+        + "\n    </div>"
+        + '\n    <div class="byline">' + face(a) + "<span><strong>" + esc(a.name) + "</strong>" + (who ? "<small>" + esc(a.role) + "</small>" : "")
+        + "<small>" + day(p.published_at) + " · " + minutes(p) + "</small></span></div>"
         + "\n  </div>\n</section>"
-        + '\n<section class="section' + (src ? " after-photo" : "") + '">'
-        + (src ? '\n  <div class="container"><figure class="article-photo"><img src="' + esc(src) + '" alt="' + esc(p.cover_alt || "") + '"></figure></div>' : "")
+        + '\n<section class="section">'
         + '\n  <div class="container article-wrap">'
         + '\n    <article class="prose">' + Clean.clean(p.body, { blobs: data.preview }) + "</article>"
         + '\n    <aside class="article-cta"><div><h2>Want to talk to someone?</h2><p>Book a confidential session with one of our psychologists, by video or voice call.</p></div>'
         + '\n      <a class="btn btn-teal" href="/book">Book a session ' + ic("arrow-right") + "</a></aside>"
-        + '\n    <div class="author-box">' + face(a) + '<div><p class="eyebrow">Written by</p><h2>' + esc(a.name) + "</h2><p>" + esc(a.role) + "</p></div></div>"
+        + '\n    <div class="author-box' + (who ? " with-face" : "") + '">' + face(a) + '<div><p class="eyebrow">Written by</p><h2>' + esc(a.name) + "</h2><p>" + esc(a.role) + "</p>"
+        + (a.url ? '<p class="author-link"><a href="' + esc(a.url) + '">View profile ' + ic("arrow-right") + "</a></p>" : "") + "</div></div>"
         + "\n  </div>\n</section>"
         + (more && more.length ? '\n<section class="section section-soft">\n  <div class="container">' + data.moreHead + '\n    <ul class="post-grid">' + more.map(card).join("") + "</ul>\n  </div>\n</section>" : "")
     };
@@ -108,7 +114,7 @@
       tags.push('<script type="application/ld+json">' + JSON.stringify({
         "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.summary, image: [img], mainEntityOfPage: data.site + path,
         datePublished: p.published_at || undefined, dateModified: p.updated_at || p.published_at || undefined,
-        author: { "@type": author(p).logo ? "Organization" : "Person", name: author(p).name },
+        author: { "@type": author(p).logo ? "Organization" : "Person", name: author(p).name, url: author(p).url ? data.site + author(p).url : undefined },
         publisher: { "@type": "Organization", name: data.name, logo: { "@type": "ImageObject", url: data.site + "/assets/images/brand/icon-192.png" } }
       }).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ") + "</script>");
     }

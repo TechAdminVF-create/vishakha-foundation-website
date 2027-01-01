@@ -68,6 +68,8 @@ If the deployed site shows a 404, open **Project → Settings → Build and Depl
 - **Messages** lists what people send with the Contact and "Request a proposal" forms, with their contact details, until someone marks a message as contacted.
 - Clients' names, contact details, concerns and notes never reach the page: the database functions in `supabase/admin.sql` don't return them.
 - Articles are stored in `public.posts`, their photos in the `blog` storage bucket. Everything typed or pasted passes through `tools/shared/clean-html.js`, both when it is saved and again when it is shown.
+- An article's photo goes behind its title, on its card and in link previews. When an expert wrote the article, their portrait (the one on their profile) stands beside the title.
+- A picture that comes with the website, rather than from the admin page, is in `site/assets/images/blog/`. As an article's photo (`cover`) its address is `/sb/storage/v1/object/public/blog/site/<file>`, which `vercel.json` sends to that folder. Browsers keep it for a year, so give a changed picture a new file name.
 
 ## Prices
 

@@ -145,7 +145,7 @@
   function cover() {
     const c = $(".cover", S.el), src = S.coverUrl || S.cover;
     c.classList.toggle("full", !!src);
-    show(c, src ? h`<img src="${src}" alt="Photo at the top of the article">` : h`${ic("image")}<span>Choose a photo</span><span class="hint">Optional. Wide photos work best.</span>`);
+    show(c, src ? h`<img src="${src}" alt="Photo at the top of the article">` : h`${ic("image")}<span>Choose a photo</span><span class="hint">Optional. It goes behind the title. Wide photos work best.</span>`);
     show($("[data-cover-btns]", S.el), src ? h`<button class="text-btn" type="button" data-do="cover">Change</button><button class="text-btn" type="button" data-cover-off>Remove</button>` : "");
     const off = $("[data-cover-off]", S.el); if (off) off.onclick = () => { S.cover = null; S.coverUrl = null; S.form.cover_alt.value = ""; cover(); touched(); };
     $("[data-alt-field]", S.el).hidden = !src;

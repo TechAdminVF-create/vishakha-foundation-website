@@ -1079,7 +1079,7 @@ def blog_data():
         "order": [k for k, _, _ in BLOG["categories"]],
         "cats": {k: {"label": label, "icon": icon, "empty": BLOG["empty"].get(k, "No articles in this category yet.")} for k, label, icon in BLOG["categories"]},
         "authors": {"team": person(*BLOG["team_author"], "/assets/images/brand/logo-wings-160.png", logo=True),
-                    **{e["slug"]: person(e["name"], e["role"], photo(e)) for e in EXPERTS}},
+                    **{e["slug"]: person(e["name"], e["role"], photo(e), url=f"/team/{e['slug']}") for e in EXPERTS}},
     }
 
 
