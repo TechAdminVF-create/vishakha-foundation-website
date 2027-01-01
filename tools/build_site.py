@@ -430,16 +430,16 @@ def build_home():
 
 
 def about_media():
-    """The top of the About page: a stack of photos that changes by itself every second. Pictures and titles are in
+    """The top of the About page: a stack of photos that changes by itself every second. The pictures are in
     ABOUT_MEDIA; site/assets/js/about.js moves them. Without JavaScript the first photo is shown."""
     cards = ""
-    for n, (name, kind, title, alt) in enumerate(ABOUT_MEDIA):
+    for n, (name, kind, alt) in enumerate(ABOUT_MEDIA):
         src = "src" if n < 3 else "data-src"   # the script loads the others once the page is ready
         pos = f' data-pos="{n}"' if n < 4 else ""
         first = ' fetchpriority="high"' if n == 0 else ' loading="lazy"' if n < 3 else ""
         chip = f'<span class="deck-chip">{ic("newspaper")}In the news</span>' if kind == "news" else ""
         cards += f"""
-        <li class="deck-card is-{kind}"{pos} data-title="{esc(title)}"><img {src}="/assets/images/about/gallery/{name}.webp" alt="{esc(alt)}"{first}>{chip}</li>"""
+        <li class="deck-card is-{kind}"{pos}><img {src}="/assets/images/about/gallery/{name}.webp" alt="{esc(alt)}"{first}>{chip}</li>"""
     icons = (pathlib.Path(__file__).parent / "about_icons.svg").read_text().strip()
     return f"""<div class="about-hero-media" data-deck>
       {icons}
@@ -447,7 +447,6 @@ def about_media():
         <ul class="deck-cards">{cards}
         </ul>
       </div>
-      <p class="deck-title">{esc(ABOUT_MEDIA[0][2])}</p>
     </div>"""
 
 

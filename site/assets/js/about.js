@@ -1,11 +1,11 @@
 /* About page: the stack of photos beside the headline changes by itself every second.
-   The pictures and titles come from ABOUT_MEDIA in tools/content.py. Without this script the first photo is shown. */
+   The pictures come from ABOUT_MEDIA in tools/content.py. Without this script the first photo is shown. */
 (function () {
   "use strict";
   var media = document.querySelector("[data-deck]");
   if (!media) return;
   var cards = Array.prototype.slice.call(media.querySelectorAll(".deck-card")), count = cards.length;
-  var title = media.querySelector(".deck-title"), front = 0, inView = true, away = null, side = 1;   // side: 1 = right, -1 = left
+  var front = 0, inView = true, away = null, side = 1;   // side: 1 = right, -1 = left
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function picture(n) { return cards[n % count].querySelector("img"); }
@@ -15,7 +15,6 @@
       if (place < 4) card.setAttribute("data-pos", place); else card.removeAttribute("data-pos");
       card.setAttribute("aria-hidden", place ? "true" : "false");
     });
-    title.textContent = cards[front].getAttribute("data-title");
   }
   /* The front photo slides off, one to the right and one to the left in turn, and the next one moves up. It waits for a photo that is still loading. */
   function next() {

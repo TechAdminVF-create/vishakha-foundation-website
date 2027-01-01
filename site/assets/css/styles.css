@@ -553,7 +553,6 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 .deck-chip { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 11px; border-radius: 999px;
   background: var(--teal); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 16px rgba(0, 0, 0, .2); }
 .deck-chip .icon { font-size: 14px; }
-.deck-title { margin: 28px 8px 0 0; font-size: clamp(14px, 4.2vw, 16px); font-weight: 700; line-height: 1.35; text-align: center; color: #fff; }
 .story { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 56px; align-items: start; max-width: 1060px; margin: 0 auto; }
 .story-head h2 { font-size: clamp(30px, 3.4vw, 44px); }
 .story-head .bar { margin: 18px 0 0; }
