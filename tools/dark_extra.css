@@ -28,3 +28,7 @@ html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
 html[data-theme="dark"] .theme-toggle .i-sun { display: block; color: var(--lime); }
 html[data-theme="dark"] .site-header.is-scrolled .theme-toggle, html[data-theme="dark"] .site-header.menu-open .theme-toggle {
   background: rgba(152, 215, 98, .1); border-color: rgba(152, 215, 98, .45); }
+
+/* About: the newspaper cuttings in the photo stack stay on light paper. */
+html[data-theme="dark"] .deck-card { background: #e6efec; }
+html[data-theme="dark"] .deck-card a:focus-visible { outline-color: #fff; }

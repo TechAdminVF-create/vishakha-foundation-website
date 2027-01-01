@@ -339,6 +339,47 @@ ABOUT = {  # About page, from slides 20-23 of the website deck
                 "purpose and a fulfilling life."],
 }
 
+# The stack of photos at the top of the About page and the gallery it opens, in the order they are shown.
+# Each entry: (file, "work" or "news", short title, one sentence, description for people who can't see it).
+# Every file has three sizes in site/assets/images/about/gallery/: <file>.webp (whole picture), <file>-card.webp (the part
+# shown in the stack, 10:7 for photos) and <file>-thumb.webp (168x118). Keep every photo to one place on the site.
+ABOUT_MEDIA = [
+    ("training-session", "work", "Teacher training", "A training session with teachers in their school hall.",
+     "A trainer speaking to rows of teachers seated in a school hall"),
+    ("parents-programme", "work", "Student Success & Parenting", "Students and parents at our Student Success & Parenting Excellence Programme.",
+     "A speaker with a microphone facing students, parents and officers seated in a hall"),
+    ("leaflets", "work", "Mental health in the classroom", "Students with our leaflets on mental strength and better learning.",
+     "Students in a classroom holding up Vishakha Foundation leaflets, with the trainer standing at the back"),
+    ("news-jagran", "news", "Jagran, Rewa", "Teacher-training workshop on emotional resilience and mental well-being at Bal Bharati School.",
+     "Hindi newspaper report with photos of a Vishakha Foundation workshop for teachers at Bal Bharati School"),
+    ("theatre", "work", "Theatre in education", "Children join in during a live performance.",
+     "A performer in a colourful costume on stage, with children sitting all around and raising their arms"),
+    ("central-academy", "work", "Central Academy, Rewa", "With the team at Central Academy, Rewa (M.P.).",
+     "Group photo of staff and guests under a Central Academy, Rewa banner"),
+    ("welcome", "work", "A warm welcome", "Honoured with a traditional scarf at one of our programmes.",
+     "A woman placing a traditional silk scarf around the shoulders of a smiling guest"),
+    ("news-dainik-savera", "news", "Dainik Savera Times",
+     "Report of 3 June 2026 on our session about teachers’ mental health at Sri Guru Granth Sahib World University.",
+     "Hindi newspaper report about the Faculty Induction Programme 2026 at Sri Guru Granth Sahib World University"),
+    ("faculty-induction", "work", "Faculty Induction Programme 2026", "At Sri Guru Granth Sahib World University, Fatehgarh Sahib.",
+     "A speaker at the lectern in front of a Faculty Induction Programme 2026 banner"),
+    ("bal-bharati", "work", "Bal Bharati School", "Teachers trying out an activity during a training session.",
+     "Teachers seated at tables raising their arms during an activity"),
+    ("news-swadesh", "news", "Swadesh, Rewa", "Career guidance session for Classes 9 to 12 at Bal Bharati School, 24 November 2025.",
+     "Hindi newspaper report with a photo of a speaker addressing students seated on the ground"),
+    ("classroom-observation", "work", "Classroom observation", "Sitting in on a lesson as part of a quality assessment.",
+     "An observer with a laptop at the back of a classroom while a teacher takes the lesson"),
+    ("heartfulness", "work", "On stage with Heartfulness", "Felicitated at a Heartfulness event.",
+     "Three people on a stage, one holding a book and wearing a scarf, in front of a Heartfulness screen"),
+    ("news-panchkula", "news", "Career workshop, Panchkula",
+     "About 1,000 Class 10 students at a district career workshop, with a session on mental health and emotional balance.",
+     "Hindi newspaper report with six photos of a career guidance workshop in a full auditorium"),
+    ("staff-session", "work", "Staff training", "A hall full of staff joining in during a training session.",
+     "A trainer walking between rows of staff who are pressing their palms together"),
+    ("news-fatehgarh-sahib", "news", "Workshop, Fatehgarh Sahib", "A three-day mental health workshop for NSS volunteers at the university in Fatehgarh Sahib.",
+     "Part of a Hindi newspaper report with a photo of the speaker at a three-day workshop"),
+]
+
 # ---------------------------------------------------------------- Services
 # ---------------------------------------------------------------- Our Services (/services)
 # The hub behind "Our Services" in the header: Individuals, then Organisations (Schools / Colleges / Corporates, which
