@@ -5,7 +5,7 @@
   var media = document.querySelector("[data-deck]");
   if (!media) return;
   var cards = Array.prototype.slice.call(media.querySelectorAll(".deck-card")), count = cards.length;
-  var title = media.querySelector(".deck-title"), front = 0, inView = true, away = null;
+  var title = media.querySelector(".deck-title"), front = 0, inView = true, away = null, side = 1;   // side: 1 = right, -1 = left
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function picture(n) { return cards[n % count].querySelector("img"); }
@@ -17,12 +17,13 @@
     });
     title.textContent = cards[front].getAttribute("data-title");
   }
-  /* The front photo slides off to the right and the next one moves up. It waits for a photo that is still loading. */
+  /* The front photo slides off, one to the right and one to the left in turn, and the next one moves up. It waits for a photo that is still loading. */
   function next() {
     var img = picture(front + 1);
     if (calm && calm.matches || document.hidden || !inView || !document.body.classList.contains("is-loaded") || !img.complete || !img.naturalWidth) return;
     if (away) away.classList.remove("is-still");
     var card = away = cards[front];
+    card.style.setProperty("--side", side); side = -side;
     card.classList.add("is-away");
     front = (front + 1) % count;
     arrange();
