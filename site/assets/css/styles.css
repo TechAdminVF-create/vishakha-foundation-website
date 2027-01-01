@@ -519,14 +519,41 @@ html:not(.authed) .when-authed, html.authed .when-guest { display: none !importa
 /* ---------- About ---------- */
 /* About: hero with serif headline, the story, what we believe */
 .about-hero .eyebrow { color: var(--eyebrow-on-dark); margin-bottom: 14px; }
-.about-hero .org-hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 48px; }
+.about-hero .org-hero-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 60px; }
 .org-hero.about-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 3.9vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 .about-hero h1 em { font-style: italic; color: #bdec94; }
 .org-hero.about-hero .org-intro { max-width: 540px; margin-top: 22px; font-size: 17.5px; }
-.about-hero-media { position: relative; padding-bottom: 34px; }
-.about-badge { position: absolute; left: -26px; bottom: 0; max-width: 220px; padding: 14px 20px; border-radius: 18px; background: #fff; color: var(--text);
-  font-size: 13.5px; line-height: 1.4; box-shadow: 0 18px 40px rgba(0, 0, 0, .22); }
-.about-badge b { display: block; margin-bottom: 2px; font-size: 26px; line-height: 1.1; color: var(--teal); }
+/* The stack of photos beside the headline. data-pos is a card's place in the stack (0 = in front); about.js deals the
+   cards: the front one slides off to the right or left in turn (.is-away) and the next ones move up. */
+.deck { position: relative; margin-right: 8px; }
+@media (min-width: 901px) {   /* beside the text: a photo going left fades out in the gap, before it reaches the words */
+  .deck { padding: 70px 320px 70px 52px; margin: -70px -312px -70px -52px; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 28px); mask-image: linear-gradient(to right, transparent, #000 28px); }
+}
+.deck-cards { position: relative; aspect-ratio: 10 / 7; }
+.deck-card { position: absolute; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; transform: scale(.94); border: 6px solid rgba(255, 255, 255, .92); border-radius: 28px;
+  background: #e6efec; box-shadow: 0 18px 40px rgba(0, 0, 0, .24); transition: transform .5s cubic-bezier(.22, .8, .24, 1), opacity .3s ease, border-color .35s ease; }
+.deck-card::after { content: ""; position: absolute; inset: 0; background: var(--teal-900); opacity: .5; pointer-events: none; transition: opacity .4s ease; }
+.deck-card[data-pos] { visibility: visible; opacity: 1; }
+.deck-card[data-pos="0"] { z-index: 5; transform: none; border-color: var(--lime); }
+.deck-card[data-pos="0"]::after, .deck-card.is-away::after { opacity: 0; }
+.deck-card[data-pos="1"] { z-index: 4; transform: translate(11px, 2px) rotate(4.2deg); }
+.deck-card[data-pos="1"]::after { opacity: .16; }
+.deck-card[data-pos="2"] { z-index: 3; transform: translate(-8px, 5px) rotate(-3.6deg); }
+.deck-card[data-pos="2"]::after { opacity: .32; }
+.deck-card[data-pos="3"] { z-index: 2; }
+.deck-card.is-away { z-index: 6; visibility: visible; opacity: 0; border-color: var(--lime); transform: translate(calc(var(--side, 1) * 105%), -4%) rotate(calc(var(--side, 1) * 12deg));
+  transition: transform .55s cubic-bezier(.45, .05, .4, 1), opacity .24s ease .24s; }
+.deck-card.is-still { transition: none; }
+.js body:not(.is-loaded) .deck-card[data-pos] { transform: none; }
+.deck-card img { width: 100%; height: 100%; object-fit: cover; }
+.deck-card.is-news { padding: 50px 14px 14px; }
+.deck-card.is-news[data-pos], .deck-card.is-news.is-away { display: flex; align-items: flex-start; justify-content: center; }
+.deck-card.is-news img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.deck-chip { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 11px; border-radius: 999px;
+  background: var(--teal); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 16px rgba(0, 0, 0, .2); }
+.deck-chip .icon { font-size: 14px; }
+.deck-title { margin: 28px 8px 0 0; font-size: clamp(14px, 4.2vw, 16px); font-weight: 700; line-height: 1.35; text-align: center; color: #fff; }
 .story { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 56px; align-items: start; max-width: 1060px; margin: 0 auto; }
 .story-head h2 { font-size: clamp(30px, 3.4vw, 44px); }
 .story-head .bar { margin: 18px 0 0; }
@@ -1353,9 +1380,8 @@ a.choice { color: inherit; }
   .org-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .org-photos { max-width: 560px; }
   .about-hero .org-hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .about-hero-media { max-width: 560px; }
+  .about-hero-media { max-width: 600px; }
   .story { gap: 24px; }
-  .about-badge { left: 14px; }
   .svc-grid, .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proposal-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .article-hero { border-bottom-right-radius: 110px; }
@@ -1391,6 +1417,8 @@ a.choice { color: inherit; }
   .profile-card .facts { grid-template-columns: 1fr; text-align: left; }
   .profile-actions { justify-content: center; }
   .why-pills { grid-template-columns: 1fr; }
+  .deck { margin-right: 4px; }
+  .deck-card { border-width: 5px; border-radius: 24px; }
   .hero-content { padding-bottom: 110px; }
   .hero-lede { margin-top: 22px; }
   .modal-body { padding: 28px 22px; }

@@ -429,13 +429,34 @@ def build_home():
     page("index.html", SITE['name'], body, active="/", extra_head=fonts + focus)
 
 
+def about_media():
+    """The top of the About page: a stack of photos that changes by itself every second. Pictures and titles are in
+    ABOUT_MEDIA; site/assets/js/about.js moves them. Without JavaScript the first photo is shown."""
+    cards = ""
+    for n, (name, kind, title, alt) in enumerate(ABOUT_MEDIA):
+        src = "src" if n < 3 else "data-src"   # the script loads the others once the page is ready
+        pos = f' data-pos="{n}"' if n < 4 else ""
+        first = ' fetchpriority="high"' if n == 0 else ' loading="lazy"' if n < 3 else ""
+        chip = f'<span class="deck-chip">{ic("newspaper")}In the news</span>' if kind == "news" else ""
+        cards += f"""
+        <li class="deck-card is-{kind}"{pos} data-title="{esc(title)}"><img {src}="/assets/images/about/gallery/{name}.webp" alt="{esc(alt)}"{first}>{chip}</li>"""
+    icons = (pathlib.Path(__file__).parent / "about_icons.svg").read_text().strip()
+    return f"""<div class="about-hero-media" data-deck>
+      {icons}
+      <div class="deck">
+        <ul class="deck-cards">{cards}
+        </ul>
+      </div>
+      <p class="deck-title">{esc(ABOUT_MEDIA[0][2])}</p>
+    </div>"""
+
+
 def build_about():
     t1, t2 = ABOUT["title"]
     paras = lambda ps: "".join(f"<p>{x}</p>" for x in ps)  # noqa: E731
     beliefs = "".join(f"""
       <li class="belief-card{' wide' if n == 2 else ''}"><span class="icon-tile">{ic(i)}</span><div><h3>{h}</h3><p>{d}</p></div></li>"""
                       for n, (i, h, d) in enumerate(ABOUT["beliefs"]))
-    _, sessions, label, sfx = STATS[0]
     body = f"""
 <section class="org-hero about-hero teal-surface">
   <span class="glow"></span><span class="glow g2"></span>
@@ -447,10 +468,7 @@ def build_about():
       <div class="org-actions"><a class="btn btn-lime" href="/book">Book a Session {ic("arrow-right")}</a>
         <a class="btn btn-outline-light" href="/services">Explore our services</a></div>
     </div>
-    <div class="about-hero-media">
-      <div class="org-photo main"><img src="/assets/images/about/about-classroom.jpg" alt="Students in a classroom holding up Vishakha Foundation leaflets"></div>
-      <p class="about-badge"><b>{sessions:,}{sfx}</b>{label}</p>
-    </div>
+    {about_media()}
   </div>
 </section>
 
@@ -479,7 +497,7 @@ def build_about():
 {cta_band()}"""
     fonts = "".join(f'\n<link rel="preload" href="/assets/fonts/{f}" as="font" type="font/woff" crossorigin>'
                     for f in ("Lora-Variable.woff", "Lora-Italic-Variable.woff"))
-    page("about/index.html", "About Us — Vishakha Foundation", body, active="/about", extra_head=fonts)
+    page("about/index.html", "About Us — Vishakha Foundation", body, active="/about", extra_head=fonts, scripts=["/assets/js/about.js"])
 
 
 def build_services():
