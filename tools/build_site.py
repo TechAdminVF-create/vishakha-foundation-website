@@ -424,7 +424,9 @@ def build_home():
 {cta_band()}"""
     fonts = "".join(f'\n<link rel="preload" href="/assets/fonts/{f}" as="font" type="font/woff" crossorigin>'
                     for f in ("Lora-Variable.woff", "Lora-Italic-Variable.woff"))
-    page("index.html", SITE['name'], body, active="/", extra_head=fonts)
+    # Phones get the wide loading image too, so centre it on the spot where the upright phone video opens.
+    focus = f'\n<style>@media (max-width:900px){{.hero-video{{object-position:{HERO["phone_focus"]} 50%}}}}</style>'
+    page("index.html", SITE['name'], body, active="/", extra_head=fonts + focus)
 
 
 def about_media():

@@ -215,6 +215,7 @@ HERO = {
     "video_desktop": "/assets/videos/hero-1080p.mp4",   # 1920x1080, 30 s loop, no audio
     "video_mobile": "/assets/videos/hero-720p.mp4",     # 720x1280 (upright), used on screens up to 900px wide
     "poster": "/assets/images/hero/hero-poster.jpg",    # first frame, shown while the video loads
+    "phone_focus": "9.9%",                              # which part of the wide loading image phones show: where the phone video opens
 }
 
 WHY_US = [
