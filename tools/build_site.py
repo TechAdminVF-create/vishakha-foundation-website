@@ -428,67 +428,29 @@ def build_home():
 
 
 def about_media():
-    """The top of the About page: a stack of photos that shuffles by itself (deck), and the gallery it opens (dialog).
-    Pictures and captions are in ABOUT_MEDIA; site/assets/js/about.js moves them. Without JavaScript the first photo is
-    shown and links to the full picture."""
-    _, sessions, label, sfx = STATS[0]
-    base = "/assets/images/about/gallery/"
-    cards = thumbs = ""
-    for n, (name, kind, title, text, alt) in enumerate(ABOUT_MEDIA):
-        src = "src" if n < 3 else "data-src"   # the script loads the others shortly before they are shown
+    """The top of the About page: a stack of photos that changes by itself every second. Pictures and titles are in
+    ABOUT_MEDIA; site/assets/js/about.js moves them. Without JavaScript the first photo is shown."""
+    cards = ""
+    for n, (name, kind, title, alt) in enumerate(ABOUT_MEDIA):
+        src = "src" if n < 3 else "data-src"   # the script loads the others once the page is ready
         pos = f' data-pos="{n}"' if n < 4 else ""
         first = ' fetchpriority="high"' if n == 0 else ' loading="lazy"' if n < 3 else ""
         chip = f'<span class="deck-chip">{ic("newspaper")}In the news</span>' if kind == "news" else ""
         cards += f"""
-        <li class="deck-card is-{kind}"{pos}><a href="{base}{name}.webp" draggable="false"><img {src}="{base}{name}-card.webp" alt="{esc(alt)}"{first} draggable="false">{chip}</a></li>"""
-        thumbs += f"""
-          <li data-kind="{kind}"><button type="button" data-title="{esc(title)}" data-text="{esc(text)}" aria-label="{esc(title)}"><img data-src="{base}{name}-thumb.webp" alt="" width="168" height="118"></button></li>"""
-    news = sum(m[1] == "news" for m in ABOUT_MEDIA)
-    tabs = "".join(f'<button type="button" data-show="{k}" aria-pressed="{"true" if k == "all" else "false"}">{lab} <span>{c}</span></button>'
-                   for k, lab, c in (("all", "All", len(ABOUT_MEDIA)), ("work", "Our work", len(ABOUT_MEDIA) - news), ("news", "In the news", news)))
-    deck = f"""<div class="about-hero-media" data-deck role="group" aria-roledescription="carousel" aria-label="Photos and news from our work">
+        <li class="deck-card is-{kind}"{pos} data-title="{esc(title)}"><img {src}="/assets/images/about/gallery/{name}.webp" alt="{esc(alt)}"{first}>{chip}</li>"""
+    icons = (pathlib.Path(__file__).parent / "about_icons.svg").read_text().strip()
+    return f"""<div class="about-hero-media" data-deck>
+      {icons}
       <div class="deck">
         <ul class="deck-cards">{cards}
         </ul>
-        <div class="deck-ctrl">
-          <button type="button" data-prev aria-label="Previous photo">{ic("chevron-left")}</button>
-          <button type="button" class="deck-play" data-play aria-label="Pause the slideshow"><svg class="deck-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle class="deck-time" cx="20" cy="20" r="18"/></svg>{ic("pause")}</button>
-          <button type="button" data-next aria-label="Next photo">{ic("chevron-right")}</button>
-        </div>
       </div>
-      <div class="deck-foot">
-        <p class="about-badge"><b>{sessions:,}{sfx}</b>{label}</p>
-        <div class="deck-info"><p class="deck-title" data-title>{ABOUT_MEDIA[0][2]}</p>
-          <button type="button" class="deck-all" data-open>{ic("images")}See all photos and news</button></div>
-      </div>
+      <p class="deck-title">{esc(ABOUT_MEDIA[0][2])}</p>
     </div>"""
-    dialog = f"""
-<dialog class="gal" data-gallery aria-label="Photos and news from our work">
-  <div class="gal-box">
-    <div class="gal-stage">
-      <img class="gal-glow" alt="" aria-hidden="true">
-      <div class="gal-view"></div>
-      <button type="button" class="gal-arrow is-prev" data-prev aria-label="Previous">{ic("chevron-left")}</button>
-      <button type="button" class="gal-arrow is-next" data-next aria-label="Next">{ic("chevron-right")}</button>
-      <button type="button" class="gal-zoom" data-zoom hidden>{ic("zoom-in")}<span>Zoom in to read</span></button>
-    </div>
-    <div class="gal-side">
-      <div class="gal-head"><p class="eyebrow">In pictures</p><h2>Moments from our work</h2></div>
-      <div class="gal-cap" aria-live="polite"><p class="gal-count"></p><p class="gal-title"></p><p class="gal-text"></p></div>
-      <div class="gal-tabs" role="group" aria-label="Show">{tabs}</div>
-      <ul class="gal-thumbs">{thumbs}
-      </ul>
-    </div>
-    <button type="button" class="gal-close" data-close aria-label="Close the gallery" autofocus>{ic("x")}</button>
-  </div>
-</dialog>
-{(pathlib.Path(__file__).parent / "gallery_icons.svg").read_text().strip()}"""
-    return deck, dialog
 
 
 def build_about():
     t1, t2 = ABOUT["title"]
-    deck, dialog = about_media()
     paras = lambda ps: "".join(f"<p>{x}</p>" for x in ps)  # noqa: E731
     beliefs = "".join(f"""
       <li class="belief-card{' wide' if n == 2 else ''}"><span class="icon-tile">{ic(i)}</span><div><h3>{h}</h3><p>{d}</p></div></li>"""
@@ -504,7 +466,7 @@ def build_about():
       <div class="org-actions"><a class="btn btn-lime" href="/book">Book a Session {ic("arrow-right")}</a>
         <a class="btn btn-outline-light" href="/services">Explore our services</a></div>
     </div>
-    {deck}
+    {about_media()}
   </div>
 </section>
 
@@ -530,7 +492,7 @@ def build_about():
     </ul>
   </div>
 </section>
-{cta_band()}{dialog}"""
+{cta_band()}"""
     fonts = "".join(f'\n<link rel="preload" href="/assets/fonts/{f}" as="font" type="font/woff" crossorigin>'
                     for f in ("Lora-Variable.woff", "Lora-Italic-Variable.woff"))
     page("about/index.html", "About Us — Vishakha Foundation", body, active="/about", extra_head=fonts, scripts=["/assets/js/about.js"])

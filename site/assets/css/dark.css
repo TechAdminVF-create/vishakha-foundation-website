@@ -61,10 +61,7 @@ html[data-theme="dark"] .quote-card .icon { color: #aee672; }
 html[data-theme="dark"] .quote-card blockquote { color: #c3dedf; }
 html[data-theme="dark"] .quote-card .who { color: #ecf5f2; }
 html[data-theme="dark"] .quote-card .org { color: #ccd6d5; }
-html[data-theme="dark"] .about-badge { background: #0e2d2e; color: #b9ccc8; }
-html[data-theme="dark"] .about-badge b { color: #74d6ca; }
 html[data-theme="dark"] .deck-card { background: #1c2c26; }
-html[data-theme="dark"] .deck-card a:focus-visible { outline: 4px solid #22494a; }
 html[data-theme="dark"] .story-body > p:not(.story-support) { color: #ecf5f2; }
 html[data-theme="dark"] .story-body > p.story-support { background: #0a2526; border: 1px solid #22494a; color: #b9ccc8; }
 html[data-theme="dark"] .story-support .icon { color: #74d6ca; }
@@ -372,4 +369,3 @@ html[data-theme="dark"] .site-header.is-scrolled .theme-toggle, html[data-theme=
 
 /* About: the newspaper cuttings in the photo stack stay on light paper. */
 html[data-theme="dark"] .deck-card { background: #e6efec; }
-html[data-theme="dark"] .deck-card a:focus-visible { outline-color: #fff; }

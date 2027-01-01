@@ -31,4 +31,3 @@ html[data-theme="dark"] .site-header.is-scrolled .theme-toggle, html[data-theme=
 
 /* About: the newspaper cuttings in the photo stack stay on light paper. */
 html[data-theme="dark"] .deck-card { background: #e6efec; }
-html[data-theme="dark"] .deck-card a:focus-visible { outline-color: #fff; }
